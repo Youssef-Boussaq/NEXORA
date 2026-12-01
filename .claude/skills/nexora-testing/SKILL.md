@@ -1,0 +1,58 @@
+---
+name: nexora-testing
+description: Testing patterns for NEXORA — JUnit domain tests with a fake Clock, Room DAO tests with in-memory databases, migration tests, ViewModel tests with fake repositories, and Espresso flows. Use when writing, fixing or running tests, or when finishing any NEXORA feature.
+---
+
+# NEXORA Testing
+
+## Pyramid and targets
+| Layer | Location | Tooling | Target |
+|---|---|---|---|
+| Domain (pure Java) | `app/src/test` | JUnit 4 | ≥ 90% lines; every rule edge case |
+| ViewModel | `app/src/test` | JUnit 4 + `InstantTaskExecutorRule` (androidx.arch.core:core-testing) + fake repositories | Each state transition & validation error |
+| DAO | `app/src/androidTest` | `Room.inMemoryDatabaseBuilder` + AndroidJUnit4 | Every DAO method, constraints, FK behavior |
+| Migration | `app/src/androidTest` | `MigrationTestHelper` + exported schemas | Every version step from v2 |
+| UI flows | `app/src/androidTest` | Espresso (+ espresso-contrib for RecyclerView) | 6–8 critical flows |
+
+## Rules
+- **Never call `System.currentTimeMillis()` / `LocalDate.now()` in tested code** — inject `Clock`; tests use `FakeClock` with a fixed date (e.g. 2026-03-15, and a Monday case).
+- Test names: `methodOrBehavior_condition_expectedResult` (e.g. `currentStreak_missedScheduledDay_resetsToZero`).
+- One behavior per test; Arrange / Act / Assert blocks.
+- Fakes over mocks (no Mockito unless clearly needed). Fakes live in `app/src/test/.../fakes/`.
+- Observe LiveData in tests with a small `LiveDataTestUtil.getOrAwaitValue()` helper.
+- DAO tests close the DB in `@After`; executor for Room set to direct (`setQueryExecutor`/`setTransactionExecutor` with `Runnable::run`) where synchronous behavior is needed.
+
+## Must-have domain cases
+**StreakCalculator / HabitSchedule**
+- Daily habit: consecutive days; gap resets; today not yet done does not break streak; best streak preserved.
+- Weekly-days habit: unscheduled days don't break streak.
+- Interval habit (every N days) anchored to startDate.
+- Completions before startDate ignored; duplicate dates impossible.
+- Target count: completed only when count ≥ target.
+
+**TaskRules**
+- Overdue: pending/in-progress with dueDate < today; due today with startTime passed (if time rule enabled); completed/cancelled never overdue.
+- Completion rate with 0 tasks = 0, not NaN.
+
+**Money / Finance**
+- `MoneyParser`: "12", "12.5", "12,50", "0.01", rejects "", "-1", "1.234", overflow.
+- `MoneyFormatter`: `123456` minor → "1 234,56 MAD" (match chosen locale format).
+- Balance/summary after insert, edit, delete.
+- `BudgetEvaluator`: 79% none, 80% warning, 100% exceeded; alert only when level increases.
+
+**Productivity**: 0 tasks + 0 habits → empty state, not 0%.
+
+## Espresso critical flows
+1. Add task (validation error on empty title, then success) → appears in Today.
+2. Complete task → moves to completed; reopen → back.
+3. Delete task → confirmation dialog → removed.
+4. Create habit → mark complete → streak 1 → undo → streak 0.
+5. Add expense → Finance totals update → Dashboard finance card updates.
+6. Budget at 80% shows warning color.
+Use a test `AppContainer` with in-memory DB and `FakeClock`; disable animations on the test device.
+
+## Commands
+- Unit: `./gradlew :app:testDebugUnitTest --console=plain`
+- Single class: `./gradlew :app:testDebugUnitTest --tests "com.nexora.app.feature.habits.domain.StreakCalculatorTest"`
+- Instrumented: `./gradlew :app:connectedDebugAndroidTest`
+Report failures with the test name and assertion message only; read the full report only if needed.

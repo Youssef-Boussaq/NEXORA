@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$/C#/GestionComptes" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/Rentalcar" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/Rentalcar/P" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/iron-man" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/landingPage-Gym" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/landingPage-Gym/skill/agent-skills" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/landingPage-Gym/skill/frontend-skill" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/landingPage-Gym/skill/superpowers" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/moulin-huile" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/nantes-attractions" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/shopcartyt" vcs="Git" />
+  </component>
+</project>
