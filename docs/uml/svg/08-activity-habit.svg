@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="810" viewBox="0 0 900 810">
+<style>
+text{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;fill:#0f172a}
+.b{font-weight:700}.i{font-style:italic}.s{font-size:11px}.st{font-size:10.5px;fill:#475569}
+.u{text-decoration:underline}.g{font-size:11px;fill:#1e293b;font-style:italic}
+.h{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.box{fill:#fff;stroke:#334155;stroke-width:1.3}
+.edge{stroke:#334155;stroke-width:1.3}
+.line{stroke:#334155;stroke-width:1.3;fill:none}
+.dash{stroke-dasharray:6 4}
+</style><defs>
+<marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.3"/></marker>
+<marker id="filled" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="tri" viewBox="0 0 14 14" refX="14" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L14,7 L0,14 z" fill="#fff" stroke="#334155" stroke-width="1.2"/></marker>
+<marker id="diamond" viewBox="0 0 18 10" refX="18" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,5 L9,0 L18,5 L9,10 z" fill="#334155"/></marker>
+</defs>
+<rect width="900" height="810" fill="#ffffff"/>
+<rect x="6" y="6" width="888" height="798" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+<path d="M6,6 H169 V22 L159,32 H6 Z" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+<text x="14" y="24" text-anchor="start" class="b">act Mark habit done</text>
+<circle cx="330" cy="60" r="9" fill="#1e293b"/>
+<path d="M330,69 L330,90" class="line" marker-end="url(#open)"/>
+<rect x="230" y="90" width="200" height="40" rx="14" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<text x="330" y="114" text-anchor="middle" class="s">Tap check on habit card</text>
+<path d="M330,130 L330,148" class="line" marker-end="url(#open)"/>
+<path d="M330,148 L352,170 L330,192 L308,170 Z" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<text x="300" y="174" text-anchor="end" class="st">scheduled today?</text>
+<path d="M352,170 L470,170" class="line" marker-end="url(#open)"/>
+<text x="392" y="163" text-anchor="start" class="g">[no]</text>
+<rect x="470" y="150" width="230" height="40" rx="14" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<text x="585" y="166.5" text-anchor="middle" class="s">Show hint:</text>
+<text x="585" y="181.5" text-anchor="middle" class="s">&quot;Not scheduled today&quot;</text>
+<path d="M585,190 L585,226" class="line" marker-end="url(#open)"/>
+<circle cx="585" cy="235" r="9" fill="#fff" stroke="#1e293b" stroke-width="1.4"/><path d="M579,229 L591,241" class="line"/><path d="M591,229 L579,241" class="line"/>
+<path d="M330,192 L330,228" class="line" marker-end="url(#open)"/>
+<text x="338" y="214" text-anchor="start" class="g">[yes]</text>
+<path d="M330,228 L352,250 L330,272 L308,250 Z" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<text x="360" y="245" text-anchor="start" class="st">already done today?</text>
+<path d="M308,250 L240,250" class="line" marker-end="url(#open)"/>
+<text x="254" y="243" text-anchor="start" class="g">[yes]</text>
+<rect x="40" y="230" width="200" height="40" rx="14" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<text x="140" y="246.5" text-anchor="middle" class="s">Delete today's completion</text>
+<text x="140" y="261.5" text-anchor="middle" class="s">(undo)</text>
+<path d="M330,272 L330,308" class="line" marker-end="url(#open)"/>
+<text x="338" y="294" text-anchor="start" class="g">[no]</text>
+<path d="M330,308 L352,330 L330,352 L308,330 Z" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<text x="300" y="334" text-anchor="end" class="st">target &gt; 1?</text>
+<path d="M352,330 L470,330" class="line" marker-end="url(#open)"/>
+<text x="392" y="323" text-anchor="start" class="g">[yes]</text>
+<rect x="470" y="310" width="230" height="40" rx="14" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<text x="585" y="326.5" text-anchor="middle" class="s">Upsert completion</text>
+<text x="585" y="341.5" text-anchor="middle" class="s">count = count + 1</text>
+<path d="M330,352 L330,380" class="line" marker-end="url(#open)"/>
+<text x="338" y="370" text-anchor="start" class="g">[no]</text>
+<rect x="230" y="380" width="200" height="40" rx="14" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<text x="330" y="404" text-anchor="middle" class="s">Insert completion (count = 1)</text>
+<path d="M600,386 H848 L860,398 V443 H600 Z" fill="#fefce8" stroke="#a16207" stroke-width="1.1"/><path d="M848,386 V398 H860" fill="none" stroke="#a16207" stroke-width="1.1"/><text x="608" y="404" text-anchor="start" class="s">Unique index (habitId, date) guarantees</text><text x="608" y="419" text-anchor="start" class="s">one record per habit per day, so a</text><text x="608" y="434" text-anchor="start" class="s">double tap can never create duplicates.</text>
+<path d="M430,400 L600,405" class="line dash"/>
+<path d="M330,448 L352,470 L330,492 L308,470 Z" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<path d="M330,420 L330,448" class="line" marker-end="url(#open)"/>
+<path d="M585,350 L585,470 L352,470" class="line" marker-end="url(#open)"/>
+<path d="M140,270 L140,470 L308,470" class="line" marker-end="url(#open)"/>
+<path d="M330,492 L330,510" class="line" marker-end="url(#open)"/>
+<rect x="200" y="510" width="260" height="40" rx="14" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<text x="330" y="534" text-anchor="middle" class="s">Room notifies LiveData observers</text>
+<path d="M330,550 L330,580" class="line" marker-end="url(#open)"/>
+<rect x="200" y="580" width="260" height="40" rx="14" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<text x="330" y="604" text-anchor="middle" class="s">StreakCalculator recomputes streaks</text>
+<path d="M330,620 L330,650" class="line" marker-end="url(#open)"/>
+<rect x="170" y="650" width="320" height="5" fill="#1e293b"/>
+<path d="M210,655 L210,675" class="line" marker-end="url(#open)"/>
+<path d="M460,655 L460,675" class="line" marker-end="url(#open)"/>
+<rect x="110" y="675" width="200" height="40" rx="14" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<text x="210" y="691.5" text-anchor="middle" class="s">Update habit card</text>
+<text x="210" y="706.5" text-anchor="middle" class="s">(streak, week dots)</text>
+<rect x="355" y="675" width="210" height="40" rx="14" fill="#fff" stroke="#334155" stroke-width="1.4"/>
+<text x="460" y="691.5" text-anchor="middle" class="s">Update Dashboard</text>
+<text x="460" y="706.5" text-anchor="middle" class="s">habit progress ring</text>
+<path d="M210,715 L210,740" class="line" marker-end="url(#open)"/>
+<path d="M460,715 L460,740" class="line" marker-end="url(#open)"/>
+<rect x="170" y="740" width="320" height="5" fill="#1e293b"/>
+<path d="M330,745 L330,765" class="line" marker-end="url(#open)"/>
+<circle cx="330" cy="777" r="11" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><circle cx="330" cy="777" r="7" fill="#1e293b"/>
+</svg>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NEXORA — UML Diagrams &amp; Design Description</title>
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 12mm 14mm 14mm 14mm;
+    @bottom-left { content: "NEXORA — UML Diagrams & Design Description"; font: 8pt 'Segoe UI', Arial, sans-serif; color: #64748b; }
+    @bottom-right { content: "Page " counter(page) " / " counter(pages); font: 8pt 'Segoe UI', Arial, sans-serif; color: #64748b; }
+  }
+  @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #0f172a; margin: 0; }
+  h1 { font-size: 30pt; margin: 0 0 4mm; letter-spacing: -0.5px; }
+  h2 { font-size: 15pt; margin: 0 0 2mm; color: #1e1b4b; }
+  h3 { font-size: 10.5pt; margin: 3mm 0 1mm; color: #312e81; }
+  p { margin: 0 0 2mm; }
+  ul { margin: 0 0 2mm; padding-left: 5mm; }
+  li { margin-bottom: 0.8mm; }
+  code { font-family: Consolas, 'Courier New', monospace; font-size: 9pt; background: #f1f5f9; padding: 0 1mm; border-radius: 2px; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 1.5mm 2.5mm; text-align: left; vertical-align: top; }
+  th { background: #eef2ff; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+
+  /* Cover */
+  .cover { height: 180mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .brand { font-size: 11pt; font-weight: 700; letter-spacing: 3px; color: #4f46e5; }
+  .subtitle { font-size: 14pt; color: #334155; margin-bottom: 8mm; }
+  .meta td { border: none; padding: 0.8mm 6mm 0.8mm 0; font-size: 10.5pt; }
+  .meta td:first-child { color: #64748b; width: 38mm; }
+  .toc { columns: 2; column-gap: 12mm; font-size: 10.5pt; }
+  .toc div { padding: 1mm 0; border-bottom: 1px dotted #cbd5e1; break-inside: avoid; }
+  .bar { height: 3mm; background: linear-gradient(90deg, #4f46e5, #0d9488); border-radius: 2mm; }
+
+  /* Legend */
+  .swatch { display: inline-block; width: 4mm; height: 3mm; border: 1px solid #334155; vertical-align: middle; margin-right: 1.5mm; }
+
+  /* Diagram pages */
+  .diagram-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #4f46e5; margin-bottom: 2.5mm; padding-bottom: 1mm; }
+  .tag { font-size: 8.5pt; font-weight: 700; color: #4f46e5; background: #eef2ff; border-radius: 3mm; padding: 0.5mm 3mm; }
+  body { counter-reset: fig; }
+  figure { margin: 0; text-align: center; counter-increment: fig; }
+  figure img { max-width: 100%; max-height: 160mm; object-fit: contain; border: 1px solid #e2e8f0; }
+  figcaption { font-size: 8.5pt; color: #64748b; margin-top: 1mm; }
+  .desc { columns: 2; column-gap: 10mm; font-size: 10pt; }
+  .desc h3:first-child { margin-top: 0; }
+  .desc ul, .desc p, .desc .blk { break-inside: avoid-column; }
+  .desc .blk { display: block; }
+  /* Each diagram: figure on one page, its description on the next page. */
+  figure + .desc { break-before: page; }
+  figure + .desc::before {
+    content: "Figure " counter(fig) " — description";
+    display: block; column-span: all; font-size: 13pt; font-weight: 700; color: #1e1b4b;
+    border-bottom: 2px solid #4f46e5; padding-bottom: 1mm; margin-bottom: 3mm;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="page cover">
+  <div>
+    <div class="brand">NEXORA</div>
+    <div class="bar" style="width:60mm;margin:3mm 0 10mm"></div>
+    <h1>UML Diagrams &amp; Design Description</h1>
+    <div class="subtitle">Native Android personal-management app — Dashboard · Tasks &amp; Daily Planner · Habits Tracker · Finance Tracker</div>
+    <table class="meta">
+      <tr><td>Document date</td><td>1 December 2026</td></tr>
+      <tr><td>Project status</td><td>Phase 0 (environment) and Phase 1 (foundation) complete; Phases 2–9 planned</td></tr>
+      <tr><td>Platform</td><td>Android · Java 17 · XML Views · Material 3 · MVVM · Room · WorkManager</td></tr>
+      <tr><td>Build</td><td>AGP 9.5.2 · Gradle 9.6.0 · compileSdk/targetSdk 37 · minSdk 26</td></tr>
+      <tr><td>Approach</td><td>Offline-first MVP, modular feature packages, ready for future cloud sync</td></tr>
+    </table>
+  </div>
+  <div>
+    <h3>Contents</h3>
+    <div class="toc">
+      <div>Introduction, notation and legend</div>
+      <div>1. Use case diagram</div>
+      <div>2. Architecture &amp; package diagram</div>
+      <div>3. Class diagram — core foundation (implemented)</div>
+      <div>4. Class diagram — domain model (MVP)</div>
+      <div>5. Entity-relationship diagram — Room database</div>
+      <div>6. Sequence diagram — add an expense</div>
+      <div>7. State machine diagram — task status</div>
+      <div>8. Activity diagram — mark a habit as done</div>
+      <div>Traceability: diagrams → roadmap phases</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== INTRO ============================== -->
+<section class="page">
+  <div class="diagram-head"><h2>Introduction</h2><span class="tag">Overview</span></div>
+  <div class="desc">
+    <h3>About NEXORA</h3>
+    <p>NEXORA is a native Android application that helps a user organise daily life from one place. The first release (MVP) contains four modules: a <b>Dashboard</b> that summarises the day, <b>Tasks &amp; Daily Planner</b>, a <b>Habits Tracker</b> and a <b>Finance Tracker</b> with Moroccan Dirham (MAD) as the default currency. All data is stored locally on the device (offline-first); cloud sync, a backend and an AI assistant are planned for later releases.</p>
+    <h3>Purpose of this document</h3>
+    <p>The eight diagrams describe NEXORA from the user's point of view (use cases), its structure (packages, classes, database) and its behaviour (sequence, state machine, activity). Together they are the reference for implementing Phases 2–7 of the roadmap and keep the team aligned on rules such as exact money arithmetic, midnight rollover and duplicate-free habit records.</p>
+    <h3>Notation</h3>
+    <ul>
+      <li>Standard <b>UML 2.5</b> notation; every diagram has a frame whose label gives its kind: <code>uc</code> use case, <code>pkg</code> package, <code>class</code>, <code>sd</code> sequence, <code>stm</code> state machine, <code>act</code> activity. The database uses crow's-foot <code>erd</code> notation.</li>
+      <li>Arrows: solid line + open head = association / navigation; dashed + open head = dependency (<i>«use»</i>, <i>«create»</i>); hollow triangle = generalisation (solid) or realisation (dashed); filled diamond = composition (owner side).</li>
+      <li>Class visibility: <code>+</code> public, <code>-</code> private, <code>#</code> protected; underlined members are static.</li>
+    </ul>
+    <h3>Colour legend</h3>
+    <table>
+      <tr><th style="width:30%">Colour</th><th>Meaning</th></tr>
+      <tr><td><span class="swatch" style="background:#dcfce7;border-color:#15803d"></span>Green header / border</td><td>Implemented and tested in Phase 1 (exists in the code today)</td></tr>
+      <tr><td><span class="swatch" style="background:#e0e7ff"></span>Blue header</td><td>Planned — designed here, implemented in Phases 2–7</td></tr>
+      <tr><td><span class="swatch" style="background:#fef9c3"></span>Yellow header</td><td>Enumeration</td></tr>
+      <tr><td><span class="swatch" style="background:#f1f5f9"></span>Grey</td><td>Android / AndroidX framework class or external library</td></tr>
+      <tr><td><span class="swatch" style="background:#fefce8;border-color:#a16207"></span>Note</td><td>Constraint or explanation attached to the diagram</td></tr>
+    </table>
+    <h3>Diagram list</h3>
+    <table>
+      <tr><th>#</th><th>Diagram</th><th>Answers the question</th></tr>
+      <tr><td>1</td><td>Use cases</td><td>What can the user (and the system) do?</td></tr>
+      <tr><td>2</td><td>Packages</td><td>How is the code organised and what depends on what?</td></tr>
+      <tr><td>3</td><td>Core classes</td><td>What foundation exists today?</td></tr>
+      <tr><td>4</td><td>Domain model</td><td>Which business objects and rules exist?</td></tr>
+      <tr><td>5</td><td>Database</td><td>How is data stored, keyed and indexed?</td></tr>
+      <tr><td>6</td><td>Sequence</td><td>How does saving an expense flow through the layers?</td></tr>
+      <tr><td>7</td><td>State machine</td><td>Which statuses can a task have?</td></tr>
+      <tr><td>8</td><td>Activity</td><td>What happens when a habit is checked?</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================== 1. USE CASES ============================== -->
+<section class="page">
+  <div class="diagram-head"><h2>1. Use case diagram</h2><span class="tag">Behaviour · requirements</span></div>
+  <figure><img src="png/01-use-cases.png" alt="NEXORA use case diagram"><figcaption>Figure 1 — Use cases of the NEXORA MVP grouped by module</figcaption></figure>
+  <div class="desc">
+    <h3>Purpose</h3>
+    <p>Shows the functional scope of the MVP: what the <b>User</b> can do in each of the four modules and where the <b>Android system</b> acts as a secondary actor (delivering reminders and budget alerts). It is the bridge between the written specification and the screens to be built.</p>
+    <h3>Actors</h3>
+    <ul>
+      <li><b>User</b> — the single, local owner of the data (no login in the MVP). Associated with every module.</li>
+      <li><b>Android system</b> — AlarmManager, WorkManager and the notification service, which trigger <i>Send reminder notification</i> and <i>Send budget alert</i> without user interaction.</li>
+    </ul>
+    <h3>Key use cases</h3>
+    <ul>
+      <li><b>Dashboard:</b> today's overview, task/habit progress, finance overview, upcoming tasks, quick actions, and first-launch profile setup (the greeting needs the user's name).</li>
+      <li><b>Tasks:</b> full CRUD with confirmation before deletion, complete/reopen, planning by day with filters and sorting, statistics. <i>Set reminder</i> <b>«extend»s</b> <i>Create / edit task</i> because a reminder is optional.</li>
+      <li><b>Habits:</b> CRUD, archive/restore (keeps history), mark done/undo for today, streaks, statistics and calendars.</li>
+      <li><b>Finance:</b> income and expense transactions, balance and monthly summary, monthly and per-category budgets, reports and charts, alerts when spending approaches or exceeds a budget.</li>
+    </ul>
+    <h3>Design notes</h3>
+    <p>Module frames are used instead of drawing one line per use case to keep the diagram readable; the user can reach every use case. Use cases map one-to-one to screens and ViewModel actions in Phases 3–6.</p>
+  </div>
+</section>
+
+<!-- ============================== 2. ARCHITECTURE ============================== -->
+<section class="page">
+  <div class="diagram-head"><h2>2. Architecture &amp; package diagram</h2><span class="tag">Structure</span></div>
+  <figure><img src="png/02-architecture.png" alt="NEXORA package diagram"><figcaption>Figure 2 — Packages of com.nexora.app, their layers and dependencies</figcaption></figure>
+  <div class="desc">
+    <h3>Purpose</h3>
+    <p>Describes how the single <code>:app</code> module is organised and which way dependencies point. It enforces MVVM + Repository and keeps business logic out of Activities and Fragments.</p>
+    <h3>Packages</h3>
+    <ul>
+      <li><b>app (root)</b> — <code>NexoraApp</code> builds the dependency container; <code>MainActivity</code> will host the navigation graph and bottom navigation.</li>
+      <li><b>di</b> — <code>AppContainer</code>: manual dependency injection (no Hilt) holding the clock, executors, database and repositories.</li>
+      <li><b>feature.*</b> — one package per module, each split into <b>ui</b> (Fragments, XML, ViewModels, UiState), <b>domain</b> (pure Java rules, no Android imports, fully unit-testable) and <b>data</b> (Room entity, DAO, repository).</li>
+      <li><b>feature.dashboard</b> — has no data layer of its own: it <i>«use»s</i> the Tasks, Habits and Finance repositories and domain calculators, so no business logic is duplicated.</li>
+      <li><b>core</b> — shared infrastructure: database, time (<code>Clock</code>, <code>TodayLiveData</code>), money, concurrency, common result types, and later notifications, workers and reusable UI components.</li>
+    </ul>
+    <h3>Dependency rules</h3>
+    <ul>
+      <li>Arrows point downward only: <i>ui → domain / data → core → libraries</i>. A feature never imports another feature's <code>ui</code> package.</li>
+      <li>Feature packages are independent so they can later become separate Gradle modules, and new modules (Learning Tracker, AI assistant, sync) can be added without rewriting existing ones.</li>
+      <li>External libraries are limited to the AndroidX/Material stack listed at the bottom — no chart or DI libraries.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================== 3. CORE CLASSES ============================== -->
+<section class="page">
+  <div class="diagram-head"><h2>3. Class diagram — core foundation (implemented)</h2><span class="tag">Structure · Phase 1</span></div>
+  <figure><img src="png/03-core-classes.png" alt="Core foundation class diagram"><figcaption>Figure 3 — Classes implemented in Phase 1 (all covered by unit tests or an instrumented DAO test)</figcaption></figure>
+  <div class="desc">
+    <h3>Purpose</h3>
+    <p>Documents the foundation that already exists in the code base and that every module will build on.</p>
+    <h3>Application wiring</h3>
+    <ul>
+      <li><code>NexoraApp</code> (extends <code>Application</code>) <b>composes</b> one <code>AppContainer</code>; any Activity, Fragment or Worker reaches it through the static <code>container(ctx)</code>.</li>
+      <li><code>AppContainer</code> owns the <code>Clock</code>, <code>AppExecutors</code>, <code>NexoraDatabase</code> and the shared <code>TodayLiveData</code>. Repositories are added here as modules are built.</li>
+    </ul>
+    <h3>Time</h3>
+    <ul>
+      <li><code>Clock</code> is the single source of "now"; <code>DeviceClock</code> realises it for production and a <code>FakeClock</code> is used in tests, so date rules are deterministic.</li>
+      <li><code>TodayLiveData</code> extends <code>LiveData&lt;LocalDate&gt;</code> and re-emits at midnight and on time or time-zone changes, so "today" screens roll over correctly.</li>
+    </ul>
+    <h3>Money</h3>
+    <ul>
+      <li><code>Money</code> stores whole minor units (<code>long</code> centimes) plus a <code>CurrencyCode</code>; arithmetic is exact and throws on overflow or currency mismatch — no floating point.</li>
+      <li><code>MoneyParser</code> «create»s <code>Money</code> from user input ("12,50", "1 234,56"), rejecting negatives, a third decimal or values above 999 999 999.99. <code>MoneyFormatter</code> displays it per locale with an optional explicit sign.</li>
+    </ul>
+    <h3>Persistence and utilities</h3>
+    <ul>
+      <li><code>NexoraDatabase</code> (Room, version 1, schema exported) provides <code>UserProfileDao</code>, which reads and upserts the single <code>UserProfileEntity</code> row.</li>
+      <li><code>AppExecutors</code> runs all writes on one background thread in order; <code>Result&lt;T&gt;</code> reports write outcomes and <code>Event&lt;T&gt;</code> delivers one-shot UI effects that are not replayed after rotation.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================== 4. DOMAIN MODEL ============================== -->
+<section class="page">
+  <div class="diagram-head"><h2>4. Class diagram — domain model (MVP)</h2><span class="tag">Structure · Phases 3–6</span></div>
+  <figure><img src="png/04-domain-model.png" alt="Domain model class diagram"><figcaption>Figure 4 — Business entities, enumerations and domain services of the MVP</figcaption></figure>
+  <div class="desc">
+    <h3>Purpose</h3>
+    <p>Defines the business objects of the four modules, their relationships and the pure-Java services that hold the rules. It is the blueprint for the Room entities and the domain packages.</p>
+    <h3>Entities and relationships</h3>
+    <ul>
+      <li><b>Tasks:</b> a <code>TaskCategory</code> (Personal, Work, Study, Health, Other) has <i>0..*</i> <code>Task</code>s. A task has a <code>TaskPriority</code> (Low → Urgent), a <code>TaskStatus</code>, an optional due date, start time and reminder.</li>
+      <li><b>Habits:</b> a <code>Habit</code> <b>is composed of</b> its <code>HabitCompletion</code> records (one per day, enforced by the constraint <i>{unique habitId + date}</i>). <code>HabitFrequency</code> is Daily, specific weekdays (7-bit mask) or every N days; <code>targetCount</code> supports goals such as "8 glasses".</li>
+      <li><b>Finance:</b> a <code>FinanceCategory</code> of a given <code>TransactionType</code> has <i>0..*</i> <code>FinanceTransaction</code>s. Amounts are <code>long</code> minor units with a currency code. A <code>Budget</code> targets one month and either one expense category or the overall month (<code>categoryId = 0</code>).</li>
+      <li><b>UserProfile</b> (implemented) stores the name, default currency, optional opening balance and theme.</li>
+    </ul>
+    <h3>Domain services</h3>
+    <ul>
+      <li><code>TaskRules</code> — overdue detection and completion rate; <code>HabitSchedule</code> — whether a habit is due on a date; <code>StreakCalculator</code> — current and best streaks counting scheduled days only; <code>BudgetEvaluator</code> — warning at 80 %, exceeded at 100 %; <code>ProductivityCalculator</code> — the dashboard score (50 % tasks + 50 % habits today).</li>
+      <li>Derived values (balance, totals, streaks, percentages) are <b>computed, never stored</b>, so editing or deleting data can never leave a summary out of date.</li>
+    </ul>
+    <h3>Sync readiness</h3>
+    <p>Every syncable entity carries a <code>uuid</code> plus <code>createdAt</code>/<code>updatedAt</code>, so cloud synchronisation can be added later without reshaping the model.</p>
+  </div>
+</section>
+
+<!-- ============================== 5. ERD ============================== -->
+<section class="page">
+  <div class="diagram-head"><h2>5. Entity-relationship diagram — Room database</h2><span class="tag">Data</span></div>
+  <figure><img src="png/05-database-erd.png" alt="Database ER diagram"><figcaption>Figure 5 — Tables, keys and relationships of nexora.db (crow's-foot notation)</figcaption></figure>
+  <div class="desc">
+    <h3>Purpose</h3>
+    <p>Specifies the physical SQLite schema managed by Room: tables, column types, primary, foreign and unique keys, indexes and delete rules. Only <code>user_profile</code> exists in schema version 1; the other tables are added module by module with versioned migrations.</p>
+    <h3>Relationships</h3>
+    <ul>
+      <li><code>task_category</code> 1 — 0..* <code>task</code> via <code>categoryId</code>, <b>RESTRICT</b> (a category in use cannot be deleted).</li>
+      <li><code>habit</code> 1 — 0..* <code>habit_completion</code> via <code>habitId</code>, <b>CASCADE</b> (deleting a habit removes its history; archiving is the normal way to keep history).</li>
+      <li><code>finance_category</code> 1 — 0..* <code>transactions</code> via <code>categoryId</code>, <b>RESTRICT</b>.</li>
+      <li><code>finance_category</code> 0..1 — 0..* <code>budget</code> is a <i>logical</i> link: <code>categoryId = 0</code> means the overall monthly budget, which avoids SQLite allowing duplicate NULLs in a unique index.</li>
+    </ul>
+    <h3>Storage rules</h3>
+    <ul>
+      <li>Money as INTEGER centimes, dates as INTEGER epoch days, times as minutes of the day, instants as epoch milliseconds, enums as TEXT names (safe if the enum order changes).</li>
+      <li>The table is called <code>transactions</code> (plural) because <code>TRANSACTION</code> is an SQL keyword and clashes with Room's <code>@Transaction</code>.</li>
+      <li>Indexes match the list and summary queries (by date, status, type and category) so the Dashboard aggregates stay fast as data grows.</li>
+      <li>The schema JSON is exported to <code>app/schemas/</code> and committed; every change after a release requires a version bump, a migration and a migration test — never a destructive fallback.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================== 6. SEQUENCE ============================== -->
+<section class="page">
+  <div class="diagram-head"><h2>6. Sequence diagram — add an expense</h2><span class="tag">Behaviour · interaction</span></div>
+  <figure><img src="png/06-sequence-add-expense.png" alt="Sequence diagram add expense"><figcaption>Figure 6 — Saving an expense, checking the budget and refreshing the Dashboard</figcaption></figure>
+  <div class="desc">
+    <h3>Purpose</h3>
+    <p>Shows how one user action travels through every layer of the architecture and how the Dashboard updates without any manual refresh. The same pattern applies to tasks and habits.</p>
+    <h3>Flow</h3>
+    <ul>
+      <li>The user fills the add-transaction bottom sheet and taps <b>Save</b>; the sheet forwards the form to <code>TransactionEditorViewModel</code>.</li>
+      <li>The ViewModel asks <code>MoneyParser</code> to convert the text into <code>Money</code>.</li>
+      <li><b>alt [amount invalid]:</b> the ViewModel publishes a UiState with an inline error on the amount field; nothing is written.</li>
+      <li><b>alt [amount valid]:</b> <code>FinanceRepository.addTransaction</code> runs on the disk-IO thread: it inserts the row, sums the month's expenses for the category and asks <code>BudgetEvaluator</code> for the alert level.</li>
+      <li><b>opt [level &gt; lastAlertLevel]:</b> a budget notification is posted once per level (80 % warning, 100 % exceeded) — repeated saves do not spam the user.</li>
+      <li>The repository returns <code>Result.success</code> on the main thread; the ViewModel emits a one-shot <code>Event</code> that closes the sheet and shows "Saved".</li>
+    </ul>
+    <h3>Automatic refresh</h3>
+    <p>Room invalidates the <code>transactions</code> table, so every LiveData query observing it — the Finance summary and the <code>DashboardViewModel</code> — re-runs and emits new values. The Dashboard rebuilds its UiState from the same repository methods the Finance module uses, which satisfies the "update automatically" and "no duplicated logic" requirements.</p>
+  </div>
+</section>
+
+<!-- ============================== 7. STATE MACHINE ============================== -->
+<section class="page">
+  <div class="diagram-head"><h2>7. State machine diagram — task status</h2><span class="tag">Behaviour · lifecycle</span></div>
+  <figure><img src="png/07-state-task.png" alt="Task state machine"><figcaption>Figure 7 — Lifecycle of a task and the reminder actions tied to each state</figcaption></figure>
+  <div class="desc">
+    <h3>Purpose</h3>
+    <p>Defines the allowed task statuses and transitions so the editor, the list checkbox, reminders and statistics all behave consistently.</p>
+    <h3>States and transitions</h3>
+    <ul>
+      <li>A task is <b>created</b> only if its title is valid and starts in <b>Pending</b>, whose entry action schedules its reminder (if one is set).</li>
+      <li><b>start</b> moves it to <b>In Progress</b>; <b>complete</b> (from Pending or In Progress) moves it to <b>Completed</b> and records <code>completedAt</code>.</li>
+      <li><b>reopen</b> returns a completed task to Pending and clears <code>completedAt</code> — required by the spec ("reopen a completed task").</li>
+      <li><b>cancel</b> moves Pending or In Progress tasks to <b>Cancelled</b>; <b>restore</b> brings them back to Pending.</li>
+      <li>Entering Completed or Cancelled cancels the pending reminder, so the user is never reminded about finished work.</li>
+      <li>From any state, <b>delete [user confirms]</b> removes the task permanently (composite-state exit to the final node).</li>
+    </ul>
+    <h3>Overdue</h3>
+    <p>Overdue is deliberately <i>not</i> a stored status. <code>TaskRules.isOverdue</code> derives it from the status and the injected clock's date, so a task becomes overdue at midnight without any background job rewriting data.</p>
+  </div>
+</section>
+
+<!-- ============================== 8. ACTIVITY ============================== -->
+<section class="page">
+  <div class="diagram-head"><h2>8. Activity diagram — mark a habit as done</h2><span class="tag">Behaviour · workflow</span></div>
+  <figure><img src="png/08-activity-habit.png" alt="Habit activity diagram"><figcaption>Figure 8 — Decision flow when the user taps the check button on a habit card</figcaption></figure>
+  <div class="desc">
+    <h3>Purpose</h3>
+    <p>Describes the single-tap habit interaction, including undo and daily targets, and shows how data integrity and the UI update are guaranteed.</p>
+    <h3>Flow</h3>
+    <ul>
+      <li><b>Scheduled today?</b> If the habit is not due today (by its daily, weekday or every-N-days schedule), a hint is shown and the flow ends.</li>
+      <li><b>Already done today?</b> Tapping a completed habit <b>undoes</b> it by deleting today's completion record.</li>
+      <li><b>Target &gt; 1?</b> Habits with a daily target increment their count (upsert); simple habits insert one completion with count 1.</li>
+      <li>All branches merge; Room notifies LiveData observers and <code>StreakCalculator</code> recomputes current and best streaks.</li>
+      <li>A fork updates the <b>habit card</b> (streak, week dots) and the <b>Dashboard</b> habit ring in parallel; both finish before the activity ends.</li>
+    </ul>
+    <h3>Integrity</h3>
+    <p>The unique index on <code>(habitId, date)</code> makes duplicate records impossible even with double taps, and history before the current day is never rewritten — meeting the "prevent duplicate completion records" and "preserve historical records" requirements.</p>
+  </div>
+</section>
+
+<!-- ============================== TRACEABILITY ============================== -->
+<section class="page">
+  <div class="diagram-head"><h2>Traceability: diagrams → roadmap</h2><span class="tag">Planning</span></div>
+  <table>
+    <tr><th style="width:24%">Diagram</th><th style="width:22%">Roadmap phase</th><th>What it guides</th></tr>
+    <tr><td>1. Use cases</td><td>Phases 2–6</td><td>Screen list, navigation and acceptance criteria for each module</td></tr>
+    <tr><td>2. Packages</td><td>Phase 1 (done) → all</td><td>Where every new class goes; dependency rules checked in code review</td></tr>
+    <tr><td>3. Core classes</td><td>Phase 1 (done)</td><td>Reusable foundation: Clock, TodayLiveData, Money, executors, database</td></tr>
+    <tr><td>4. Domain model</td><td>Phases 3, 4, 5</td><td>Entities and domain services per module, written test-first</td></tr>
+    <tr><td>5. Database</td><td>Phases 3, 4, 5</td><td>Room entities, indexes and migrations v2 → v4</td></tr>
+    <tr><td>6. Sequence</td><td>Phases 5–6</td><td>Repository threading, budget alerts, Dashboard live updates</td></tr>
+    <tr><td>7. Task states</td><td>Phase 3</td><td>Task editor, list checkbox, reminder scheduling/cancelling</td></tr>
+    <tr><td>8. Habit activity</td><td>Phase 4</td><td>Habit check button, undo, targets, streak recalculation</td></tr>
+  </table>
+  <h3 style="margin-top:6mm">Regenerating the diagrams</h3>
+  <p>The diagrams are generated from source, so they stay in sync with the design: <code>node docs/uml/src/generate-diagrams.js</code> writes the SVG files, then <code>powershell -File docs/uml/src/build-pdf.ps1</code> takes the PNG screenshots with headless Chrome and prints this PDF. Update the generator whenever the architecture or schema changes.</p>
+</section>
+
+<script>
+  // Keep every heading with its content: wrap each <h3> and the elements that follow it
+  // (up to the next <h3>) in one block that columns may not split.
+  document.querySelectorAll('.desc').forEach(function (desc) {
+    Array.from(desc.querySelectorAll(':scope > h3')).forEach(function (h3) {
+      var blk = document.createElement('div');
+      blk.className = 'blk';
+      desc.insertBefore(blk, h3);
+      var node = h3;
+      while (node && !(node !== h3 && node.tagName === 'H3')) {
+        var next = node.nextElementSibling;
+        blk.appendChild(node);
+        node = next;
+      }
+    });
+  });
+</script>
+</body>
+</html>

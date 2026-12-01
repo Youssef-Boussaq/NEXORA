@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="700" viewBox="0 0 1280 700">
+<style>
+text{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;fill:#0f172a}
+.b{font-weight:700}.i{font-style:italic}.s{font-size:11px}.st{font-size:10.5px;fill:#475569}
+.u{text-decoration:underline}.g{font-size:11px;fill:#1e293b;font-style:italic}
+.h{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.box{fill:#fff;stroke:#334155;stroke-width:1.3}
+.edge{stroke:#334155;stroke-width:1.3}
+.line{stroke:#334155;stroke-width:1.3;fill:none}
+.dash{stroke-dasharray:6 4}
+</style><defs>
+<marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.3"/></marker>
+<marker id="filled" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="tri" viewBox="0 0 14 14" refX="14" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L14,7 L0,14 z" fill="#fff" stroke="#334155" stroke-width="1.2"/></marker>
+<marker id="diamond" viewBox="0 0 18 10" refX="18" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,5 L9,0 L18,5 L9,10 z" fill="#334155"/></marker>
+</defs>
+<rect width="1280" height="700" fill="#ffffff"/>
+<rect x="6" y="6" width="1268" height="688" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+<path d="M6,6 H205 V22 L195,32 H6 Z" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+<text x="14" y="24" text-anchor="start" class="b">erd Room database schema</text>
+<rect x="30" y="50" width="250" height="140" class="box"/>
+<rect x="30" y="50" width="250" height="26" fill="#e0e7ff" class="edge"/>
+<text x="155" y="68" text-anchor="middle" class="b">task_category</text>
+<rect x="31" y="79" width="248" height="18" fill="#fef3c7"/>
+<text x="38" y="92" text-anchor="start" class="st b">PK</text>
+<text x="68" y="92" text-anchor="start" class="s">id</text>
+<text x="272" y="92" text-anchor="end" class="st">INTEGER</text>
+<text x="38" y="110" text-anchor="start" class="st b">UQ</text>
+<text x="68" y="110" text-anchor="start" class="s">name</text>
+<text x="272" y="110" text-anchor="end" class="st">TEXT</text>
+<text x="68" y="128" text-anchor="start" class="s">iconKey</text>
+<text x="272" y="128" text-anchor="end" class="st">TEXT</text>
+<text x="68" y="146" text-anchor="start" class="s">colorKey</text>
+<text x="272" y="146" text-anchor="end" class="st">TEXT</text>
+<text x="68" y="164" text-anchor="start" class="s">isDefault</text>
+<text x="272" y="164" text-anchor="end" class="st">INTEGER</text>
+<text x="68" y="182" text-anchor="start" class="s">sortOrder</text>
+<text x="272" y="182" text-anchor="end" class="st">INTEGER</text>
+<rect x="30" y="250" width="250" height="266" class="box"/>
+<rect x="30" y="250" width="250" height="26" fill="#e0e7ff" class="edge"/>
+<text x="155" y="268" text-anchor="middle" class="b">task</text>
+<rect x="31" y="279" width="248" height="18" fill="#fef3c7"/>
+<text x="38" y="292" text-anchor="start" class="st b">PK</text>
+<text x="68" y="292" text-anchor="start" class="s">id</text>
+<text x="272" y="292" text-anchor="end" class="st">INTEGER</text>
+<text x="38" y="310" text-anchor="start" class="st b">UQ</text>
+<text x="68" y="310" text-anchor="start" class="s">uuid</text>
+<text x="272" y="310" text-anchor="end" class="st">TEXT</text>
+<text x="68" y="328" text-anchor="start" class="s">title</text>
+<text x="272" y="328" text-anchor="end" class="st">TEXT</text>
+<text x="68" y="346" text-anchor="start" class="s">description</text>
+<text x="272" y="346" text-anchor="end" class="st">TEXT</text>
+<text x="68" y="364" text-anchor="start" class="s">priority</text>
+<text x="272" y="364" text-anchor="end" class="st">TEXT</text>
+<text x="68" y="382" text-anchor="start" class="s">status</text>
+<text x="272" y="382" text-anchor="end" class="st">TEXT</text>
+<text x="38" y="400" text-anchor="start" class="st b">FK</text>
+<text x="68" y="400" text-anchor="start" class="s">categoryId</text>
+<text x="272" y="400" text-anchor="end" class="st">INTEGER</text>
+<text x="68" y="418" text-anchor="start" class="s">dueDate</text>
+<text x="272" y="418" text-anchor="end" class="st">INTEGER</text>
+<text x="68" y="436" text-anchor="start" class="s">startTime</text>
+<text x="272" y="436" text-anchor="end" class="st">INTEGER</text>
+<text x="68" y="454" text-anchor="start" class="s">reminderAt</text>
+<text x="272" y="454" text-anchor="end" class="st">INTEGER</text>
+<text x="68" y="472" text-anchor="start" class="s">completedAt</text>
+<text x="272" y="472" text-anchor="end" class="st">INTEGER</text>
+<text x="68" y="490" text-anchor="start" class="s">createdAt</text>
+<text x="272" y="490" text-anchor="end" class="st">INTEGER</text>
+<text x="68" y="508" text-anchor="start" class="s">updatedAt</text>
+<text x="272" y="508" text-anchor="end" class="st">INTEGER</text>
+<rect x="350" y="50" width="250" height="302" class="box"/>
+<rect x="350" y="50" width="250" height="26" fill="#e0e7ff" class="edge"/>
+<text x="475" y="68" text-anchor="middle" class="b">habit</text>
+<rect x="351" y="79" width="248" height="18" fill="#fef3c7"/>
+<text x="358" y="92" text-anchor="start" class="st b">PK</text>
+<text x="388" y="92" text-anchor="start" class="s">id</text>
+<text x="592" y="92" text-anchor="end" class="st">INTEGER</text>
+<text x="358" y="110" text-anchor="start" class="st b">UQ</text>
+<text x="388" y="110" text-anchor="start" class="s">uuid</text>
+<text x="592" y="110" text-anchor="end" class="st">TEXT</text>
+<text x="388" y="128" text-anchor="start" class="s">name</text>
+<text x="592" y="128" text-anchor="end" class="st">TEXT</text>
+<text x="388" y="146" text-anchor="start" class="s">description</text>
+<text x="592" y="146" text-anchor="end" class="st">TEXT</text>
+<text x="388" y="164" text-anchor="start" class="s">category</text>
+<text x="592" y="164" text-anchor="end" class="st">TEXT</text>
+<text x="388" y="182" text-anchor="start" class="s">frequencyType</text>
+<text x="592" y="182" text-anchor="end" class="st">TEXT</text>
+<text x="388" y="200" text-anchor="start" class="s">daysOfWeekMask</text>
+<text x="592" y="200" text-anchor="end" class="st">INTEGER</text>
+<text x="388" y="218" text-anchor="start" class="s">intervalDays</text>
+<text x="592" y="218" text-anchor="end" class="st">INTEGER</text>
+<text x="388" y="236" text-anchor="start" class="s">targetCount</text>
+<text x="592" y="236" text-anchor="end" class="st">INTEGER</text>
+<text x="388" y="254" text-anchor="start" class="s">targetUnit</text>
+<text x="592" y="254" text-anchor="end" class="st">TEXT</text>
+<text x="388" y="272" text-anchor="start" class="s">startDate</text>
+<text x="592" y="272" text-anchor="end" class="st">INTEGER</text>
+<text x="388" y="290" text-anchor="start" class="s">isArchived</text>
+<text x="592" y="290" text-anchor="end" class="st">INTEGER</text>
+<text x="388" y="308" text-anchor="start" class="s">archivedAt</text>
+<text x="592" y="308" text-anchor="end" class="st">INTEGER</text>
+<text x="388" y="326" text-anchor="start" class="s">createdAt</text>
+<text x="592" y="326" text-anchor="end" class="st">INTEGER</text>
+<text x="388" y="344" text-anchor="start" class="s">updatedAt</text>
+<text x="592" y="344" text-anchor="end" class="st">INTEGER</text>
+<rect x="350" y="430" width="250" height="122" class="box"/>
+<rect x="350" y="430" width="250" height="26" fill="#e0e7ff" class="edge"/>
+<text x="475" y="448" text-anchor="middle" class="b">habit_completion</text>
+<rect x="351" y="459" width="248" height="18" fill="#fef3c7"/>
+<text x="358" y="472" text-anchor="start" class="st b">PK</text>
+<text x="388" y="472" text-anchor="start" class="s">id</text>
+<text x="592" y="472" text-anchor="end" class="st">INTEGER</text>
+<text x="358" y="490" text-anchor="start" class="st b">FK</text>
+<text x="388" y="490" text-anchor="start" class="s">habitId</text>
+<text x="592" y="490" text-anchor="end" class="st">INTEGER</text>
+<text x="388" y="508" text-anchor="start" class="s">date</text>
+<text x="592" y="508" text-anchor="end" class="st">INTEGER</text>
+<text x="388" y="526" text-anchor="start" class="s">count</text>
+<text x="592" y="526" text-anchor="end" class="st">INTEGER</text>
+<text x="388" y="544" text-anchor="start" class="s">completedAt</text>
+<text x="592" y="544" text-anchor="end" class="st">INTEGER</text>
+<rect x="670" y="50" width="250" height="140" class="box"/>
+<rect x="670" y="50" width="250" height="26" fill="#e0e7ff" class="edge"/>
+<text x="795" y="68" text-anchor="middle" class="b">finance_category</text>
+<rect x="671" y="79" width="248" height="18" fill="#fef3c7"/>
+<text x="678" y="92" text-anchor="start" class="st b">PK</text>
+<text x="708" y="92" text-anchor="start" class="s">id</text>
+<text x="912" y="92" text-anchor="end" class="st">INTEGER</text>
+<text x="708" y="110" text-anchor="start" class="s">name</text>
+<text x="912" y="110" text-anchor="end" class="st">TEXT</text>
+<text x="708" y="128" text-anchor="start" class="s">type</text>
+<text x="912" y="128" text-anchor="end" class="st">TEXT</text>
+<text x="708" y="146" text-anchor="start" class="s">iconKey</text>
+<text x="912" y="146" text-anchor="end" class="st">TEXT</text>
+<text x="708" y="164" text-anchor="start" class="s">colorKey</text>
+<text x="912" y="164" text-anchor="end" class="st">TEXT</text>
+<text x="708" y="182" text-anchor="start" class="s">isDefault</text>
+<text x="912" y="182" text-anchor="end" class="st">INTEGER</text>
+<rect x="670" y="250" width="250" height="212" class="box"/>
+<rect x="670" y="250" width="250" height="26" fill="#e0e7ff" class="edge"/>
+<text x="795" y="268" text-anchor="middle" class="b">transactions</text>
+<rect x="671" y="279" width="248" height="18" fill="#fef3c7"/>
+<text x="678" y="292" text-anchor="start" class="st b">PK</text>
+<text x="708" y="292" text-anchor="start" class="s">id</text>
+<text x="912" y="292" text-anchor="end" class="st">INTEGER</text>
+<text x="678" y="310" text-anchor="start" class="st b">UQ</text>
+<text x="708" y="310" text-anchor="start" class="s">uuid</text>
+<text x="912" y="310" text-anchor="end" class="st">TEXT</text>
+<text x="708" y="328" text-anchor="start" class="s">type</text>
+<text x="912" y="328" text-anchor="end" class="st">TEXT</text>
+<text x="708" y="346" text-anchor="start" class="s">amountMinor</text>
+<text x="912" y="346" text-anchor="end" class="st">INTEGER</text>
+<text x="708" y="364" text-anchor="start" class="s">currency</text>
+<text x="912" y="364" text-anchor="end" class="st">TEXT</text>
+<text x="678" y="382" text-anchor="start" class="st b">FK</text>
+<text x="708" y="382" text-anchor="start" class="s">categoryId</text>
+<text x="912" y="382" text-anchor="end" class="st">INTEGER</text>
+<text x="708" y="400" text-anchor="start" class="s">date</text>
+<text x="912" y="400" text-anchor="end" class="st">INTEGER</text>
+<text x="708" y="418" text-anchor="start" class="s">note</text>
+<text x="912" y="418" text-anchor="end" class="st">TEXT</text>
+<text x="708" y="436" text-anchor="start" class="s">createdAt</text>
+<text x="912" y="436" text-anchor="end" class="st">INTEGER</text>
+<text x="708" y="454" text-anchor="start" class="s">updatedAt</text>
+<text x="912" y="454" text-anchor="end" class="st">INTEGER</text>
+<rect x="990" y="50" width="260" height="122" class="box"/>
+<rect x="990" y="50" width="260" height="26" fill="#e0e7ff" class="edge"/>
+<text x="1120" y="68" text-anchor="middle" class="b">budget</text>
+<rect x="991" y="79" width="258" height="18" fill="#fef3c7"/>
+<text x="998" y="92" text-anchor="start" class="st b">PK</text>
+<text x="1028" y="92" text-anchor="start" class="s">id</text>
+<text x="1242" y="92" text-anchor="end" class="st">INTEGER</text>
+<text x="1028" y="110" text-anchor="start" class="s">month</text>
+<text x="1242" y="110" text-anchor="end" class="st">INTEGER</text>
+<text x="1028" y="128" text-anchor="start" class="s">categoryId</text>
+<text x="1242" y="128" text-anchor="end" class="st">INTEGER</text>
+<text x="1028" y="146" text-anchor="start" class="s">limitMinor</text>
+<text x="1242" y="146" text-anchor="end" class="st">INTEGER</text>
+<text x="1028" y="164" text-anchor="start" class="s">lastAlertLevel</text>
+<text x="1242" y="164" text-anchor="end" class="st">INTEGER</text>
+<rect x="990" y="250" width="260" height="158" class="box"/>
+<rect x="990" y="250" width="260" height="26" fill="#dcfce7" class="edge"/>
+<text x="1120" y="268" text-anchor="middle" class="b">user_profile</text>
+<rect x="991" y="279" width="258" height="18" fill="#fef3c7"/>
+<text x="998" y="292" text-anchor="start" class="st b">PK</text>
+<text x="1028" y="292" text-anchor="start" class="s">id</text>
+<text x="1242" y="292" text-anchor="end" class="st">INTEGER</text>
+<text x="1028" y="310" text-anchor="start" class="s">displayName</text>
+<text x="1242" y="310" text-anchor="end" class="st">TEXT</text>
+<text x="1028" y="328" text-anchor="start" class="s">defaultCurrency</text>
+<text x="1242" y="328" text-anchor="end" class="st">TEXT</text>
+<text x="1028" y="346" text-anchor="start" class="s">openingBalanceMinor</text>
+<text x="1242" y="346" text-anchor="end" class="st">INTEGER</text>
+<text x="1028" y="364" text-anchor="start" class="s">themeMode</text>
+<text x="1242" y="364" text-anchor="end" class="st">TEXT</text>
+<text x="1028" y="382" text-anchor="start" class="s">createdAt</text>
+<text x="1242" y="382" text-anchor="end" class="st">INTEGER</text>
+<text x="1028" y="400" text-anchor="start" class="s">updatedAt</text>
+<text x="1242" y="400" text-anchor="end" class="st">INTEGER</text>
+<path d="M155,190 L155,250" class="line"/><path d="M147,198 L163,198" class="line"/><path d="M147,203 L163,203" class="line"/><path d="M155,236 L163,250 M155,236 L155,250 M155,236 L147,250" class="line"/><circle cx="155" cy="230" r="5" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+<text x="170" y="224" text-anchor="start" class="st">categoryId</text>
+<path d="M475,356 L475,430" class="line"/><path d="M467,364 L483,364" class="line"/><path d="M467,369 L483,369" class="line"/><path d="M475,416 L483,430 M475,416 L475,430 M475,416 L467,430" class="line"/><circle cx="475" cy="410" r="5" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+<text x="490" y="390" text-anchor="start" class="st">habitId</text>
+<text x="490" y="404" text-anchor="start" class="st">ON DELETE CASCADE</text>
+<path d="M795,190 L795,250" class="line"/><path d="M787,198 L803,198" class="line"/><path d="M787,203 L803,203" class="line"/><path d="M795,236 L803,250 M795,236 L795,250 M795,236 L787,250" class="line"/><circle cx="795" cy="230" r="5" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+<text x="810" y="224" text-anchor="start" class="st">categoryId</text>
+<path d="M920,110 L990,110" class="line dash"/><path d="M928,118 L928,102" class="line"/><circle cx="939" cy="110" r="5" fill="#fff" stroke="#334155" stroke-width="1.3"/><path d="M976,110 L990,102 M976,110 L990,110 M976,110 L990,118" class="line"/><circle cx="970" cy="110" r="5" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+<text x="955" y="132" text-anchor="middle" class="st">logical</text>
+<path d="M30,600 H1238 L1250,612 V672 H30 Z" fill="#fefce8" stroke="#a16207" stroke-width="1.1"/><path d="M1238,600 V612 H1250" fill="none" stroke="#a16207" stroke-width="1.1"/><text x="38" y="618" text-anchor="start" class="s">Indexes: task(dueDate) · task(status, dueDate) · task(categoryId) · habit(isArchived) · transactions(date) · transactions(type, date) · transactions(categoryId, date)</text><text x="38" y="633" text-anchor="start" class="s">Unique: every uuid · habit_completion(habitId, date) · finance_category(type, name) · budget(month, categoryId) where categoryId 0 = overall monthly budget</text><text x="38" y="648" text-anchor="start" class="s">Foreign keys: task.categoryId → task_category RESTRICT · habit_completion.habitId → habit CASCADE · transactions.categoryId → finance_category RESTRICT</text><text x="38" y="663" text-anchor="start" class="s">Types: money = INTEGER minor units (centimes) · dates = INTEGER epochDay · times = minutes of day · instants = epoch millis · enums = TEXT names</text>
+<rect x="990" y="430" width="14" height="12" fill="#dcfce7" stroke="#15803d"/><text x="1010" y="440" text-anchor="start" class="s">implemented (Phase 1)</text><rect x="1150" y="430" width="14" height="12" fill="#e0e7ff" stroke="#64748b"/><text x="1170" y="440" text-anchor="start" class="s">planned</text>
+</svg>

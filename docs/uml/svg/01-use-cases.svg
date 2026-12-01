@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="775" viewBox="0 0 1000 775">
+<style>
+text{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;fill:#0f172a}
+.b{font-weight:700}.i{font-style:italic}.s{font-size:11px}.st{font-size:10.5px;fill:#475569}
+.u{text-decoration:underline}.g{font-size:11px;fill:#1e293b;font-style:italic}
+.h{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.box{fill:#fff;stroke:#334155;stroke-width:1.3}
+.edge{stroke:#334155;stroke-width:1.3}
+.line{stroke:#334155;stroke-width:1.3;fill:none}
+.dash{stroke-dasharray:6 4}
+</style><defs>
+<marker id="open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#334155" stroke-width="1.3"/></marker>
+<marker id="filled" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="tri" viewBox="0 0 14 14" refX="14" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L14,7 L0,14 z" fill="#fff" stroke="#334155" stroke-width="1.2"/></marker>
+<marker id="diamond" viewBox="0 0 18 10" refX="18" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,5 L9,0 L18,5 L9,10 z" fill="#334155"/></marker>
+</defs>
+<rect width="1000" height="775" fill="#ffffff"/>
+<rect x="6" y="6" width="988" height="763" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+<path d="M6,6 H169 V22 L159,32 H6 Z" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+<text x="14" y="24" text-anchor="start" class="b">uc NEXORA use cases</text>
+<rect x="150" y="45" width="700" height="710" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+<text x="500" y="63" text-anchor="middle" class="b">NEXORA (Android app, offline-first)</text>
+<rect x="170" y="75" width="310" height="300" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="180" y="93" text-anchor="start" class="b s">Dashboard</text>
+<rect x="520" y="75" width="310" height="300" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="530" y="93" text-anchor="start" class="b s">Tasks &amp; Daily Planner</text>
+<rect x="170" y="395" width="310" height="345" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="180" y="413" text-anchor="start" class="b s">Habits Tracker</text>
+<rect x="520" y="395" width="310" height="345" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="530" y="413" text-anchor="start" class="b s">Finance Tracker</text>
+<ellipse cx="325" cy="115" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="325" y="119" text-anchor="middle" class="s">View today's overview</text>
+<ellipse cx="325" cy="157" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="325" y="161" text-anchor="middle" class="s">See task &amp; habit progress</text>
+<ellipse cx="325" cy="199" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="325" y="203" text-anchor="middle" class="s">See finance overview</text>
+<ellipse cx="325" cy="241" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="325" y="245" text-anchor="middle" class="s">See upcoming tasks</text>
+<ellipse cx="325" cy="283" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="325" y="287" text-anchor="middle" class="s">Use quick actions</text>
+<ellipse cx="325" cy="325" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="325" y="329" text-anchor="middle" class="s">Set up profile (first launch)</text>
+<ellipse cx="675" cy="112" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="116" text-anchor="middle" class="s">Create / edit task</text>
+<ellipse cx="675" cy="150" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="154" text-anchor="middle" class="s">Complete / reopen task</text>
+<ellipse cx="675" cy="188" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="192" text-anchor="middle" class="s">Delete task (confirm)</text>
+<ellipse cx="675" cy="226" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="230" text-anchor="middle" class="s">Plan day: filter &amp; sort</text>
+<ellipse cx="675" cy="264" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="268" text-anchor="middle" class="s">View task statistics</text>
+<ellipse cx="675" cy="302" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="306" text-anchor="middle" class="s">Set reminder</text>
+<ellipse cx="675" cy="340" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="344" text-anchor="middle" class="s">Send reminder notification</text>
+<ellipse cx="325" cy="440" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="325" y="444" text-anchor="middle" class="s">Create / edit habit</text>
+<ellipse cx="325" cy="484" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="325" y="488" text-anchor="middle" class="s">Mark done / undo today</text>
+<ellipse cx="325" cy="528" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="325" y="532" text-anchor="middle" class="s">Archive / restore habit</text>
+<ellipse cx="325" cy="572" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="325" y="576" text-anchor="middle" class="s">View streaks &amp; statistics</text>
+<ellipse cx="325" cy="616" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="325" y="620" text-anchor="middle" class="s">View weekly / monthly calendar</text>
+<ellipse cx="325" cy="660" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="325" y="664" text-anchor="middle" class="s">Delete habit (confirm)</text>
+<ellipse cx="675" cy="438" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="442" text-anchor="middle" class="s">Add income / expense</text>
+<ellipse cx="675" cy="480" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="484" text-anchor="middle" class="s">Edit / delete transaction</text>
+<ellipse cx="675" cy="522" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="526" text-anchor="middle" class="s">View balance &amp; monthly summary</text>
+<ellipse cx="675" cy="564" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="568" text-anchor="middle" class="s">Set monthly / category budget</text>
+<ellipse cx="675" cy="606" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="610" text-anchor="middle" class="s">View reports &amp; charts</text>
+<ellipse cx="675" cy="648" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="652" text-anchor="middle" class="s">Track spending vs budget</text>
+<ellipse cx="675" cy="690" rx="118" ry="15" fill="#fff" stroke="#334155" stroke-width="1.3"/><text x="675" y="694" text-anchor="middle" class="s">Send budget alert</text>
+<path d="M793,302 C 816,302 816,112 793,112" class="line dash" marker-end="url(#open)"/>
+<text x="822" y="207" text-anchor="middle" class="st" transform="rotate(-90 822 207)">«extend»</text>
+<circle cx="70" cy="365" r="12" fill="#fff" stroke="#334155" stroke-width="1.5"/><path d="M70,377 L70,415" class="line"/><path d="M48,390 L92,390" class="line"/><path d="M70,415 L52,443" class="line"/><path d="M70,415 L88,443" class="line"/><text x="70" y="461" text-anchor="middle" class="b s">User</text>
+<circle cx="930" cy="410" r="12" fill="#fff" stroke="#334155" stroke-width="1.5"/><path d="M930,422 L930,460" class="line"/><path d="M908,435 L952,435" class="line"/><path d="M930,460 L912,488" class="line"/><path d="M930,460 L948,488" class="line"/><text x="930" y="506" text-anchor="middle" class="b s">Android system</text><text x="930" y="520" text-anchor="middle" class="st">(alarms, notifications)</text>
+<path d="M92,395 L170,225" class="line"/>
+<path d="M92,400 L170,567" class="line"/>
+<path d="M92,397 L160,385 L500,385 L500,225 L520,225" class="line"/>
+<path d="M500,385 L500,567 L520,567" class="line"/>
+<path d="M908,440 L793,340" class="line"/>
+<path d="M908,448 L793,690" class="line"/>
+</svg>
