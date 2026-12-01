@@ -1,0 +1,30 @@
+package com.nexora.app;
+
+import android.app.Application;
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+
+import com.nexora.app.di.AppContainer;
+
+public class NexoraApp extends Application {
+
+    private AppContainer container;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        container = new AppContainer(this);
+    }
+
+    @NonNull
+    public AppContainer getContainer() {
+        return container;
+    }
+
+    /** Convenience accessor from any Context (Activity, Fragment#requireContext, Worker). */
+    @NonNull
+    public static AppContainer container(@NonNull Context context) {
+        return ((NexoraApp) context.getApplicationContext()).getContainer();
+    }
+}

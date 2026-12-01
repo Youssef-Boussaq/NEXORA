@@ -77,5 +77,6 @@ Features: `dashboard`, `tasks`, `habits`, `finance`, `settings`. A feature may d
 - `./gradlew :app:connectedDebugAndroidTest` (needs emulator/device)
 Read only error lines from build output. Never read `build/` or `.gradle/` directories.
 
-## Pending decisions
-The defaults above assume the recommended choices (minSdk 26, Java 17, manual DI, custom Canvas charts). If the user decides otherwise, update this file first.
+## Decisions
+Approved: minSdk 26, Java 17, manual DI, custom Canvas charts, Room 2.x (full list in `CLAUDE.md`). If a decision changes, update this file and `CLAUDE.md` first.
+Room entities are the one exception to "final fields": they use public mutable fields (Room convention).
