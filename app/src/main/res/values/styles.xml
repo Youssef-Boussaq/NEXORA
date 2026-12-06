@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Filled-tonal card, 16dp corners, no shadow. -->
+    <style name="Widget.Nexora.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
+        <item name="cardCornerRadius">@dimen/card_corner_radius</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- Chips keep a 48dp touch target around a 32dp chip, so rows need no extra vertical gap. -->
+    <style name="Widget.Nexora.ChipGroup" parent="Widget.Material3.ChipGroup">
+        <item name="chipSpacingVertical">0dp</item>
+    </style>
+
+    <style name="TextAppearance.Nexora.Number" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFeatureSettings">"tnum"</item>
+    </style>
+
+    <style name="TextAppearance.Nexora.SectionTitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.Nexora.FieldLabel" parent="">
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelLarge</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:layout_marginTop">@dimen/space_md</item>
+        <item name="android:layout_marginBottom">@dimen/space_2xs</item>
+    </style>
+</resources>

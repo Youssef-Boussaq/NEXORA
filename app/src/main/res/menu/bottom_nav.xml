@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/dashboardFragment"
+        android:icon="@drawable/ic_home"
+        android:title="@string/nav_dashboard" />
+    <item
+        android:id="@+id/tasksFragment"
+        android:icon="@drawable/ic_tasks"
+        android:title="@string/nav_tasks" />
+    <item
+        android:id="@+id/habitsFragment"
+        android:icon="@drawable/ic_trending_up"
+        android:title="@string/nav_habits" />
+    <item
+        android:id="@+id/financeFragment"
+        android:icon="@drawable/ic_wallet"
+        android:title="@string/nav_finance" />
+</menu>

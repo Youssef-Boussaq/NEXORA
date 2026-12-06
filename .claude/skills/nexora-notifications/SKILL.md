@@ -5,6 +5,10 @@ description: Reminders, notifications and background work in NEXORA — task rem
 
 # NEXORA Notifications & Background Work
 
+## Status
+Implemented and tested (Phase 3): channel `task_reminders`, `ReminderScheduler` + `AlarmReminderScheduler` (exact alarm, 10-minute window fallback), `TaskReminderReceiver` (re-reads the task, silent for completed/deleted), `BootReceiver` → `RescheduleRemindersWorker`, `NotificationHelper`, `ReminderPermissions`, permission request when the reminder switch is turned on, notification tap → task editor. `DefaultTaskRepository` keeps alarms in sync on save, status change and delete.
+Not built yet: `budget_alerts` channel and `BudgetCheckWorker` (Phase 5).
+
 ## Channels (created in `NexoraApp.onCreate`, idempotent)
 | ID | Name | Importance | Used for |
 |---|---|---|---|

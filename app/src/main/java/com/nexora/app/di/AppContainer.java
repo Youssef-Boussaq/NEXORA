@@ -6,9 +6,13 @@ import androidx.annotation.NonNull;
 
 import com.nexora.app.core.concurrency.AppExecutors;
 import com.nexora.app.core.database.NexoraDatabase;
+import com.nexora.app.core.notification.AlarmReminderScheduler;
+import com.nexora.app.core.notification.ReminderScheduler;
 import com.nexora.app.core.time.Clock;
 import com.nexora.app.core.time.DeviceClock;
 import com.nexora.app.core.time.TodayLiveData;
+import com.nexora.app.feature.tasks.data.DefaultTaskRepository;
+import com.nexora.app.feature.tasks.data.TaskRepository;
 
 /**
  * Manual dependency container, created once in {@link com.nexora.app.NexoraApp}.
@@ -20,6 +24,8 @@ public final class AppContainer {
     private final AppExecutors executors;
     private final NexoraDatabase database;
     private final TodayLiveData today;
+    private final ReminderScheduler reminderScheduler;
+    private final TaskRepository taskRepository;
 
     public AppContainer(@NonNull Context context) {
         Context app = context.getApplicationContext();
@@ -27,6 +33,9 @@ public final class AppContainer {
         this.executors = new AppExecutors();
         this.database = NexoraDatabase.create(app);
         this.today = new TodayLiveData(app, clock);
+        this.reminderScheduler = new AlarmReminderScheduler(app);
+        this.taskRepository = new DefaultTaskRepository(
+                database.taskDao(), database.taskCategoryDao(), executors, clock, reminderScheduler);
     }
 
     @NonNull
@@ -48,5 +57,15 @@ public final class AppContainer {
     @NonNull
     public TodayLiveData today() {
         return today;
+    }
+
+    @NonNull
+    public ReminderScheduler reminderScheduler() {
+        return reminderScheduler;
+    }
+
+    @NonNull
+    public TaskRepository taskRepository() {
+        return taskRepository;
     }
 }

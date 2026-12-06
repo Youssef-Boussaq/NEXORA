@@ -39,7 +39,9 @@ Seeds — task categories: Personal, Work, Study, Health, Other. Income: Salary,
 
 ## DAO rules
 - Reads that the UI observes return `LiveData<…>`; one-shot reads used by workers are synchronous and called off the main thread.
-- Aggregates are computed in SQL and returned as small POJOs (e.g. `TaskDaySummary`, `MonthFinanceSummary`, `CategoryTotal`), not by loading all rows.
+- Tasks: the DAO exposes the full ordered list and the **domain layer** filters, groups and counts it (`TaskListBuilder`, `TaskStatsCalculator`), so the "overdue" rule exists once and Dashboard/Tasks cannot disagree. The `SELECT COUNT(*)` example below is a pattern for data that grows large (Finance), not how Tasks works.
+- Finance-style aggregates are computed in SQL and returned as small POJOs (e.g. `MonthFinanceSummary`, `CategoryTotal`), not by loading all rows.
+- Migrations: copy the `CREATE TABLE`/`CREATE INDEX` statements from the exported `app/schemas/.../N.json` (replace `${TABLE_NAME}`), call `TaskCategorySeed`-style helpers for seed data, and add a `MigrationTest` case. New databases are seeded in `NexoraDatabase.seedCallback()`.
 - Habit completion upsert: `@Insert(onConflict = REPLACE)` keyed on the unique (habitId,date) index, or explicit check inside `@Transaction`.
 - Pass "today"/month as query parameters — never use SQLite `date('now')` (breaks testability and timezone handling).
 

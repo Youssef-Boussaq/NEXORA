@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:startDestination="@id/dashboardFragment">
+
+    <!-- Top-level destinations: ids match res/menu/bottom_nav.xml. -->
+    <fragment
+        android:id="@+id/dashboardFragment"
+        android:name="com.nexora.app.feature.dashboard.ui.DashboardFragment"
+        android:label="@string/nav_dashboard" />
+
+    <fragment
+        android:id="@+id/tasksFragment"
+        android:name="com.nexora.app.feature.tasks.ui.TasksFragment"
+        android:label="@string/nav_tasks" />
+
+    <fragment
+        android:id="@+id/habitsFragment"
+        android:name="com.nexora.app.core.ui.ComingSoonFragment"
+        android:label="@string/nav_habits">
+        <argument
+            android:name="title"
+            android:defaultValue="@string/nav_habits"
+            app:argType="reference" />
+        <argument
+            android:name="message"
+            android:defaultValue="@string/coming_soon_habits"
+            app:argType="reference" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/financeFragment"
+        android:name="com.nexora.app.core.ui.ComingSoonFragment"
+        android:label="@string/nav_finance">
+        <argument
+            android:name="title"
+            android:defaultValue="@string/nav_finance"
+            app:argType="reference" />
+        <argument
+            android:name="message"
+            android:defaultValue="@string/coming_soon_finance"
+            app:argType="reference" />
+    </fragment>
+
+    <!-- Task screens -->
+    <fragment
+        android:id="@+id/taskEditorFragment"
+        android:name="com.nexora.app.feature.tasks.ui.TaskEditorFragment"
+        android:label="@string/task_editor_new_title">
+        <argument
+            android:name="taskId"
+            android:defaultValue="0L"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/taskInsightsFragment"
+        android:name="com.nexora.app.feature.tasks.ui.TaskInsightsFragment"
+        android:label="@string/tasks_insights" />
+</navigation>

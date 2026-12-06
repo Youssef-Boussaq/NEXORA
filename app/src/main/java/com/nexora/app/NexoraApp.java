@@ -5,6 +5,7 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
+import com.nexora.app.core.notification.NotificationChannels;
 import com.nexora.app.di.AppContainer;
 
 public class NexoraApp extends Application {
@@ -14,6 +15,7 @@ public class NexoraApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        NotificationChannels.create(this);
         container = new AppContainer(this);
     }
 
@@ -22,7 +24,7 @@ public class NexoraApp extends Application {
         return container;
     }
 
-    /** Convenience accessor from any Context (Activity, Fragment#requireContext, Worker). */
+    /** Convenience accessor from any Context (Activity, Fragment#requireContext, Worker, Receiver). */
     @NonNull
     public static AppContainer container(@NonNull Context context) {
         return ((NexoraApp) context.getApplicationContext()).getContainer();

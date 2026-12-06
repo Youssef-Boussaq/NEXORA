@@ -2,4 +2,47 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Brand roles (light). Dark values live in values-night/colors.xml with the same names. -->
+    <color name="nx_primary">#4F46E5</color>
+    <color name="nx_on_primary">#FFFFFF</color>
+    <color name="nx_primary_container">#E0E7FF</color>
+    <color name="nx_on_primary_container">#1E1B4B</color>
+    <color name="nx_secondary">#0F766E</color>
+    <color name="nx_on_secondary">#FFFFFF</color>
+    <color name="nx_secondary_container">#CCFBF1</color>
+    <color name="nx_on_secondary_container">#042F2E</color>
+    <color name="nx_tertiary">#B45309</color>
+    <color name="nx_on_tertiary">#FFFFFF</color>
+    <color name="nx_tertiary_container">#FEF3C7</color>
+    <color name="nx_on_tertiary_container">#451A03</color>
+    <color name="nx_error">#BA1A1A</color>
+    <color name="nx_on_error">#FFFFFF</color>
+    <color name="nx_error_container">#FFDAD6</color>
+    <color name="nx_on_error_container">#410002</color>
+
+    <!-- Surfaces -->
+    <color name="nx_background">#FBFBFF</color>
+    <color name="nx_on_background">#1B1B22</color>
+    <color name="nx_surface">#FBFBFF</color>
+    <color name="nx_on_surface">#1B1B22</color>
+    <color name="nx_surface_variant">#E3E1EC</color>
+    <color name="nx_on_surface_variant">#46464F</color>
+    <color name="nx_outline">#777680</color>
+    <color name="nx_outline_variant">#C7C5D0</color>
+    <color name="nx_surface_container_lowest">#FFFFFF</color>
+    <color name="nx_surface_container_low">#F5F3FB</color>
+    <color name="nx_surface_container">#EFEDF5</color>
+    <color name="nx_surface_container_high">#E9E7F0</color>
+    <color name="nx_surface_container_highest">#E4E1EA</color>
+
+    <!-- Semantic colours (never the only carrier of meaning: always paired with text, icon or sign) -->
+    <color name="nx_priority_low">#64748B</color>
+    <color name="nx_priority_medium">#2563EB</color>
+    <color name="nx_priority_high">#B45309</color>
+    <color name="nx_priority_urgent">#DC2626</color>
+    <color name="nx_success">#15803D</color>
+    <color name="nx_warning">#B45309</color>
+    <color name="nx_income">#15803D</color>
+    <color name="nx_expense">#DC2626</color>
 </resources>

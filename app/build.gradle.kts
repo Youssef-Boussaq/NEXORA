@@ -70,6 +70,5 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.core.testing)
-    androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.work.testing)
 }

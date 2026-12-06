@@ -1,3 +1,127 @@
 <resources>
     <string name="app_name">NEXORA</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_habits">Habits</string>
+    <string name="nav_finance">Finance</string>
+    <string name="coming_soon_habits">The Habits tracker is coming soon.</string>
+    <string name="coming_soon_finance">The Finance tracker is coming soon.</string>
+
+    <!-- Common actions -->
+    <string name="action_save">Save</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_back">Back</string>
+    <string name="action_settings">Settings</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="percent">%1$d%%</string>
+
+    <!-- Dates -->
+    <string name="date_today">Today</string>
+    <string name="date_tomorrow">Tomorrow</string>
+    <string name="date_yesterday">Yesterday</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_greeting">Welcome back</string>
+    <string name="dashboard_tasks_title">Today\'s tasks</string>
+    <string name="dashboard_tasks_none_today">Nothing due today.</string>
+    <string name="dashboard_tasks_progress">%1$d of %2$d done · %3$d%%</string>
+    <string name="dashboard_up_next">Up next</string>
+    <string name="dashboard_up_next_empty_title">No upcoming tasks</string>
+    <string name="dashboard_up_next_empty_message">Add a task to see what is next.</string>
+
+    <!-- Tasks: planner -->
+    <string name="tab_today">Today</string>
+    <string name="tab_upcoming">Upcoming</string>
+    <string name="tab_overdue">Overdue</string>
+    <string name="tab_all">All</string>
+    <string name="tasks_add">Add task</string>
+    <string name="tasks_filter">Filter</string>
+    <string name="tasks_filter_title">Filter and sort</string>
+    <string name="tasks_clear_filters">Clear filters</string>
+    <string name="tasks_remove_filter">Remove filter %1$s</string>
+    <string name="tasks_insights">Insights</string>
+    <string name="tasks_no_date">No date</string>
+    <string name="tasks_empty_first_title">No tasks yet</string>
+    <string name="tasks_empty_first_message">Plan your day by adding your first task.</string>
+    <string name="tasks_empty_filtered_title">No matching tasks</string>
+    <string name="tasks_empty_filtered_message">Try removing a filter.</string>
+    <string name="tasks_empty_today_title">Nothing planned for today</string>
+    <string name="tasks_empty_today_message">Enjoy the free time, or add a task.</string>
+    <string name="tasks_empty_upcoming_title">No upcoming tasks</string>
+    <string name="tasks_empty_upcoming_message">Tasks with a later due date appear here.</string>
+    <string name="tasks_empty_overdue_title">You are all caught up</string>
+    <string name="tasks_empty_overdue_message">No task is past its due date.</string>
+    <string name="tasks_empty_all_title">No tasks to show</string>
+    <string name="tasks_empty_all_message">Add a task to get started.</string>
+
+    <string name="task_overdue">Overdue</string>
+    <string name="task_more_options">More options</string>
+    <string name="task_check_description">Mark %1$s as done</string>
+    <string name="task_has_reminder">Reminder</string>
+    <string name="task_deleted">Task deleted</string>
+    <string name="task_delete_title">Delete this task?</string>
+    <string name="task_delete_message">\"%1$s\" will be permanently deleted. This cannot be undone.</string>
+
+    <!-- Tasks: values -->
+    <string name="priority_low">Low</string>
+    <string name="priority_medium">Medium</string>
+    <string name="priority_high">High</string>
+    <string name="priority_urgent">Urgent</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_in_progress">In progress</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="sort_deadline">Deadline</string>
+    <string name="sort_priority">Priority</string>
+    <string name="filter_any">Any</string>
+
+    <!-- Tasks: editor -->
+    <string name="task_editor_new_title">New task</string>
+    <string name="task_editor_edit_title">Edit task</string>
+    <string name="error_task_not_found">This task no longer exists.</string>
+    <string name="field_title">Title</string>
+    <string name="field_description">Description (optional)</string>
+    <string name="field_priority">Priority</string>
+    <string name="field_category">Category</string>
+    <string name="field_status">Status</string>
+    <string name="field_sort">Sort by</string>
+    <string name="field_due_date">Due date</string>
+    <string name="field_start_time">Start time</string>
+    <string name="due_none">No date</string>
+    <string name="due_next_week">Next week</string>
+    <string name="due_pick">Pick a date</string>
+    <string name="start_time_add">Add start time</string>
+    <string name="start_time_clear">Remove start time</string>
+    <string name="error_title_required">Enter a title.</string>
+    <string name="error_title_too_long">The title is too long (100 characters maximum).</string>
+    <string name="error_description_too_long">The description is too long (500 characters maximum).</string>
+    <string name="error_reminder_needs_date">A reminder needs a due date.</string>
+    <string name="error_reminder_in_past">That reminder time has already passed. Choose a later time.</string>
+
+    <!-- Tasks: reminders -->
+    <string name="reminder_switch">Remind me</string>
+    <string name="reminder_at_time">At start time</string>
+    <string name="reminder_15_min">15 minutes before</string>
+    <string name="reminder_1_hour">1 hour before</string>
+    <string name="reminder_1_day">1 day before</string>
+    <string name="reminder_needs_date">Choose a due date to set a reminder.</string>
+    <string name="reminder_inexact_hint">Reminders may arrive a few minutes late. Tap to allow exact alarms.</string>
+    <string name="reminder_notifications_off">Notifications are off, so you will not see this reminder.</string>
+    <string name="channel_task_reminders_name">Task reminders</string>
+    <string name="channel_task_reminders_description">Reminders for your tasks at the time you choose.</string>
+    <string name="notification_task_reminder_text">Task reminder</string>
+
+    <!-- Tasks: insights -->
+    <string name="stat_total">Total</string>
+    <string name="stat_completed">Completed</string>
+    <string name="stat_pending">Pending</string>
+    <string name="stat_overdue">Overdue</string>
+    <string name="insights_completion_rate">Completion rate</string>
+    <string name="insights_weekly_title">Last 7 days</string>
+    <string name="insights_weekly_legend">Light bar: due. Solid bar: completed.</string>
+    <string name="insights_day_summary">%1$s %2$d of %3$d.</string>
 </resources>

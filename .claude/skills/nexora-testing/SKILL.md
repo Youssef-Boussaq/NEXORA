@@ -11,7 +11,8 @@ description: Testing patterns for NEXORA — JUnit domain tests with a fake Cloc
 | Domain (pure Java) | `app/src/test` | JUnit 4 | ≥ 90% lines; every rule edge case |
 | ViewModel | `app/src/test` | JUnit 4 + `InstantTaskExecutorRule` (androidx.arch.core:core-testing) + fake repositories | Each state transition & validation error |
 | DAO | `app/src/androidTest` | `Room.inMemoryDatabaseBuilder` + AndroidJUnit4 | Every DAO method, constraints, FK behavior |
-| Migration | `app/src/androidTest` | `MigrationTestHelper` + exported schemas | Every version step from v2 |
+| Migration | `app/src/androidTest` | `SchemaDatabaseFactory` (builds a real old DB from `app/schemas/.../N.json`) + `Room.databaseBuilder(...).addMigrations(...)` | Every version step (see `MigrationTest`). **Not** `MigrationTestHelper`: it crashes here (kotlinx-serialization 1.7.3 pinned by AGP consistent resolution). Room validates the migrated schema when the DB opens. |
+| Reminders | `app/src/androidTest` | Real broadcasts + `NotificationManager` + `TestListenableWorkerBuilder` | `ReminderPipelineTest` (a receiver's `goAsync()` is null unless the system dispatched the broadcast) |
 | UI flows | `app/src/androidTest` | Espresso (+ espresso-contrib for RecyclerView) | 6–8 critical flows |
 
 ## Rules
@@ -50,6 +51,12 @@ description: Testing patterns for NEXORA — JUnit domain tests with a fake Cloc
 5. Add expense → Finance totals update → Dashboard finance card updates.
 6. Budget at 80% shows warning color.
 Use a test `AppContainer` with in-memory DB and `FakeClock`; disable animations on the test device.
+
+## Espresso on this machine
+- Headless emulator: send `KEYCODE_WAKEUP` and `wm dismiss-keyguard` first; dismiss any System UI ANR dialog; turn animations off. "Waited for the root … window focus" = one of these.
+- Prefer `replaceText` over `typeText` (the emulator keyboard can double the first letter).
+- Writes complete on a background thread: poll with a `waitFor(matcher)` helper (see `TaskFlowTest`).
+- After deleting, the hidden RecyclerView still holds its detached row, so assert `not(isDisplayed())` on the list and check the database, not `doesNotExist()`.
 
 ## Commands
 - Unit: `./gradlew :app:testDebugUnitTest --console=plain`

@@ -70,7 +70,7 @@
     <div class="subtitle">Native Android personal-management app — Dashboard · Tasks &amp; Daily Planner · Habits Tracker · Finance Tracker</div>
     <table class="meta">
       <tr><td>Document date</td><td>1 December 2026</td></tr>
-      <tr><td>Project status</td><td>Phase 0 (environment) and Phase 1 (foundation) complete; Phases 2–9 planned</td></tr>
+      <tr><td>Project status</td><td>Phases 0, 1 and 3 (Tasks) complete, with the Phase 2 theme and navigation shell; Habits, Finance and full Dashboard planned</td></tr>
       <tr><td>Platform</td><td>Android · Java 17 · XML Views · Material 3 · MVVM · Room · WorkManager</td></tr>
       <tr><td>Build</td><td>AGP 9.5.2 · Gradle 9.6.0 · compileSdk/targetSdk 37 · minSdk 26</td></tr>
       <tr><td>Approach</td><td>Offline-first MVP, modular feature packages, ready for future cloud sync</td></tr>
@@ -110,8 +110,8 @@
     <h3>Colour legend</h3>
     <table>
       <tr><th style="width:30%">Colour</th><th>Meaning</th></tr>
-      <tr><td><span class="swatch" style="background:#dcfce7;border-color:#15803d"></span>Green header / border</td><td>Implemented and tested in Phase 1 (exists in the code today)</td></tr>
-      <tr><td><span class="swatch" style="background:#e0e7ff"></span>Blue header</td><td>Planned — designed here, implemented in Phases 2–7</td></tr>
+      <tr><td><span class="swatch" style="background:#dcfce7;border-color:#15803d"></span>Green header / border</td><td>Implemented and tested (exists in the code today)</td></tr>
+      <tr><td><span class="swatch" style="background:#e0e7ff"></span>Blue header</td><td>Planned — designed here, implemented in Phases 4–7</td></tr>
       <tr><td><span class="swatch" style="background:#fef9c3"></span>Yellow header</td><td>Enumeration</td></tr>
       <tr><td><span class="swatch" style="background:#f1f5f9"></span>Grey</td><td>Android / AndroidX framework class or external library</td></tr>
       <tr><td><span class="swatch" style="background:#fefce8;border-color:#a16207"></span>Note</td><td>Constraint or explanation attached to the diagram</td></tr>
@@ -182,7 +182,7 @@
 <!-- ============================== 3. CORE CLASSES ============================== -->
 <section class="page">
   <div class="diagram-head"><h2>3. Class diagram — core foundation (implemented)</h2><span class="tag">Structure · Phase 1</span></div>
-  <figure><img src="png/03-core-classes.png" alt="Core foundation class diagram"><figcaption>Figure 3 — Classes implemented in Phase 1 (all covered by unit tests or an instrumented DAO test)</figcaption></figure>
+  <figure><img src="png/03-core-classes.png" alt="Core foundation class diagram"><figcaption>Figure 3 — Core classes implemented in Phase 1 (all covered by unit tests or an instrumented DAO test)</figcaption></figure>
   <div class="desc">
     <h3>Purpose</h3>
     <p>Documents the foundation that already exists in the code base and that every module will build on.</p>
@@ -239,7 +239,7 @@
   <figure><img src="png/05-database-erd.png" alt="Database ER diagram"><figcaption>Figure 5 — Tables, keys and relationships of nexora.db (crow's-foot notation)</figcaption></figure>
   <div class="desc">
     <h3>Purpose</h3>
-    <p>Specifies the physical SQLite schema managed by Room: tables, column types, primary, foreign and unique keys, indexes and delete rules. Only <code>user_profile</code> exists in schema version 1; the other tables are added module by module with versioned migrations.</p>
+    <p>Specifies the physical SQLite schema managed by Room: tables, column types, primary, foreign and unique keys, indexes and delete rules. Schema version 2 contains <code>user_profile</code>, <code>task_category</code> and <code>task</code>. The Habits and Finance tables are added later with versioned migrations; the v1 → v2 migration is already written and tested against a real v1 database.</p>
     <h3>Relationships</h3>
     <ul>
       <li><code>task_category</code> 1 — 0..* <code>task</code> via <code>categoryId</code>, <b>RESTRICT</b> (a category in use cannot be deleted).</li>

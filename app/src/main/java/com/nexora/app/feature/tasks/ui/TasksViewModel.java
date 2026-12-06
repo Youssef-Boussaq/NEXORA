@@ -1,0 +1,119 @@
+package com.nexora.app.feature.tasks.ui;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
+
+import com.nexora.app.R;
+import com.nexora.app.core.common.Event;
+import com.nexora.app.feature.tasks.data.TaskCategoryEntity;
+import com.nexora.app.feature.tasks.data.TaskEntity;
+import com.nexora.app.feature.tasks.data.TaskRepository;
+import com.nexora.app.feature.tasks.domain.TaskListBuilder;
+import com.nexora.app.feature.tasks.domain.TaskQuery;
+import com.nexora.app.feature.tasks.domain.TaskSort;
+import com.nexora.app.feature.tasks.domain.TaskStatus;
+import com.nexora.app.feature.tasks.domain.TaskTab;
+
+import java.time.LocalDate;
+import java.util.List;
+
+/** Planner screen logic: combines tasks, categories, today's date and the user's query into a UI state. */
+public class TasksViewModel extends ViewModel {
+
+    private final TaskRepository repository;
+    private final LiveData<List<TaskEntity>> tasks;
+    private final LiveData<List<TaskCategoryEntity>> categories;
+    private final LiveData<LocalDate> today;
+    private final MutableLiveData<TaskQuery> query = new MutableLiveData<>(TaskQuery.initial());
+    private final MediatorLiveData<TasksUiState> state = new MediatorLiveData<>();
+    private final MutableLiveData<Event<Integer>> messages = new MutableLiveData<>();
+
+    public TasksViewModel(@NonNull TaskRepository repository, @NonNull LiveData<LocalDate> today) {
+        this.repository = repository;
+        this.tasks = repository.observeTasks();
+        this.categories = repository.observeCategories();
+        this.today = today;
+        state.addSource(tasks, ignored -> rebuild());
+        state.addSource(categories, ignored -> rebuild());
+        state.addSource(today, ignored -> rebuild());
+        state.addSource(query, ignored -> rebuild());
+    }
+
+    @NonNull
+    public LiveData<TasksUiState> getState() {
+        return state;
+    }
+
+    /** One-shot snackbar messages (string resource ids). */
+    @NonNull
+    public LiveData<Event<Integer>> getMessages() {
+        return messages;
+    }
+
+    public void setTab(@NonNull TaskTab tab) {
+        update(current().withTab(tab));
+    }
+
+    public void setCategory(long categoryId) {
+        update(current().withCategory(categoryId));
+    }
+
+    public void setStatus(@Nullable TaskStatus status) {
+        update(current().withStatus(status));
+    }
+
+    public void setSort(@NonNull TaskSort sort) {
+        update(current().withSort(sort));
+    }
+
+    public void clearFilters() {
+        update(current().withCategory(TaskQuery.ANY_CATEGORY).withStatus(null));
+    }
+
+    /** Ticks or unticks a task: completed tasks are reopened, anything else is completed. */
+    public void toggleCompleted(@NonNull TaskEntity task) {
+        TaskStatus target = task.status == TaskStatus.COMPLETED ? TaskStatus.PENDING : TaskStatus.COMPLETED;
+        repository.setStatus(task.id, target, result -> {
+            if (!result.isSuccess()) {
+                messages.setValue(new Event<>(R.string.error_generic));
+            }
+        });
+    }
+
+    public void deleteTask(long taskId) {
+        repository.delete(taskId, result ->
+                messages.setValue(new Event<>(result.isSuccess() ? R.string.task_deleted : R.string.error_generic)));
+    }
+
+    @NonNull
+    private TaskQuery current() {
+        TaskQuery q = query.getValue();
+        return q == null ? TaskQuery.initial() : q;
+    }
+
+    private void update(@NonNull TaskQuery next) {
+        if (!next.equals(query.getValue())) {
+            query.setValue(next);
+        }
+    }
+
+    private void rebuild() {
+        List<TaskEntity> allTasks = tasks.getValue();
+        LocalDate day = today.getValue();
+        List<TaskCategoryEntity> allCategories = categories.getValue();
+        if (allTasks == null || day == null || allCategories == null) {
+            return; // wait until every source has delivered its first value
+        }
+        TaskQuery q = current();
+        state.setValue(new TasksUiState(
+                TaskListBuilder.build(allTasks, q, day),
+                q,
+                allCategories,
+                day,
+                !allTasks.isEmpty()));
+    }
+}
