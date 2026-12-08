@@ -2,7 +2,7 @@
 
 **NEXORA** is a native Android app that helps you organise your daily life from one place — your day at a glance, your tasks, your habits and your money. It is **offline-first**: everything is stored on the device, nothing is sent to a server.
 
-> **Status:** Foundation, **Tasks & Daily Planner, Habits Tracker and Finance Tracker are complete and tested**, with a Dashboard that brings them together, first-launch onboarding, settings, light and dark themes, task reminders and budget alerts (see [Roadmap](#roadmap)).
+> **Status:** Foundation, **Tasks & Daily Planner, Habits Tracker and Finance Tracker are complete and tested**, with a Dashboard that brings them together, first-launch onboarding, settings, light and dark themes, task reminders and budget alerts. Version 1.0 has passed QA and a security review and is ready to be signed and released (see [Roadmap](#roadmap)).
 
 <p align="center">
   <img src="docs/screenshots/01-dashboard.png" width="23%" alt="Dashboard">
@@ -72,24 +72,26 @@ The full design — use cases, package, class, database, sequence, state and act
 
 ```
 app/src/main/java/com/nexora/app/
-├── NexoraApp.java            Application: notification channels, AppContainer
+├── NexoraApp.java            Application: notification channels, AppContainer, saved theme
 ├── MainActivity.java         Single activity: navigation host + bottom bar
 ├── di/                       AppContainer (manual DI), ViewModelFactory
 ├── core/
 │   ├── common/               Result, ResultCallback, Event
 │   ├── concurrency/          AppExecutors
-│   ├── database/             NexoraDatabase (v2), Migrations
+│   ├── database/             NexoraDatabase (v4), Migrations
 │   ├── money/                Money, CurrencyCode, MoneyParser, MoneyFormatter
-│   ├── notification/         Channels, alarm scheduler, reminder and boot receivers
+│   ├── notification/         Channels, alarm scheduler, receivers, budget notifications
 │   ├── time/                 Clock, TodayLiveData, DateFormats
-│   ├── ui/                   Shared views: EmptyState, StatTile, BarChart, chip helpers
+│   ├── ui/                   ThemeStore, chip helpers and shared custom views
 │   └── work/                 RescheduleRemindersWorker
 └── feature/
     ├── tasks/                data (Room) · domain (rules, validation, stats) · ui
-    ├── dashboard/ui/         Dashboard
-    └── settings/data/        User profile row
+    ├── habits/               data · domain (schedules, streaks) · ui
+    ├── finance/              data · domain (balance, budgets, reports) · ui
+    ├── dashboard/            domain (productivity score) · ui
+    └── settings/             data · domain · ui (onboarding, settings)
 app/schemas/                  Exported Room schemas (used by migration tests)
-docs/                         UML diagrams (PDF, PNG, SVG, generator) and screenshots
+docs/                         UML, screenshots, release guide, privacy policy
 .claude/skills/               Project conventions for AI-assisted development
 ```
 
@@ -129,8 +131,8 @@ On Windows use `gradlew.bat` instead of `./gradlew`.
 
 ### Current test status
 - **352 unit tests** — money arithmetic and parsing, clock and midnight rollover, task rules, habit schedules and streaks (including edge cases), finance maths (balance, periods, budgets, alert levels, reports), validators, list building, statistics, reminder planning, ViewModels and repositories with fakes (including budget-alert de-duplication)
-- **69 instrumented tests** on an API 37 emulator — Room DAOs and constraints, every migration (1→2, 2→3, 3→4 and the full chain) on real databases, the reminder chain (alarm → notification → restore after reboot), the budget-alert chain (80% warning replaced by a 100% alert) and UI flows for onboarding, settings, Tasks, Habits and Finance (add, edit, complete/undo, delete with confirmation, validation, budgets, reports, month navigation)
-- Lint: 0 errors; release build with R8 shrinking succeeds
+- **70 instrumented tests** on an API 37 emulator — Room DAOs and constraints, every migration (1→2, 2→3, 3→4 and the full chain) on real databases, the reminder chain (alarm → notification → restore after reboot), the budget-alert chain (80% warning replaced by a 100% alert) and UI flows for onboarding, settings, Tasks, Habits and Finance (add, edit, complete/undo, delete with confirmation, validation, budgets, reports, month navigation)
+- Lint: 0 errors; the release build (R8 on all code, about 2.6 MB) was smoke-tested on the emulator, including reminders restored after a reboot
 
 ## Roadmap
 
@@ -143,9 +145,11 @@ On Windows use `gradlew.bat` instead of `./gradlew`.
 | 4 | Habits Tracker, streaks | ✅ Done |
 | 5 | Finance Tracker, budgets, budget alerts, reports | ✅ Done |
 | 6 | Dashboard integration (habits, finance, productivity, quick actions) | ✅ Done |
-| 7 | Testing & quality assurance | Planned |
-| 8 | Performance & security review | Planned |
-| 9 | Release preparation | Planned |
+| 7 | Testing & quality assurance | ✅ Done |
+| 8 | Performance & security review | ✅ Done |
+| 9 | Release preparation (not published; needs a signing key) | ✅ Done |
+
+Releasing: see [docs/RELEASE.md](docs/RELEASE.md). Next features: [docs/ROADMAP-v2.md](docs/ROADMAP-v2.md) (proposal).
 
 ## Development conventions
 
@@ -156,4 +160,4 @@ On Windows use `gradlew.bat` instead of `./gradlew`.
 
 ## Privacy
 
-NEXORA works fully offline. The MVP requests no internet permission and keeps all personal, task, habit and financial data on the device.
+NEXORA works fully offline. The MVP requests no internet permission and keeps all personal, task, habit and financial data on the device. Nothing goes to cloud backup; Android device-to-device transfer (Android 9+) can copy it to your new phone. See [docs/PRIVACY.md](docs/PRIVACY.md).

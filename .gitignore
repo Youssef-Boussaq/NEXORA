@@ -16,3 +16,8 @@ local.properties
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Release signing: never commit keys or their passwords
+keystore.properties
+*.jks
+*.keystore

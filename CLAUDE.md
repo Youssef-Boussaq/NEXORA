@@ -72,7 +72,7 @@ Load only what the task needs: `nexora-phase-workflow` (how to run a phase), `ne
 - [x] Phase 6 — Dashboard integration: habits and finance cards, quick actions, productivity score
 - [x] Phase 7 — QA: full test run on the emulator, code review fixes (alarms restored on app start and on exact-alarm grant)
 - [x] Phase 8 — performance & security: no cloud backup (device transfer only), boot receiver not exported, R8 on all packages (re-test the release build on a device after adding reflection or a library)
-- [ ] 9 — Release
+- [x] Phase 9 — release preparation: app icon, optional signing from `keystore.properties` (never committed), `docs/RELEASE.md`, `docs/PRIVACY.md`. Not published; the user creates and keeps the signing key
 - Proposed after v1.0 (not approved): `docs/ROADMAP-v2.md` — 10 login/app lock, 11 backup, 12–14 Tasks/Habits/Finance+, 15 Learning, 16 insights, 17 online account & sync, 18 AI. Decided: login = offline PIN + fingerprint first (Phase 10).
 
 ## Approved decisions
