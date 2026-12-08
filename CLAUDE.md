@@ -14,12 +14,17 @@ Offline-first Android app for personal life management. MVP modules: Dashboard, 
 AGP 9.5.2 · Gradle 9.6.0 · compileSdk/targetSdk 37 · minSdk 26 · Java 17 source level (built with JDK 21) · Material 3 · Room 2.8 (javac annotation processor + Room Gradle plugin, schemas in `app/schemas/`) · Lifecycle 2.11 · Navigation 2.10 · WorkManager 2.12 · ViewBinding on. Versions live in `gradle/libs.versions.toml`.
 
 ## Layout (`app/src/main/java/com/nexora/app`)
-- `NexoraApp` — Application; creates notification channels and `di/AppContainer` (manual DI: Clock, AppExecutors, NexoraDatabase, TodayLiveData, ReminderScheduler, TaskRepository). Access via `NexoraApp.container(context)`. `di/ViewModelFactory` builds every ViewModel.
-- `MainActivity` — single activity: NavHost + bottom nav (Dashboard, Tasks, Habits, Finance); opens the task editor from a reminder notification (`EXTRA_TASK_ID`).
-- `core/` — `time` (Clock, DeviceClock, TodayLiveData, DateFormats), `money`, `concurrency` (AppExecutors), `common` (Result, ResultCallback, Event), `database` (NexoraDatabase v2, Migrations), `notification` (channels, AlarmReminderScheduler, receivers, permissions), `work` (RescheduleRemindersWorker), `ui` (ChipUtils, ComingSoonFragment, `components/`: EmptyStateView, StatTileView, BarChartView).
-- `feature/tasks/{data,domain,ui}` — **done**: entities, DAOs, repository; rules, validator, list builder, stats, reminder planner; planner, filter sheet, editor, insights. `feature/dashboard/ui` — tasks card only so far. `feature/settings/data` — user profile row (no UI yet). `habits`, `finance` — not started.
+- `NexoraApp` — Application; creates notification channels and `di/AppContainer` (manual DI: Clock, AppExecutors, NexoraDatabase, TodayLiveData, ReminderScheduler, TaskRepository, HabitRepository, FinanceRepository, ProfileRepository, ThemeStore); applies the saved theme before the first screen. Access via `NexoraApp.container(context)`. `di/ViewModelFactory` builds every ViewModel.
+- `MainActivity` — single activity: NavHost + bottom nav (Dashboard, Tasks, Habits, Finance); opens the task editor from a reminder notification (`EXTRA_TASK_ID`) and the Finance tab from a budget alert (`EXTRA_OPEN_FINANCE`). Shows onboarding while no `user_profile` row exists.
+- `core/` — `time` (Clock, DeviceClock, TodayLiveData, DateFormats), `money`, `concurrency` (AppExecutors), `common` (Result, ResultCallback, Event), `database` (NexoraDatabase v4, Migrations), `notification` (channels, AlarmReminderScheduler, receivers, BudgetNotifications, permissions), `work` (RescheduleRemindersWorker), `ui` (ChipUtils, ThemeStore, `components/`: EmptyStateView, StatTileView, BarChartView, ProgressRingView, WeekStripView, AmountTextView).
+- `feature/tasks/{data,domain,ui}` — **done** (Phase 3): entities, DAOs, repository; rules, validator, list builder, stats, reminder planner; planner, filter sheet, editor, insights.
+- `feature/habits/{data,domain,ui}` — **done** (Phase 4): habit + completion tables (unique habit/day), `HabitSchedule`/`StreakCalculator`/`HabitStatsCalculator` (pure, due-day streaks), list, editor, detail with month calendar, archive/delete.
+- `feature/finance/{data,domain,ui}` — **done** (Phase 5): categories (seeded, 13), transactions (RESTRICT on category), budgets (unique month+category, `lastAlertLevel`); `FinanceCalculator` (balance, periods, trend, category totals, budget rows), `BudgetEvaluator` (80/100%), `AmountInput` parsing; one `FinanceFragment` with Activity/Budgets/Reports panes, transaction and budget editor fragments, opening-balance dialog.
+- `feature/dashboard/{domain,ui}` — greeting with the user's name, productivity ring (`ProductivityCalculator`), tasks, habits and finance cards, quick actions.
+- `feature/settings/{data,domain,ui}` — profile repository, name rules, onboarding and settings (name, theme, opening balance, notification settings).
 - `domain` has no `android.*` imports. Features never import another feature's `ui` (the Dashboard may use `TaskUi` helpers and Tasks domain classes).
 - Room entities use public fields (Room convention); other classes prefer final fields + constructor injection.
+- Derived values (streaks, balance, budget progress) are never stored: they are computed from the observed lists, so Dashboard and feature screens cannot disagree.
 - Task rules live once in `feature/tasks/domain` (`TaskRules`, `TaskListBuilder`, `TaskStatsCalculator`); stats are computed from the observed task list, not by separate SQL, so Dashboard and Tasks can never disagree.
 
 ## Commands (PowerShell, project root; JAVA_HOME = Temurin JDK 21)
@@ -39,6 +44,17 @@ AGP 9.5.2 · Gradle 9.6.0 · compileSdk/targetSdk 37 · minSdk 26 · Java 17 sou
 - Screenshots: `adb shell screencap -p /sdcard/x.png` then `adb pull` (PowerShell `>` corrupts binary output).
 - Do not write Gradle/TOML files with PowerShell `Set-Content -Encoding utf8`: it adds a BOM and Gradle rejects the file.
 
+## Finance rules (decided in Phase 5)
+- Budget alert levels use integer maths: `spent >= limit` → exceeded; `spent*100 >= limit*80` → warning. `budget.lastAlertLevel` de-duplicates: a higher level notifies once; a lower level just resets the remembered level (so deleting an overspend, raising a limit or moving a transaction out of the month re-arms the alert).
+- A budget with `categoryId = 0` (`BudgetEntity.OVERALL`) covers all expenses. One budget per category per month.
+- Transaction dates cannot be in the future; amounts are > 0 and ≤ 999 999 999,99; the opening balance may be 0 but not negative. Categories in use cannot be deleted (RESTRICT).
+- Dashboard "balance" = opening balance + all income − all expenses (not just this month).
+
+## Profile rules
+- Onboarding is "done" when the `user_profile` row exists (skipping creates it). UI tests that are not about first launch must call `TestProfile.markOnboarded` or onboarding covers the app.
+- Name is optional, whitespace-normalised, max 40 characters. Theme is stored in the profile and mirrored in preferences (`ThemeStore`) so it applies without waiting for the database.
+- The week strip lives on the Tasks "Today" tab: `TaskQuery.day` (null = follow today); changing tab resets it.
+
 ## Repository & docs
 - GitHub: `https://github.com/Youssef-Boussaq/NEXORA` (remote `origin`, branch `main`). `README.md` is the public overview — keep its roadmap/test status in sync when a phase finishes.
 - UML design: `docs/NEXORA-UML-Diagrams.pdf`; regenerate with `node docs/uml/src/generate-diagrams.js` then `powershell -File docs/uml/src/build-pdf.ps1`. Screenshots: `docs/screenshots/`.
@@ -49,10 +65,14 @@ Load only what the task needs: `nexora-phase-workflow` (how to run a phase), `ne
 ## Roadmap status
 - [x] Phase 0 — environment (project folder, git, JDK 21)
 - [x] Phase 1 — foundation (deps, core classes, DB v1 with `user_profile`)
-- [~] Phase 2 — design system & navigation: **done** theme tokens (light/dark), nav shell, EmptyState/StatTile/BarChart, chip helpers. **Left:** onboarding (ask the user's name for the Dashboard greeting), settings screen, week strip, progress ring, amount text view.
+- [x] Phase 2 — design system & navigation: theme tokens (light/dark), nav shell, shared components, onboarding, settings
 - [x] Phase 3 — Tasks & Daily Planner (3a–3e), DB v2 + migration, reminders, insights, Dashboard task card
-- [ ] 4 — Habits · [ ] 5 — Finance · [ ] 6 — Dashboard integration (habits/finance cards, productivity, quick actions) · [ ] 7 — QA · [ ] 8 — Perf/security · [ ] 9 — Release
+- [x] Phase 4 — Habits Tracker (DB v3 + migration, streaks, calendar, stats)
+- [x] Phase 5 — Finance Tracker (DB v4 + migration, budgets with 80/100% alerts, reports)
+- [x] Phase 6 — Dashboard integration: habits and finance cards, quick actions, productivity score
+- [ ] 7 — QA · [ ] 8 — Perf/security · [ ] 9 — Release
+- Proposed after v1.0 (not approved): `docs/ROADMAP-v2.md` — 10 login/app lock, 11 backup, 12–14 Tasks/Habits/Finance+, 15 Learning, 16 insights, 17 online account & sync, 18 AI. Decided: login = offline PIN + fingerprint first (Phase 10).
 
 ## Approved decisions
-minSdk 26 · Java 17 · `activity` instead of `activity-ktx` · exact alarms with inexact fallback for reminders · custom Canvas charts (no chart library) · manual DI · backups: device-to-device only (configure in Phase 8) · "custom" habit schedule = every N days · productivity = 50% tasks + 50% habits today · optional opening balance · Room 2.x.
+minSdk 26 · Java 17 · `activity` instead of `activity-ktx` · exact alarms with inexact fallback for reminders · custom Canvas charts (no chart library) · manual DI · backups: device-to-device only (configure in Phase 8) · "custom" habit schedule = every N days · productivity = 50% tasks + 50% habits today (if one has nothing planned, the other counts alone; nothing planned = no score) · optional opening balance · Room 2.x.
 Task rules: overdue = open task whose due date is before today (date-based, not time-based); cancelled tasks are hidden except in "All" or when filtered for; a reminder is checked for "in the past" only when new or changed.

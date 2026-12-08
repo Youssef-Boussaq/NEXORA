@@ -9,17 +9,23 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.Observer;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
 import com.nexora.app.databinding.ActivityMainBinding;
+import com.nexora.app.feature.settings.data.UserProfileEntity;
 
 /** Single activity: hosts the navigation graph and the bottom navigation bar. */
 public class MainActivity extends AppCompatActivity {
 
     /** Task id extra used by reminder notifications to open that task. */
     public static final String EXTRA_TASK_ID = "com.nexora.app.extra.OPEN_TASK_ID";
+
+    /** Boolean extra used by budget alert notifications to open the Finance tab. */
+    public static final String EXTRA_OPEN_FINANCE = "com.nexora.app.extra.OPEN_FINANCE";
 
     private ActivityMainBinding binding;
     private NavController navController;
@@ -51,6 +57,22 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             openTaskFromIntent(getIntent());
         }
+        showOnboardingIfNeeded();
+    }
+
+    /** Until a profile exists, the first-launch screen sits on top of the Dashboard. Checked once per creation. */
+    private void showOnboardingIfNeeded() {
+        LiveData<UserProfileEntity> profile = NexoraApp.container(this).profileRepository().observeProfile();
+        profile.observe(this, new Observer<UserProfileEntity>() {
+            @Override
+            public void onChanged(UserProfileEntity value) {
+                profile.removeObserver(this);
+                if (value == null && navController.getCurrentDestination() != null
+                        && navController.getCurrentDestination().getId() != R.id.onboardingFragment) {
+                    navController.navigate(R.id.onboardingFragment);
+                }
+            }
+        });
     }
 
     @Override
@@ -68,6 +90,9 @@ public class MainActivity extends AppCompatActivity {
             Bundle args = new Bundle();
             args.putLong("taskId", taskId);
             navController.navigate(R.id.taskEditorFragment, args);
+        } else if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_FINANCE, false)) {
+            intent.removeExtra(EXTRA_OPEN_FINANCE);
+            navController.navigate(R.id.financeFragment);
         }
     }
 }

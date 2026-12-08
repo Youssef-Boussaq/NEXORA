@@ -38,8 +38,8 @@ System Roboto via M3 scale. Usage:
 - Touch targets ≥ 48dp; icons 24dp (Material Symbols Rounded, imported as vector drawables `ic_<name>_24`).
 
 ## What exists today
-Built: `EmptyStateView`, `StatTileView`, `BarChartView` (`core/ui/components`), `ChipUtils` (single-choice chip groups keyed by tag), the priority colour bar (a plain `View` coloured by `TaskUi.priorityColor`), theme tokens in `values/` + `values-night/colors.xml`, `Widget.Nexora.Card`, `Widget.Nexora.ChipGroup`.
-Not built yet (build when a module needs them): `ProgressRingView`, `SectionHeaderView`, `AmountTextView`, `WeekStripView`, `HabitCheckButton`, `BudgetProgressRow`, line/donut charts. The Tasks planner uses date group headers instead of a week strip.
+Built: `EmptyStateView`, `StatTileView`, `BarChartView`, `ProgressRingView`, `AmountTextView`, `WeekStripView` (`core/ui/components`), `ChipUtils` (single-choice chip groups keyed by tag), the priority colour bar (a plain `View` coloured by `TaskUi.priorityColor`), theme tokens in `values/` + `values-night/colors.xml`, `Widget.Nexora.Card`, `Widget.Nexora.ChipGroup`.
+Not built (build only when needed): `SectionHeaderView`, line/donut charts. Habit check button and budget rows live in their features.
 Gotchas: use `EdgeToEdge.enable(this)` (not `WindowCompat.enableEdgeToEdge`) so status-bar icons contrast with the theme; four stat tiles in one row are too narrow for "Completed" — use a 2×2 grid; `labelVisibilityMode="labeled"` on the bottom bar so every tab has a label.
 
 ## Component library (`core/ui/components` + `res/layout/view_*.xml`)

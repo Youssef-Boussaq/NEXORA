@@ -58,6 +58,19 @@ Use a test `AppContainer` with in-memory DB and `FakeClock`; disable animations 
 - Writes complete on a background thread: poll with a `waitFor(matcher)` helper (see `TaskFlowTest`).
 - After deleting, the hidden RecyclerView still holds its detached row, so assert `not(isDisplayed())` on the list and check the database, not `doesNotExist()`.
 
+## Finance and notification tests
+- Room `LiveData` from a DAO has no value without an observer: use an `await(liveData)` helper (observeForever on the main thread + latch) in instrumented DAO tests.
+- Budget alerts: `DefaultFinanceRepositoryTest` (in-memory DAO + recording notifier) covers de-duplication; `BudgetAlertPipelineTest` checks the real notification (grant `POST_NOTIFICATIONS` through UiAutomation).
+- Amounts shown on screen are locale-dependent: build the expected text with `FinanceUi.money(...)` instead of hard-coding "85.50".
+- If a text appears in several views (a day header net, a row and a tile), match with `allOf(withId(...), withText(...))`.
+- On Windows Git Bash set `MSYS_NO_PATHCONV=1` before `adb shell ... /sdcard/...`, otherwise the path is rewritten.
+- Run the whole instrumented suite directly: `gradlew :app:assembleDebug :app:assembleDebugAndroidTest`, `gradlew --stop`, install both APKs, then `adb shell am instrument -w com.nexora.app.test/androidx.test.runner.AndroidJUnitRunner`.
+
+## First launch and low-memory emulator
+- Flow tests call `TestProfile.markOnboarded(container)` in `@Before`.
+- After a cold boot this 8 GB host may report "failed to complete startup" or a System UI ANR: run `adb shell cmd package compile -m speed -f com.nexora.app` (and `.test`), wait a minute, and tap "Wait" on the dialog before running.
+- A `cat > file` without a heredoc waits on stdin and hangs the shell; write files with the Write tool.
+
 ## Commands
 - Unit: `./gradlew :app:testDebugUnitTest --console=plain`
 - Single class: `./gradlew :app:testDebugUnitTest --tests "com.nexora.app.feature.habits.domain.StreakCalculatorTest"`

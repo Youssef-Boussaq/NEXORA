@@ -1,0 +1,151 @@
+package com.nexora.app.feature.habits.ui;
+
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
+import androidx.recyclerview.widget.GridLayoutManager;
+
+import com.google.android.material.snackbar.Snackbar;
+import com.nexora.app.NexoraApp;
+import com.nexora.app.R;
+import com.nexora.app.databinding.FragmentHabitDetailBinding;
+import com.nexora.app.di.ViewModelFactory;
+import com.nexora.app.feature.habits.data.HabitEntity;
+import com.nexora.app.feature.habits.domain.HabitStatsCalculator;
+
+import java.time.DayOfWeek;
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
+import java.util.Locale;
+
+/** Streaks, weekly and monthly performance and a month calendar for one habit. */
+public class HabitDetailFragment extends Fragment {
+
+    private FragmentHabitDetailBinding binding;
+    private HabitDetailViewModel viewModel;
+    private CalendarDayAdapter calendarAdapter;
+    private HabitDetailViewModel.State latest;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = FragmentHabitDetailBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        long habitId = requireArguments().getLong("habitId", 0L);
+        viewModel = new ViewModelProvider(this, new ViewModelFactory(NexoraApp.container(requireContext())))
+                .get(HabitDetailViewModel.class);
+        viewModel.start(habitId);
+
+        binding.toolbar.inflateMenu(R.menu.habit_detail_toolbar);
+        binding.toolbar.setNavigationOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
+        binding.toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_edit) {
+                Bundle args = new Bundle();
+                args.putLong("habitId", habitId);
+                NavHostFragment.findNavController(this).navigate(R.id.habitEditorFragment, args);
+                return true;
+            }
+            return false;
+        });
+
+        buildWeekdayHeader();
+        calendarAdapter = new CalendarDayAdapter(cell -> {
+            if (latest != null && latest.habit != null && cell.date != null) {
+                viewModel.onDayTapped(cell.date, latest.habit, cell.count);
+            }
+        });
+        binding.calendar.setLayoutManager(new GridLayoutManager(requireContext(), 7));
+        binding.calendar.setAdapter(calendarAdapter);
+        binding.calendar.setItemAnimator(null);
+        binding.buttonPreviousMonth.setOnClickListener(v -> viewModel.showPreviousMonth());
+        binding.buttonNextMonth.setOnClickListener(v -> viewModel.showNextMonth());
+
+        viewModel.getState().observe(getViewLifecycleOwner(), this::render);
+        viewModel.getMessages().observe(getViewLifecycleOwner(), event -> {
+            Integer message = event.getContentIfNotHandled();
+            if (message != null) {
+                Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void render(@NonNull HabitDetailViewModel.State state) {
+        HabitEntity habit = state.habit;
+        if (habit == null) { // deleted while open
+            NavHostFragment.findNavController(this).navigateUp();
+            return;
+        }
+        latest = state;
+        binding.toolbar.setTitle("");
+        binding.habitName.setText(habit.name);
+        binding.habitMeta.setText(HabitUi.metaLine(requireContext(), habit));
+        binding.habitDescription.setText(habit.description);
+        binding.habitDescription.setVisibility(habit.description.isEmpty() ? View.GONE : View.VISIBLE);
+
+        HabitStatsCalculator.Stats s = state.stats;
+        binding.tileCurrent.set(getString(R.string.habit_stat_current), String.valueOf(s.currentStreak));
+        binding.tileBest.set(getString(R.string.habit_stat_best), String.valueOf(s.bestStreak));
+        binding.tileTotal.set(getString(R.string.habit_stat_total), String.valueOf(s.totalCompletions));
+        binding.tileRate.set(getString(R.string.habit_stat_rate), getString(R.string.percent, s.completionRate()));
+
+        binding.weekSummary.setText(getString(R.string.habit_progress_summary, state.week.done, state.week.due));
+        binding.weekDots.setDays(state.lastSevenDays, HabitUi.weekLabels(state.today));
+        binding.weekDots.setContentDescription(weekDescription(state));
+
+        binding.monthTitle.setText(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault()).format(state.month));
+        binding.monthSummary.setText(getString(R.string.habit_progress_summary,
+                state.monthProgress.done, state.monthProgress.due));
+        binding.monthProgress.setProgress(state.monthProgress.percent());
+        binding.buttonPreviousMonth.setEnabled(state.canGoPrevious);
+        binding.buttonPreviousMonth.setAlpha(state.canGoPrevious ? 1f : 0.35f);
+        binding.buttonNextMonth.setEnabled(state.canGoNext);
+        binding.buttonNextMonth.setAlpha(state.canGoNext ? 1f : 0.35f);
+        calendarAdapter.submit(state.cells);
+    }
+
+    /** One spoken sentence for the seven-dot strip, e.g. "Last 7 days: Mon done, Tue missed, …". */
+    private String weekDescription(HabitDetailViewModel.State state) {
+        StringBuilder sb = new StringBuilder(getString(R.string.habit_week_title)).append(": ");
+        for (int i = 0; i < state.lastSevenDays.size(); i++) {
+            String day = state.today.minusDays(6 - i).getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.getDefault());
+            sb.append(day).append(' ').append(getString(HabitUi.dayStateDescription(state.lastSevenDays.get(i))));
+            sb.append(i < state.lastSevenDays.size() - 1 ? ", " : ".");
+        }
+        return sb.toString();
+    }
+
+    /** The Monday-first weekday letters above the calendar grid. */
+    private void buildWeekdayHeader() {
+        binding.weekdayHeader.removeAllViews();
+        for (DayOfWeek day : DayOfWeek.values()) {
+            TextView letter = new TextView(requireContext());
+            letter.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            letter.setGravity(Gravity.CENTER);
+            letter.setText(day.getDisplayName(TextStyle.NARROW, Locale.getDefault()));
+            letter.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelMedium);
+            binding.weekdayHeader.addView(letter);
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        binding.calendar.setAdapter(null);
+        binding = null;
+        super.onDestroyView();
+    }
+}

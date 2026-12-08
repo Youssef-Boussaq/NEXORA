@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Week strip -->
+    <plurals name="week_day_open_tasks">
+        <item quantity="one">%d open task</item>
+        <item quantity="other">%d open tasks</item>
+    </plurals>
+    <string name="week_previous">Previous week</string>
+    <string name="week_next">Next week</string>
+    <string name="tasks_empty_day_title">Nothing planned</string>
+    <string name="tasks_empty_day_message">No tasks are due on this day.</string>
+
+    <!-- Dashboard header and productivity -->
+    <string name="dashboard_greeting_name">Welcome back, %1$s</string>
+    <string name="dashboard_productivity_title">Today\'s productivity</string>
+    <string name="dashboard_productivity_detail">Tasks %1$d of %2$d · Habits %3$d of %4$d</string>
+    <string name="dashboard_productivity_none">Nothing planned for today yet. Add a task or a habit.</string>
+    <string name="dashboard_productivity_description">Today\'s productivity: %1$s</string>
+    <string name="dashboard_productivity_unknown">not available</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Welcome to NEXORA</string>
+    <string name="onboarding_message">Your tasks, habits and money in one place. Everything stays on this device.</string>
+    <string name="onboarding_name">Your name (optional)</string>
+    <string name="onboarding_opening">Current balance in MAD (optional)</string>
+    <string name="onboarding_opening_help">The money you already have. You can change it later.</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="error_name_too_long">Use at most 40 characters</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_profile">Profile</string>
+    <string name="settings_name">Your name</string>
+    <string name="settings_save_name">Save name</string>
+    <string name="settings_name_saved">Name saved</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_finance">Finance</string>
+    <string name="settings_currency">Currency: MAD (Moroccan Dirham)</string>
+    <string name="settings_save_opening">Save opening balance</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_message">Task reminders and budget alerts can be managed in the system settings.</string>
+    <string name="settings_notifications_open">Notification settings</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_message">NEXORA %1$s\nWorks fully offline. Your data never leaves this device.</string>
+</resources>

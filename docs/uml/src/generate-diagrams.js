@@ -191,15 +191,15 @@ function architecture() {
   const p = [];
   p.push(pkg(20, 45, 960, 625, 'com.nexora.app', 'none'));
   p.push(pkg(40, 85, 210, 80, 'app (root)', 'done', ['NexoraApp (Application)', 'MainActivity (single activity)']));
-  p.push(pkg(380, 85, 240, 80, 'feature.dashboard', 'planned', ['ui: DashboardFragment,', 'DashboardViewModel, UiState']));
+  p.push(pkg(380, 85, 240, 80, 'feature.dashboard', 'done', ['ui: DashboardFragment,', 'DashboardViewModel, UiState']));
   p.push(pkg(750, 85, 210, 80, 'di', 'done', ['AppContainer (manual DI)']));
   p.push(legend(700, 182));
 
   const feats = [
     { n: 'feature.tasks', d: ['TaskRules', 'TaskValidator', 'ListBuilder', 'StatsCalculator'], data: ['Entity', 'Dao', 'Repository'], s: 'done', allDone: true },
-    { n: 'feature.habits', d: ['HabitSchedule', 'StreakCalculator', 'HabitStats'], data: ['Entity', 'Dao', 'Repository'], s: 'planned' },
-    { n: 'feature.finance', d: ['BudgetEvaluator', 'FinanceSummary', 'TxValidator'], data: ['Entity', 'Dao', 'Repository'], s: 'planned' },
-    { n: 'feature.settings', d: ['ProfileValidator'], data: ['Entity ✓', 'Dao ✓', 'Repository'], s: 'planned', dataDone: true },
+    { n: 'feature.habits', d: ['HabitSchedule', 'StreakCalculator', 'HabitStats'], data: ['Entity', 'Dao', 'Repository'], s: 'done', allDone: true },
+    { n: 'feature.finance', d: ['BudgetEvaluator', 'FinanceCalc', 'TxValidator'], data: ['Entity', 'Dao', 'Repository'], s: 'done', allDone: true },
+    { n: 'feature.settings', d: ['ProfileValidator'], data: ['Entity', 'Dao', 'Repository'], s: 'done', allDone: true },
   ];
   feats.forEach((f, i) => {
     const x = 40 + i * 235, y = 210;
@@ -222,7 +222,7 @@ function architecture() {
 
   p.push(pkg(40, 485, 920, 165, 'core', 'none'));
   const core = [
-    ['database', ['NexoraDatabase', '(Room, v2)'], 'done'],
+    ['database', ['NexoraDatabase', '(Room, v4)'], 'done'],
     ['time', ['Clock', 'DeviceClock', 'TodayLiveData'], 'done'],
     ['money', ['Money', 'CurrencyCode', 'MoneyParser', 'MoneyFormatter'], 'done'],
     ['concurrency', ['AppExecutors'], 'done'],
@@ -300,13 +300,13 @@ function domainModel() {
   add({ x: 30, y: 240, w: 250, name: 'Task', stereo: 'entity', status: 'done', attrs: ['id: long', 'uuid: String', 'title: String', 'description: String', 'priority: TaskPriority', 'status: TaskStatus', 'categoryId: long', 'dueDate: int (epochDay)', 'startTime: int (minutes)', 'reminderAt: long (millis)', 'completedAt: long', 'createdAt, updatedAt: long'] });
   add({ x: 30, y: 520, w: 120, name: 'TaskPriority', stereo: 'enumeration', status: 'enum', attrs: ['LOW', 'MEDIUM', 'HIGH', 'URGENT'] });
   add({ x: 160, y: 520, w: 130, name: 'TaskStatus', stereo: 'enumeration', status: 'enum', attrs: ['PENDING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'] });
-  add({ x: 360, y: 50, w: 250, name: 'Habit', stereo: 'entity', attrs: ['id: long', 'uuid: String', 'name: String', 'description: String', 'category: HabitCategory', 'frequencyType: HabitFrequency', 'daysOfWeekMask: int (Mon=1…Sun=64)', 'intervalDays: int', 'targetCount: int', 'targetUnit: String', 'startDate: int (epochDay)', 'isArchived: boolean', 'createdAt, updatedAt: long'] });
-  add({ x: 360, y: 370, w: 180, name: 'HabitCompletion', stereo: 'entity', attrs: ['id: long', 'habitId: long', 'date: int (epochDay)', 'count: int', 'completedAt: long'] });
+  add({ x: 360, y: 50, w: 250, name: 'Habit', stereo: 'entity', status: 'done', attrs: ['id: long', 'uuid: String', 'name: String', 'description: String', 'category: HabitCategory', 'frequencyType: HabitFrequency', 'daysOfWeekMask: int (Mon=1…Sun=64)', 'intervalDays: int', 'targetCount: int', 'targetUnit: String', 'startDate: int (epochDay)', 'isArchived: boolean', 'createdAt, updatedAt: long'] });
+  add({ x: 360, y: 370, w: 180, name: 'HabitCompletion', stereo: 'entity', status: 'done', attrs: ['id: long', 'habitId: long', 'date: int (epochDay)', 'count: int', 'completedAt: long'] });
   add({ x: 360, y: 530, w: 250, name: 'HabitFrequency', stereo: 'enumeration', status: 'enum', attrs: ['DAILY', 'WEEKLY_DAYS', 'INTERVAL (every N days)'] });
-  add({ x: 690, y: 50, w: 260, name: 'FinanceCategory', stereo: 'entity', attrs: ['id: long', 'name: String', 'type: TransactionType', 'iconKey: String', 'colorKey: String', 'isDefault: boolean'] });
-  add({ x: 690, y: 240, w: 260, name: 'FinanceTransaction', stereo: 'entity', attrs: ['id: long', 'uuid: String', 'type: TransactionType', 'amountMinor: long (centimes)', 'currency: String = "MAD"', 'categoryId: long', 'date: int (epochDay)', 'note: String', 'createdAt, updatedAt: long'] });
+  add({ x: 690, y: 50, w: 260, name: 'FinanceCategory', stereo: 'entity', status: 'done', attrs: ['id: long', 'name: String', 'type: TransactionType', 'iconKey: String', 'colorKey: String', 'isDefault: boolean'] });
+  add({ x: 690, y: 240, w: 260, name: 'FinanceTransaction', stereo: 'entity', status: 'done', attrs: ['id: long', 'uuid: String', 'type: TransactionType', 'amountMinor: long (centimes)', 'currency: String = "MAD"', 'categoryId: long', 'date: int (epochDay)', 'note: String', 'createdAt, updatedAt: long'] });
   add({ x: 690, y: 480, w: 160, name: 'TransactionType', stereo: 'enumeration', status: 'enum', attrs: ['INCOME', 'EXPENSE'] });
-  add({ x: 1010, y: 50, w: 240, name: 'Budget', stereo: 'entity', attrs: ['id: long', 'month: int (yyyymm)', 'categoryId: long (0 = overall)', 'limitMinor: long', 'lastAlertLevel: int'] });
+  add({ x: 1010, y: 50, w: 240, name: 'Budget', stereo: 'entity', status: 'done', attrs: ['id: long', 'month: int (yyyymm)', 'categoryId: long (0 = overall)', 'limitMinor: long', 'lastAlertLevel: int'] });
   add({ x: 1010, y: 240, w: 240, name: 'UserProfile', stereo: 'entity', status: 'done', attrs: ['id: int = 1', 'displayName: String', 'defaultCurrency: String', 'openingBalanceMinor: long', 'themeMode: String', 'createdAt: long', 'updatedAt: long'] });
 
   p.push(ln([[155, 188], [155, 240]]));
@@ -325,7 +325,7 @@ function domainModel() {
   p.push(tx(1004, 84, '0..*', { a: 'end', c: 's' }));
   p.push(tx(956, 104, '0..1', { c: 's' }));
 
-  p.push(note(1010, 420, 240, ['Green header: implemented', 'Blue header: planned (Phases 4–6)', 'Yellow header: enumeration', 'Money = long minor units (MAD)']));
+  p.push(note(1010, 420, 240, ['Green header: implemented', 'Blue header: planned', 'Yellow header: enumeration', 'Money = long minor units (MAD)']));
 
   p.push(pkg(30, 650, 1220, 150, 'domain services (pure Java, unit-tested)', 'planned'));
   const svc = [
@@ -335,7 +335,7 @@ function domainModel() {
     ['BudgetEvaluator', ['+ alertLevel(spent, limit): Level', '+ remaining(spent, limit): Money']],
     ['ProductivityCalculator', ['+ score(taskSummary, habitProgress)']],
   ];
-  svc.forEach((s, i) => add({ x: 40 + i * 242, y: 685, w: 236, name: s[0], stereo: 'service', status: i === 0 ? 'done' : 'planned', attrs: null, methods: s[1] }));
+  svc.forEach((s, i) => add({ x: 40 + i * 242, y: 685, w: 236, name: s[0], stereo: 'service', status: 'done', attrs: null, methods: s[1] }));
   return doc(W, H, 'class', 'Domain model (MVP)', p.join('\n'));
 }
 
@@ -377,11 +377,11 @@ function erDiagram() {
   const T = 'TEXT', I = 'INTEGER';
   tbl(30, 50, 250, 'task_category', [['id', I, 'PK'], ['name', T, 'UQ'], ['iconKey', T], ['colorKey', T], ['isDefault', I], ['sortOrder', I]], 'done');
   tbl(30, 250, 250, 'task', [['id', I, 'PK'], ['uuid', T, 'UQ'], ['title', T], ['description', T], ['priority', T], ['status', T], ['categoryId', I, 'FK'], ['dueDate', I], ['startTime', I], ['reminderAt', I], ['completedAt', I], ['createdAt', I], ['updatedAt', I]], 'done');
-  tbl(350, 50, 250, 'habit', [['id', I, 'PK'], ['uuid', T, 'UQ'], ['name', T], ['description', T], ['category', T], ['frequencyType', T], ['daysOfWeekMask', I], ['intervalDays', I], ['targetCount', I], ['targetUnit', T], ['startDate', I], ['isArchived', I], ['archivedAt', I], ['createdAt', I], ['updatedAt', I]]);
-  tbl(350, 430, 250, 'habit_completion', [['id', I, 'PK'], ['habitId', I, 'FK'], ['date', I], ['count', I], ['completedAt', I]]);
-  tbl(670, 50, 250, 'finance_category', [['id', I, 'PK'], ['name', T], ['type', T], ['iconKey', T], ['colorKey', T], ['isDefault', I]]);
-  tbl(670, 250, 250, 'transactions', [['id', I, 'PK'], ['uuid', T, 'UQ'], ['type', T], ['amountMinor', I], ['currency', T], ['categoryId', I, 'FK'], ['date', I], ['note', T], ['createdAt', I], ['updatedAt', I]]);
-  tbl(990, 50, 260, 'budget', [['id', I, 'PK'], ['month', I], ['categoryId', I], ['limitMinor', I], ['lastAlertLevel', I]]);
+  tbl(350, 50, 250, 'habit', [['id', I, 'PK'], ['uuid', T, 'UQ'], ['name', T], ['description', T], ['category', T], ['frequencyType', T], ['daysOfWeekMask', I], ['intervalDays', I], ['targetCount', I], ['targetUnit', T], ['startDate', I], ['isArchived', I], ['archivedAt', I], ['createdAt', I], ['updatedAt', I]], 'done');
+  tbl(350, 430, 250, 'habit_completion', [['id', I, 'PK'], ['habitId', I, 'FK'], ['date', I], ['count', I], ['completedAt', I]], 'done');
+  tbl(670, 50, 250, 'finance_category', [['id', I, 'PK'], ['name', T], ['type', T], ['iconKey', T], ['colorKey', T], ['isDefault', I]], 'done');
+  tbl(670, 250, 250, 'transactions', [['id', I, 'PK'], ['uuid', T, 'UQ'], ['type', T], ['amountMinor', I], ['currency', T], ['categoryId', I, 'FK'], ['date', I], ['note', T], ['createdAt', I], ['updatedAt', I]], 'done');
+  tbl(990, 50, 260, 'budget', [['id', I, 'PK'], ['month', I], ['categoryId', I], ['limitMinor', I], ['lastAlertLevel', I]], 'done');
   tbl(990, 250, 260, 'user_profile', [['id', I, 'PK'], ['displayName', T], ['defaultCurrency', T], ['openingBalanceMinor', I], ['themeMode', T], ['createdAt', I], ['updatedAt', I]], 'done');
 
   // task_category 1 —< task

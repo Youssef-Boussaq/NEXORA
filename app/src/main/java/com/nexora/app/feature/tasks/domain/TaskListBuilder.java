@@ -51,7 +51,7 @@ public final class TaskListBuilder {
         }
         switch (query.tab) {
             case TODAY:
-                return TaskRules.isDueOn(task, today);
+                return TaskRules.isDueOn(task, query.day == null ? today : LocalDate.ofEpochDay(query.day));
             case UPCOMING:
                 return TaskRules.isUpcoming(task, today);
             case OVERDUE:

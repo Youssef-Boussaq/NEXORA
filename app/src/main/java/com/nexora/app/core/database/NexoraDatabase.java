@@ -9,6 +9,16 @@ import androidx.room.RoomDatabase;
 import androidx.room.TypeConverters;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
+import com.nexora.app.feature.finance.data.BudgetEntity;
+import com.nexora.app.feature.finance.data.FinanceCategoryEntity;
+import com.nexora.app.feature.finance.data.FinanceCategorySeed;
+import com.nexora.app.feature.finance.data.FinanceConverters;
+import com.nexora.app.feature.finance.data.FinanceDao;
+import com.nexora.app.feature.finance.data.FinanceTransactionEntity;
+import com.nexora.app.feature.habits.data.HabitCompletionEntity;
+import com.nexora.app.feature.habits.data.HabitConverters;
+import com.nexora.app.feature.habits.data.HabitDao;
+import com.nexora.app.feature.habits.data.HabitEntity;
 import com.nexora.app.feature.settings.data.UserProfileDao;
 import com.nexora.app.feature.settings.data.UserProfileEntity;
 import com.nexora.app.feature.tasks.data.TaskCategoryDao;
@@ -26,18 +36,25 @@ import com.nexora.app.feature.tasks.data.TaskEntity;
  * <ul>
  *   <li>v1 — user_profile</li>
  *   <li>v2 — task_category, task (Phase 3)</li>
+ *   <li>v3 — habit, habit_completion (Phase 4)</li>
+ *   <li>v4 — finance_category, transactions, budget (Phase 5)</li>
  * </ul>
  */
 @Database(
         entities = {
                 UserProfileEntity.class,
                 TaskCategoryEntity.class,
-                TaskEntity.class
+                TaskEntity.class,
+                HabitEntity.class,
+                HabitCompletionEntity.class,
+                FinanceCategoryEntity.class,
+                FinanceTransactionEntity.class,
+                BudgetEntity.class
         },
-        version = 2,
+        version = 4,
         exportSchema = true
 )
-@TypeConverters(TaskConverters.class)
+@TypeConverters({TaskConverters.class, HabitConverters.class, FinanceConverters.class})
 public abstract class NexoraDatabase extends RoomDatabase {
 
     public static final String FILE_NAME = "nexora.db";
@@ -48,6 +65,10 @@ public abstract class NexoraDatabase extends RoomDatabase {
 
     public abstract TaskCategoryDao taskCategoryDao();
 
+    public abstract HabitDao habitDao();
+
+    public abstract FinanceDao financeDao();
+
     /** Seeds default data when the database file is first created. Migrations seed their own data. */
     @NonNull
     public static RoomDatabase.Callback seedCallback() {
@@ -55,6 +76,7 @@ public abstract class NexoraDatabase extends RoomDatabase {
             @Override
             public void onCreate(@NonNull SupportSQLiteDatabase db) {
                 TaskCategorySeed.insertDefaults(db);
+                FinanceCategorySeed.insertDefaults(db);
             }
         };
     }
@@ -63,7 +85,7 @@ public abstract class NexoraDatabase extends RoomDatabase {
     @NonNull
     public static NexoraDatabase create(@NonNull Context context) {
         return Room.databaseBuilder(context.getApplicationContext(), NexoraDatabase.class, FILE_NAME)
-                .addMigrations(Migrations.MIGRATION_1_2)
+                .addMigrations(Migrations.ALL)
                 .addCallback(seedCallback())
                 .build();
     }

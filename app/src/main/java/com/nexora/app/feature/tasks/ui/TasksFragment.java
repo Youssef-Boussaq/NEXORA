@@ -17,12 +17,17 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.nexora.app.NexoraApp;
 import com.nexora.app.R;
+import com.nexora.app.core.ui.components.WeekStripView;
 import com.nexora.app.databinding.FragmentTasksBinding;
 import com.nexora.app.di.ViewModelFactory;
 import com.nexora.app.feature.tasks.data.TaskCategoryEntity;
 import com.nexora.app.feature.tasks.data.TaskEntity;
 import com.nexora.app.feature.tasks.domain.TaskQuery;
 import com.nexora.app.feature.tasks.domain.TaskTab;
+import com.nexora.app.feature.tasks.domain.WeekDays;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** The planner: Today / Upcoming / Overdue / All, with filters, sorting and a add-task button. */
 public class TasksFragment extends Fragment implements TaskListAdapter.Listener {
@@ -69,6 +74,9 @@ public class TasksFragment extends Fragment implements TaskListAdapter.Listener 
             }
         });
         binding.fabAddTask.setOnClickListener(v -> openEditor(0L));
+        binding.weekStrip.setOnDaySelectedListener(viewModel::selectDay);
+        binding.weekPrevious.setOnClickListener(v -> viewModel.shiftWeek(-1));
+        binding.weekNext.setOnClickListener(v -> viewModel.shiftWeek(1));
 
         viewModel.getState().observe(getViewLifecycleOwner(), this::render);
         viewModel.getMessages().observe(getViewLifecycleOwner(), event -> {
@@ -89,6 +97,7 @@ public class TasksFragment extends Fragment implements TaskListAdapter.Listener 
             binding.tabs.check(tabButton);
         }
         renderActiveFilters(state);
+        renderWeek(state);
 
         boolean empty = state.items.isEmpty();
         binding.taskList.setVisibility(empty ? View.GONE : View.VISIBLE);
@@ -101,11 +110,24 @@ public class TasksFragment extends Fragment implements TaskListAdapter.Listener 
                 binding.emptyState.show(R.drawable.ic_filter_list, R.string.tasks_empty_filtered_title,
                         R.string.tasks_empty_filtered_message, R.string.tasks_clear_filters,
                         v -> viewModel.clearFilters());
+            } else if (state.query.tab == TaskTab.TODAY && state.query.day != null) {
+                binding.emptyState.show(R.drawable.ic_check, R.string.tasks_empty_day_title,
+                        R.string.tasks_empty_day_message, 0, null);
             } else {
                 binding.emptyState.show(R.drawable.ic_check, TaskUi.emptyTitle(state.query.tab),
                         TaskUi.emptyMessage(state.query.tab), 0, null);
             }
         }
+    }
+
+    /** The week strip belongs to the Today tab, where it chooses which day the list shows. */
+    private void renderWeek(@NonNull TasksUiState state) {
+        binding.weekRow.setVisibility(state.query.tab == TaskTab.TODAY ? View.VISIBLE : View.GONE);
+        List<WeekStripView.Day> days = new ArrayList<>(state.week.size());
+        for (WeekDays.Day day : state.week) {
+            days.add(new WeekStripView.Day(day.date, day.openTasks, day.selected, day.today));
+        }
+        binding.weekStrip.setDays(days);
     }
 
     /** Removable chips for the active category / status filters. */

@@ -70,7 +70,7 @@ text{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;fill:#0f172a}
 <text x="68" y="508" text-anchor="start" class="s">updatedAt</text>
 <text x="272" y="508" text-anchor="end" class="st">INTEGER</text>
 <rect x="350" y="50" width="250" height="302" class="box"/>
-<rect x="350" y="50" width="250" height="26" fill="#e0e7ff" class="edge"/>
+<rect x="350" y="50" width="250" height="26" fill="#dcfce7" class="edge"/>
 <text x="475" y="68" text-anchor="middle" class="b">habit</text>
 <rect x="351" y="79" width="248" height="18" fill="#fef3c7"/>
 <text x="358" y="92" text-anchor="start" class="st b">PK</text>
@@ -106,7 +106,7 @@ text{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;fill:#0f172a}
 <text x="388" y="344" text-anchor="start" class="s">updatedAt</text>
 <text x="592" y="344" text-anchor="end" class="st">INTEGER</text>
 <rect x="350" y="430" width="250" height="122" class="box"/>
-<rect x="350" y="430" width="250" height="26" fill="#e0e7ff" class="edge"/>
+<rect x="350" y="430" width="250" height="26" fill="#dcfce7" class="edge"/>
 <text x="475" y="448" text-anchor="middle" class="b">habit_completion</text>
 <rect x="351" y="459" width="248" height="18" fill="#fef3c7"/>
 <text x="358" y="472" text-anchor="start" class="st b">PK</text>
@@ -122,7 +122,7 @@ text{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;fill:#0f172a}
 <text x="388" y="544" text-anchor="start" class="s">completedAt</text>
 <text x="592" y="544" text-anchor="end" class="st">INTEGER</text>
 <rect x="670" y="50" width="250" height="140" class="box"/>
-<rect x="670" y="50" width="250" height="26" fill="#e0e7ff" class="edge"/>
+<rect x="670" y="50" width="250" height="26" fill="#dcfce7" class="edge"/>
 <text x="795" y="68" text-anchor="middle" class="b">finance_category</text>
 <rect x="671" y="79" width="248" height="18" fill="#fef3c7"/>
 <text x="678" y="92" text-anchor="start" class="st b">PK</text>
@@ -139,7 +139,7 @@ text{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;fill:#0f172a}
 <text x="708" y="182" text-anchor="start" class="s">isDefault</text>
 <text x="912" y="182" text-anchor="end" class="st">INTEGER</text>
 <rect x="670" y="250" width="250" height="212" class="box"/>
-<rect x="670" y="250" width="250" height="26" fill="#e0e7ff" class="edge"/>
+<rect x="670" y="250" width="250" height="26" fill="#dcfce7" class="edge"/>
 <text x="795" y="268" text-anchor="middle" class="b">transactions</text>
 <rect x="671" y="279" width="248" height="18" fill="#fef3c7"/>
 <text x="678" y="292" text-anchor="start" class="st b">PK</text>
@@ -166,7 +166,7 @@ text{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;fill:#0f172a}
 <text x="708" y="454" text-anchor="start" class="s">updatedAt</text>
 <text x="912" y="454" text-anchor="end" class="st">INTEGER</text>
 <rect x="990" y="50" width="260" height="122" class="box"/>
-<rect x="990" y="50" width="260" height="26" fill="#e0e7ff" class="edge"/>
+<rect x="990" y="50" width="260" height="26" fill="#dcfce7" class="edge"/>
 <text x="1120" y="68" text-anchor="middle" class="b">budget</text>
 <rect x="991" y="79" width="258" height="18" fill="#fef3c7"/>
 <text x="998" y="92" text-anchor="start" class="st b">PK</text>

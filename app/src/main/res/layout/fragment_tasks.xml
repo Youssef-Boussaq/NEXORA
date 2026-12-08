@@ -74,6 +74,39 @@
                 android:text="@string/tab_all" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
+        <LinearLayout
+            android:id="@+id/week_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="@dimen/space_xs">
+
+            <ImageButton
+                android:id="@+id/week_previous"
+                android:layout_width="40dp"
+                android:layout_height="@dimen/min_touch_target"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/week_previous"
+                android:src="@drawable/ic_chevron_left"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+            <com.nexora.app.core.ui.components.WeekStripView
+                android:id="@+id/week_strip"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/week_next"
+                android:layout_width="40dp"
+                android:layout_height="@dimen/min_touch_target"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/week_next"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="?attr/colorOnSurfaceVariant" />
+        </LinearLayout>
+
         <HorizontalScrollView
             android:id="@+id/active_filters_scroll"
             android:layout_width="match_parent"

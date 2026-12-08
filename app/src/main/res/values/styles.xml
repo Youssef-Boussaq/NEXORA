@@ -16,6 +16,10 @@
         <item name="android:fontFeatureSettings">"tnum"</item>
     </style>
 
+    <style name="TextAppearance.Nexora.Number.Compact" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFeatureSettings">"tnum"</item>
+    </style>
+
     <style name="TextAppearance.Nexora.SectionTitle" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>

@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
+import com.nexora.app.feature.finance.data.FinanceCategorySeed;
 import com.nexora.app.feature.tasks.data.TaskCategorySeed;
 
 /**
@@ -53,4 +54,89 @@ public final class Migrations {
             TaskCategorySeed.insertDefaults(db);
         }
     };
+
+    /** v2 → v3: adds the habit tables (Phase 4). No seed data: habits are created by the user. */
+    public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `habit` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`uuid` TEXT NOT NULL, "
+                    + "`name` TEXT NOT NULL, "
+                    + "`description` TEXT NOT NULL, "
+                    + "`category` TEXT NOT NULL, "
+                    + "`frequencyType` TEXT NOT NULL, "
+                    + "`daysOfWeekMask` INTEGER NOT NULL, "
+                    + "`intervalDays` INTEGER NOT NULL, "
+                    + "`targetCount` INTEGER NOT NULL, "
+                    + "`targetUnit` TEXT NOT NULL, "
+                    + "`startDate` INTEGER NOT NULL, "
+                    + "`isArchived` INTEGER NOT NULL, "
+                    + "`archivedAt` INTEGER, "
+                    + "`createdAt` INTEGER NOT NULL, "
+                    + "`updatedAt` INTEGER NOT NULL)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_habit_isArchived` ON `habit` (`isArchived`)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_habit_uuid` ON `habit` (`uuid`)");
+
+            db.execSQL("CREATE TABLE IF NOT EXISTS `habit_completion` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`habitId` INTEGER NOT NULL, "
+                    + "`date` INTEGER NOT NULL, "
+                    + "`count` INTEGER NOT NULL, "
+                    + "`completedAt` INTEGER NOT NULL, "
+                    + "FOREIGN KEY(`habitId`) REFERENCES `habit`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_habit_completion_habitId_date` "
+                    + "ON `habit_completion` (`habitId`, `date`)");
+        }
+    };
+
+    /** v3 → v4: adds the finance tables (Phase 5) and seeds the default income and expense categories. */
+    public static final Migration MIGRATION_3_4 = new Migration(3, 4) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `finance_category` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`name` TEXT NOT NULL, "
+                    + "`type` TEXT NOT NULL, "
+                    + "`iconKey` TEXT NOT NULL, "
+                    + "`colorKey` TEXT NOT NULL, "
+                    + "`isDefault` INTEGER NOT NULL)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_finance_category_type_name` "
+                    + "ON `finance_category` (`type`, `name`)");
+
+            db.execSQL("CREATE TABLE IF NOT EXISTS `transactions` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`uuid` TEXT NOT NULL, "
+                    + "`type` TEXT NOT NULL, "
+                    + "`amountMinor` INTEGER NOT NULL, "
+                    + "`currency` TEXT NOT NULL, "
+                    + "`categoryId` INTEGER NOT NULL, "
+                    + "`date` INTEGER NOT NULL, "
+                    + "`note` TEXT NOT NULL, "
+                    + "`createdAt` INTEGER NOT NULL, "
+                    + "`updatedAt` INTEGER NOT NULL, "
+                    + "FOREIGN KEY(`categoryId`) REFERENCES `finance_category`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE RESTRICT )");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_date` ON `transactions` (`date`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_type_date` "
+                    + "ON `transactions` (`type`, `date`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_transactions_categoryId_date` "
+                    + "ON `transactions` (`categoryId`, `date`)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_transactions_uuid` "
+                    + "ON `transactions` (`uuid`)");
+
+            db.execSQL("CREATE TABLE IF NOT EXISTS `budget` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`month` INTEGER NOT NULL, "
+                    + "`categoryId` INTEGER NOT NULL, "
+                    + "`limitMinor` INTEGER NOT NULL, "
+                    + "`lastAlertLevel` INTEGER NOT NULL)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_budget_month_categoryId` "
+                    + "ON `budget` (`month`, `categoryId`)");
+
+            FinanceCategorySeed.insertDefaults(db);
+        }
+    };
+    /** Every migration, in order. Declared last so it can reference the constants above. Used by the app and the migration tests. */
+    public static final Migration[] ALL = {MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4};
 }

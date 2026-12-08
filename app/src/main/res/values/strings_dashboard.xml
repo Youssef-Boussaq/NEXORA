@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dashboard_habits_title">Today\'s habits</string>
+    <string name="dashboard_habits_none">No habits due today.</string>
+    <string name="dashboard_habits_open">Open habits</string>
+    <string name="dashboard_finance_title">Balance</string>
+    <string name="dashboard_finance_empty">Add your first transaction to see your balance.</string>
+    <string name="dashboard_finance_summary">This month: income %1$s · expenses %2$s</string>
+    <string name="dashboard_quick_actions">Quick actions</string>
+</resources>

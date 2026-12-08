@@ -4,12 +4,18 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
 import android.content.Context;
+import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 
 import androidx.room.Room;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import com.nexora.app.feature.finance.data.BudgetEntity;
+import com.nexora.app.feature.finance.data.FinanceCategoryEntity;
+import com.nexora.app.feature.finance.data.FinanceTransactionEntity;
+import com.nexora.app.feature.habits.data.HabitCompletionEntity;
+import com.nexora.app.feature.habits.data.HabitEntity;
 import com.nexora.app.feature.settings.data.UserProfileEntity;
 import com.nexora.app.feature.tasks.data.TaskCategoryEntity;
 import com.nexora.app.feature.tasks.data.TaskEntity;
@@ -22,8 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Upgrades a real v1 database file (built from the exported schema) with the production migration.
- * Room validates the migrated schema against v2 when it opens the file, so a wrong or missing column,
+ * Upgrades real old-version database files (built from the exported schemas) with the production
+ * migrations. Room validates the migrated schema when it opens the file, so a wrong or missing column,
  * index or foreign key makes {@code getWritableDatabase()} throw.
  */
 @RunWith(AndroidJUnit4.class)
@@ -38,22 +44,22 @@ public class MigrationTest {
         context.deleteDatabase(TEST_DB);
     }
 
-    private NexoraDatabase openWithMigrations() {
+    private NexoraDatabase open() {
         return Room.databaseBuilder(context, NexoraDatabase.class, TEST_DB)
-                .addMigrations(Migrations.MIGRATION_1_2)
+                .addMigrations(Migrations.ALL)
                 .build();
     }
 
     @Test
-    public void migrate1To2_keepsTheProfile_seedsCategories_andCreatesTaskTable() throws Exception {
+    public void migrate1ToLatest_keepsTheProfile_seedsTaskCategories_andCreatesEveryTable() throws Exception {
         SQLiteDatabase v1 = SchemaDatabaseFactory.create(context, TEST_DB, 1);
         v1.execSQL("INSERT INTO user_profile (id, displayName, defaultCurrency, openingBalanceMinor, "
                 + "themeMode, createdAt, updatedAt) VALUES (1, 'Youssef', 'MAD', 5000, 'SYSTEM', 1, 1)");
         v1.close();
 
-        NexoraDatabase db = openWithMigrations();
+        NexoraDatabase db = open();
         try {
-            db.getOpenHelper().getWritableDatabase(); // runs the migration and validates the schema
+            db.getOpenHelper().getWritableDatabase(); // runs every migration and validates the schema
 
             UserProfileEntity profile = db.userProfileDao().get();
             assertNotNull(profile);
@@ -66,7 +72,6 @@ public class MigrationTest {
             }
             assertEquals(List.of("Personal", "Work", "Study", "Health", "Other"), names);
 
-            // The migrated task table accepts a task linked to a seeded category.
             TaskEntity task = new TaskEntity();
             task.uuid = "migrated-uuid";
             task.title = "After migration";
@@ -75,6 +80,9 @@ public class MigrationTest {
             task.updatedAt = 1L;
             long id = db.taskDao().insert(task);
             assertEquals("After migration", db.taskDao().getById(id).title);
+
+            assertHabitTablesWork(db);
+            assertFinanceTablesWork(db);
         } finally {
             db.close();
         }
@@ -83,12 +91,132 @@ public class MigrationTest {
     @Test
     public void migrate1To2_onAnEmptyV1Database_stillSucceeds() throws Exception {
         SchemaDatabaseFactory.create(context, TEST_DB, 1).close();
-        NexoraDatabase db = openWithMigrations();
+        NexoraDatabase db = open();
         try {
             db.getOpenHelper().getWritableDatabase();
             assertEquals(5, db.taskCategoryDao().getAll().size());
         } finally {
             db.close();
+        }
+    }
+
+    @Test
+    public void migrate2To3_keepsExistingTasks_andAddsTheHabitTables() throws Exception {
+        SQLiteDatabase v2 = SchemaDatabaseFactory.create(context, TEST_DB, 2);
+        v2.execSQL("INSERT INTO task_category (id, name, iconKey, colorKey, isDefault, sortOrder) "
+                + "VALUES (1, 'Personal', 'person', 'indigo', 1, 0)");
+        v2.execSQL("INSERT INTO task (id, uuid, title, description, priority, status, categoryId, dueDate, "
+                + "startTime, reminderAt, completedAt, createdAt, updatedAt) "
+                + "VALUES (1, 'u1', 'Existing task', '', 'HIGH', 'PENDING', 1, 20000, NULL, NULL, NULL, 1, 1)");
+        v2.close();
+
+        NexoraDatabase db = open();
+        try {
+            db.getOpenHelper().getWritableDatabase();
+            TaskEntity task = db.taskDao().getById(1);
+            assertNotNull(task);
+            assertEquals("Existing task", task.title);
+            assertEquals(1, db.taskCategoryDao().getAll().size()); // v2 -> v3 must not reseed or duplicate
+            assertHabitTablesWork(db);
+        } finally {
+            db.close();
+        }
+    }
+
+    @Test
+    public void migrate3To4_keepsHabitData_seedsFinanceCategories_andAddsTheFinanceTables() throws Exception {
+        SQLiteDatabase v3 = SchemaDatabaseFactory.create(context, TEST_DB, 3);
+        v3.execSQL("INSERT INTO user_profile (id, displayName, defaultCurrency, openingBalanceMinor, "
+                + "themeMode, createdAt, updatedAt) VALUES (1, 'Youssef', 'MAD', 7500, 'SYSTEM', 1, 1)");
+        v3.execSQL("INSERT INTO habit (id, uuid, name, description, category, frequencyType, daysOfWeekMask, "
+                + "intervalDays, targetCount, targetUnit, startDate, isArchived, archivedAt, createdAt, updatedAt) "
+                + "VALUES (1, 'h1', 'Existing habit', '', 'HEALTH', 'DAILY', 0, 0, 1, '', 20000, 0, NULL, 1, 1)");
+        v3.close();
+
+        NexoraDatabase db = open();
+        try {
+            db.getOpenHelper().getWritableDatabase();
+            assertEquals("Existing habit", db.habitDao().getById(1).name);
+            assertEquals(7500L, db.userProfileDao().get().openingBalanceMinor);
+
+            List<String> names = new ArrayList<>();
+            for (FinanceCategoryEntity category : db.financeDao().getCategories()) {
+                names.add(category.type.name().charAt(0) + ":" + category.name);
+            }
+            assertEquals(13, names.size());
+            assertEquals(1, java.util.Collections.frequency(names, "E:Food"));
+            assertEquals(1, java.util.Collections.frequency(names, "I:Salary"));
+            assertEquals(1, java.util.Collections.frequency(names, "E:Other"));
+            assertEquals(1, java.util.Collections.frequency(names, "I:Other"));
+            assertFinanceTablesWork(db);
+        } finally {
+            db.close();
+        }
+    }
+
+    /** Finance tables accept data, enforce the category foreign key, and keep one budget per category and month. */
+    private static void assertFinanceTablesWork(NexoraDatabase db) {
+        FinanceCategoryEntity category = db.financeDao().getCategories().get(0);
+        FinanceTransactionEntity t = new FinanceTransactionEntity();
+        t.uuid = "tx-uuid-" + System.nanoTime();
+        t.type = category.type;
+        t.amountMinor = 1_234;
+        t.categoryId = category.id;
+        t.date = 20_000;
+        t.createdAt = 1L;
+        t.updatedAt = 1L;
+        long id = db.financeDao().insertTransaction(t);
+        assertEquals(1_234, db.financeDao().getTransaction(id).amountMinor);
+
+        BudgetEntity budget = new BudgetEntity();
+        budget.month = 202603;
+        budget.categoryId = category.id;
+        budget.limitMinor = 5_000;
+        db.financeDao().insertBudget(budget);
+        try {
+            db.financeDao().insertBudget(budget);
+            throw new AssertionError("expected a unique constraint violation");
+        } catch (SQLiteConstraintException expected) {
+            // the unique index from the migrated table is enforced
+        }
+        try {
+            t.uuid = "other-" + System.nanoTime();
+            t.categoryId = 424_242L;
+            db.financeDao().insertTransaction(t);
+            throw new AssertionError("expected a foreign key violation");
+        } catch (SQLiteConstraintException expected) {
+            // the foreign key from the migrated table is enforced
+        }
+    }
+
+    /** The new tables accept data, enforce one record per habit and day, and cascade on delete. */
+    private static void assertHabitTablesWork(NexoraDatabase db) {
+        HabitEntity habit = new HabitEntity();
+        habit.uuid = "habit-uuid-" + System.nanoTime();
+        habit.name = "Migrated habit";
+        habit.startDate = 20_000;
+        habit.createdAt = 1L;
+        habit.updatedAt = 1L;
+        long habitId = db.habitDao().insert(habit);
+
+        HabitCompletionEntity completion = new HabitCompletionEntity();
+        completion.habitId = habitId;
+        completion.date = 20_001;
+        completion.count = 1;
+        completion.completedAt = 1L;
+        db.habitDao().upsertCompletion(completion);
+        db.habitDao().upsertCompletion(completion); // same day again: still one record
+        assertEquals(1, db.habitDao().countCompletions(habitId));
+
+        db.habitDao().deleteById(habitId);
+        assertEquals(0, db.habitDao().countCompletions(habitId));
+
+        try {
+            completion.habitId = 424_242L;
+            db.habitDao().upsertCompletion(completion);
+            throw new AssertionError("expected a foreign key violation");
+        } catch (SQLiteConstraintException expected) {
+            // the foreign key from the migrated table is enforced
         }
     }
 }

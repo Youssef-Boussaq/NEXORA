@@ -17,6 +17,7 @@ public class NexoraApp extends Application {
         super.onCreate();
         NotificationChannels.create(this);
         container = new AppContainer(this);
+        container.themeStore().applySaved(); // before the first activity, so there is no theme flash
     }
 
     @NonNull

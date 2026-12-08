@@ -12,6 +12,7 @@ import com.nexora.app.R;
 public final class NotificationChannels {
 
     public static final String TASK_REMINDERS = "task_reminders";
+    public static final String BUDGET_ALERTS = "budget_alerts";
 
     private NotificationChannels() {
     }
@@ -27,5 +28,12 @@ public final class NotificationChannels {
                 NotificationManager.IMPORTANCE_HIGH);
         taskReminders.setDescription(context.getString(R.string.channel_task_reminders_description));
         manager.createNotificationChannel(taskReminders);
+
+        NotificationChannel budgetAlerts = new NotificationChannel(
+                BUDGET_ALERTS,
+                context.getString(R.string.channel_budget_alerts_name),
+                NotificationManager.IMPORTANCE_DEFAULT);
+        budgetAlerts.setDescription(context.getString(R.string.channel_budget_alerts_description));
+        manager.createNotificationChannel(budgetAlerts);
     }
 }

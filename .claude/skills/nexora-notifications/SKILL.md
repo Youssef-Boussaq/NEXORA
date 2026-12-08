@@ -7,7 +7,7 @@ description: Reminders, notifications and background work in NEXORA — task rem
 
 ## Status
 Implemented and tested (Phase 3): channel `task_reminders`, `ReminderScheduler` + `AlarmReminderScheduler` (exact alarm, 10-minute window fallback), `TaskReminderReceiver` (re-reads the task, silent for completed/deleted), `BootReceiver` → `RescheduleRemindersWorker`, `NotificationHelper`, `ReminderPermissions`, permission request when the reminder switch is turned on, notification tap → task editor. `DefaultTaskRepository` keeps alarms in sync on save, status change and delete.
-Not built yet: `budget_alerts` channel and `BudgetCheckWorker` (Phase 5).
+Implemented and tested (Phase 5): channel `budget_alerts`, `BudgetNotifications` (implements `BudgetAlertNotifier`, id = 1 000 000 + budgetId so a 100% alert replaces the 80% one), alert evaluation inside `DefaultFinanceRepository.checkBudgets` after every transaction/budget write, permission requested when a budget is saved, notification tap → Finance tab. No periodic `BudgetCheckWorker`: spending only changes when the user edits data, so evaluating on write is exact and cheaper.
 
 ## Channels (created in `NexoraApp.onCreate`, idempotent)
 | ID | Name | Importance | Used for |

@@ -9,6 +9,7 @@ description: NEXORA Room database schema, entity/DAO/migration rules, money and 
 - Single `NexoraDatabase` (`core/database`), `exportSchema = true`, schemas in `app/schemas/` (committed to git).
 - Room **2.x** with Java `annotationProcessor` (verify latest 2.x via context7 before adding; do not use a Kotlin/KSP-only version).
 - Never `allowMainThreadQueries()`. Never `fallbackToDestructiveMigration()` in release.
+- Current version: **4** (`task_*`, `habit*`, `finance_category`, `transactions`, `budget`, `user_profile`). `Migrations.ALL` must be declared after the individual migrations (static initialisation order).
 - Once a version has shipped, every schema change = version bump + `Migration` + migration test.
 - Seed default categories in `RoomDatabase.Callback.onCreate`.
 

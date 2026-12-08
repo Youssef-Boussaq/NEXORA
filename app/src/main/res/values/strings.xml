@@ -6,8 +6,6 @@
     <string name="nav_tasks">Tasks</string>
     <string name="nav_habits">Habits</string>
     <string name="nav_finance">Finance</string>
-    <string name="coming_soon_habits">The Habits tracker is coming soon.</string>
-    <string name="coming_soon_finance">The Finance tracker is coming soon.</string>
 
     <!-- Common actions -->
     <string name="action_save">Save</string>
@@ -32,6 +30,92 @@
     <string name="dashboard_up_next">Up next</string>
     <string name="dashboard_up_next_empty_title">No upcoming tasks</string>
     <string name="dashboard_up_next_empty_message">Add a task to see what is next.</string>
+
+    <!-- Common (added with Habits) -->
+    <string name="action_archive">Archive</string>
+    <string name="action_restore">Restore</string>
+
+    <!-- Habits: list -->
+    <string name="habits_add">Add habit</string>
+    <string name="habits_show_archived">Show archived</string>
+    <string name="habits_summary">%1$d of %2$d habits done today</string>
+    <string name="habits_empty_first_title">No habits yet</string>
+    <string name="habits_empty_first_message">Build a routine by adding your first habit.</string>
+    <string name="habits_empty_none_due_title">Nothing due today</string>
+    <string name="habits_empty_none_due_message">None of your habits are due today. Enjoy the rest day.</string>
+    <string name="habits_section_due">Due today</string>
+    <string name="habits_section_other">Not due today</string>
+    <string name="habits_section_archived">Archived</string>
+    <string name="habit_not_due_today">Not due today</string>
+    <string name="habit_streak_none">No streak yet</string>
+    <plurals name="habit_streak_days">
+        <item quantity="one">%d-day streak</item>
+        <item quantity="other">%d-day streak</item>
+    </plurals>
+    <string name="habit_archived_label">Archived</string>
+    <string name="habit_archived">Habit archived</string>
+    <string name="habit_restored">Habit restored</string>
+    <string name="habit_deleted">Habit deleted</string>
+    <string name="habit_more_options">More options</string>
+    <string name="habit_check_complete">Mark %1$s as done today</string>
+    <string name="habit_check_undo">Undo %1$s for today</string>
+    <string name="habit_check_progress">%1$s: %2$d of %3$d done today. Tap to add one.</string>
+    <string name="habit_check_unavailable">%1$s is not available today</string>
+    <string name="habit_delete_title">Delete this habit?</string>
+    <string name="habit_delete_message">\"%1$s\" and all of its history will be permanently deleted. This cannot be undone. Archive it instead to keep the history.</string>
+
+    <!-- Habits: values -->
+    <string name="habit_category_health">Health</string>
+    <string name="habit_category_fitness">Fitness</string>
+    <string name="habit_category_learning">Learning</string>
+    <string name="habit_category_productivity">Productivity</string>
+    <string name="habit_category_personal">Personal</string>
+    <string name="habit_category_other">Other</string>
+    <string name="habit_frequency_daily">Every day</string>
+    <string name="habit_frequency_weekly">Specific days</string>
+    <string name="habit_frequency_interval">Every few days</string>
+    <plurals name="habit_every_n_days">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %d days</item>
+    </plurals>
+    <string name="habit_target_times">times</string>
+    <string name="habit_target_summary">%1$d %2$s a day</string>
+    <string name="day_state_done">done</string>
+    <string name="day_state_partial">partly done</string>
+    <string name="day_state_missed">missed</string>
+    <string name="day_state_pending">not done yet</string>
+    <string name="day_state_future">upcoming</string>
+    <string name="day_state_not_due">not due</string>
+
+    <!-- Habits: editor -->
+    <string name="habit_editor_new_title">New habit</string>
+    <string name="habit_editor_edit_title">Edit habit</string>
+    <string name="field_habit_name">Habit name</string>
+    <string name="field_frequency">Repeats</string>
+    <string name="field_interval_days">Repeat every (days)</string>
+    <string name="habit_target_switch">Set a daily target</string>
+    <string name="field_target_count">Times per day</string>
+    <string name="field_target_unit">Unit (optional)</string>
+    <string name="field_start_date">Start date</string>
+    <string name="error_habit_not_found">This habit no longer exists.</string>
+    <string name="error_habit_name_required">Enter a name.</string>
+    <string name="error_habit_name_too_long">The name is too long (60 characters maximum).</string>
+    <string name="error_habit_no_weekdays">Choose at least one day.</string>
+    <string name="error_habit_interval">Enter a number of days from 1 to 365.</string>
+    <string name="error_habit_target">Enter a number from 1 to 999.</string>
+    <string name="error_habit_unit">The unit is too long (20 characters maximum).</string>
+
+    <!-- Habits: detail -->
+    <string name="habit_stat_current">Current streak</string>
+    <string name="habit_stat_best">Best streak</string>
+    <string name="habit_stat_total">Total completions</string>
+    <string name="habit_stat_rate">Completion</string>
+    <string name="habit_week_title">Last 7 days</string>
+    <string name="habit_progress_summary">%1$d of %2$d due days done</string>
+    <string name="habit_previous_month">Previous month</string>
+    <string name="habit_next_month">Next month</string>
+    <string name="habit_calendar_hint">Tap a day to mark it done or clear it.</string>
+    <string name="habit_day_not_editable">That day cannot be changed.</string>
 
     <!-- Tasks: planner -->
     <string name="tab_today">Today</string>
@@ -124,4 +208,12 @@
     <string name="insights_weekly_title">Last 7 days</string>
     <string name="insights_weekly_legend">Light bar: due. Solid bar: completed.</string>
     <string name="insights_day_summary">%1$s %2$d of %3$d.</string>
-</resources>
+
+    <!-- Finance: notifications (channel and budget alerts) -->
+    <string name="channel_budget_alerts_name">Budget alerts</string>
+    <string name="channel_budget_alerts_description">Warnings when your spending nears or passes a budget.</string>
+    <string name="notification_budget_warning_overall">You are close to your monthly budget</string>
+    <string name="notification_budget_exceeded_overall">You exceeded your monthly budget</string>
+    <string name="notification_budget_warning_category">You are close to your %1$s budget</string>
+    <string name="notification_budget_exceeded_category">You exceeded your %1$s budget</string>
+    <string name="notification_budget_text">Spent %1$s of %2$s</string></resources>

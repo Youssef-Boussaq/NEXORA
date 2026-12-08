@@ -17,6 +17,7 @@ import com.nexora.app.feature.tasks.domain.TaskQuery;
 import com.nexora.app.feature.tasks.domain.TaskSort;
 import com.nexora.app.feature.tasks.domain.TaskStatus;
 import com.nexora.app.feature.tasks.domain.TaskTab;
+import com.nexora.app.feature.tasks.domain.WeekDays;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -56,6 +57,20 @@ public class TasksViewModel extends ViewModel {
 
     public void setTab(@NonNull TaskTab tab) {
         update(current().withTab(tab));
+    }
+
+    /** Shows one day on the Today tab; choosing today goes back to following today. */
+    public void selectDay(@NonNull LocalDate day) {
+        update(current().withDay(day.equals(today.getValue()) ? null : (int) day.toEpochDay()));
+    }
+
+    /** Moves the strip by whole weeks, keeping the same weekday selected. */
+    public void shiftWeek(int weeks) {
+        Integer picked = current().day;
+        LocalDate selected = picked == null ? today.getValue() : LocalDate.ofEpochDay(picked);
+        if (selected != null) {
+            selectDay(selected.plusWeeks(weeks));
+        }
     }
 
     public void setCategory(long categoryId) {
@@ -114,6 +129,7 @@ public class TasksViewModel extends ViewModel {
                 q,
                 allCategories,
                 day,
-                !allTasks.isEmpty()));
+                !allTasks.isEmpty(),
+                WeekDays.of(allTasks, q.day == null ? day : LocalDate.ofEpochDay(q.day), day)));
     }
 }

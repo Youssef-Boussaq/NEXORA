@@ -7,10 +7,18 @@ import androidx.annotation.NonNull;
 import com.nexora.app.core.concurrency.AppExecutors;
 import com.nexora.app.core.database.NexoraDatabase;
 import com.nexora.app.core.notification.AlarmReminderScheduler;
+import com.nexora.app.core.notification.BudgetNotifications;
 import com.nexora.app.core.notification.ReminderScheduler;
 import com.nexora.app.core.time.Clock;
 import com.nexora.app.core.time.DeviceClock;
 import com.nexora.app.core.time.TodayLiveData;
+import com.nexora.app.core.ui.ThemeStore;
+import com.nexora.app.feature.settings.data.DefaultProfileRepository;
+import com.nexora.app.feature.settings.data.ProfileRepository;
+import com.nexora.app.feature.finance.data.DefaultFinanceRepository;
+import com.nexora.app.feature.finance.data.FinanceRepository;
+import com.nexora.app.feature.habits.data.DefaultHabitRepository;
+import com.nexora.app.feature.habits.data.HabitRepository;
 import com.nexora.app.feature.tasks.data.DefaultTaskRepository;
 import com.nexora.app.feature.tasks.data.TaskRepository;
 
@@ -26,6 +34,10 @@ public final class AppContainer {
     private final TodayLiveData today;
     private final ReminderScheduler reminderScheduler;
     private final TaskRepository taskRepository;
+    private final HabitRepository habitRepository;
+    private final FinanceRepository financeRepository;
+    private final ProfileRepository profileRepository;
+    private final ThemeStore themeStore;
 
     public AppContainer(@NonNull Context context) {
         Context app = context.getApplicationContext();
@@ -36,6 +48,12 @@ public final class AppContainer {
         this.reminderScheduler = new AlarmReminderScheduler(app);
         this.taskRepository = new DefaultTaskRepository(
                 database.taskDao(), database.taskCategoryDao(), executors, clock, reminderScheduler);
+        this.habitRepository = new DefaultHabitRepository(database.habitDao(), executors, clock);
+        this.financeRepository = new DefaultFinanceRepository(database.financeDao(), database.userProfileDao(),
+                executors, clock, new BudgetNotifications(app));
+        this.themeStore = new ThemeStore(app);
+        this.profileRepository = new DefaultProfileRepository(database.userProfileDao(), executors, clock,
+                themeStore::apply);
     }
 
     @NonNull
@@ -67,5 +85,25 @@ public final class AppContainer {
     @NonNull
     public TaskRepository taskRepository() {
         return taskRepository;
+    }
+
+    @NonNull
+    public HabitRepository habitRepository() {
+        return habitRepository;
+    }
+
+    @NonNull
+    public ProfileRepository profileRepository() {
+        return profileRepository;
+    }
+
+    @NonNull
+    public ThemeStore themeStore() {
+        return themeStore;
+    }
+
+    @NonNull
+    public FinanceRepository financeRepository() {
+        return financeRepository;
     }
 }
