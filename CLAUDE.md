@@ -71,9 +71,10 @@ Load only what the task needs: `nexora-phase-workflow` (how to run a phase), `ne
 - [x] Phase 5 — Finance Tracker (DB v4 + migration, budgets with 80/100% alerts, reports)
 - [x] Phase 6 — Dashboard integration: habits and finance cards, quick actions, productivity score
 - [x] Phase 7 — QA: full test run on the emulator, code review fixes (alarms restored on app start and on exact-alarm grant)
-- [ ] 8 — Perf/security · [ ] 9 — Release
+- [x] Phase 8 — performance & security: no cloud backup (device transfer only), boot receiver not exported, R8 on all packages (re-test the release build on a device after adding reflection or a library)
+- [ ] 9 — Release
 - Proposed after v1.0 (not approved): `docs/ROADMAP-v2.md` — 10 login/app lock, 11 backup, 12–14 Tasks/Habits/Finance+, 15 Learning, 16 insights, 17 online account & sync, 18 AI. Decided: login = offline PIN + fingerprint first (Phase 10).
 
 ## Approved decisions
-minSdk 26 · Java 17 · `activity` instead of `activity-ktx` · exact alarms with inexact fallback for reminders · custom Canvas charts (no chart library) · manual DI · backups: device-to-device only (configure in Phase 8) · "custom" habit schedule = every N days · productivity = 50% tasks + 50% habits today (if one has nothing planned, the other counts alone; nothing planned = no score) · optional opening balance · Room 2.x.
+minSdk 26 · Java 17 · `activity` instead of `activity-ktx` · exact alarms with inexact fallback for reminders · custom Canvas charts (no chart library) · manual DI · backups: device-to-device only (`res/xml*/backup_rules.xml`, `data_extraction_rules.xml`; Android 8 backs up nothing) · "custom" habit schedule = every N days · productivity = 50% tasks + 50% habits today (if one has nothing planned, the other counts alone; nothing planned = no score) · optional opening balance · Room 2.x.
 Task rules: overdue = open task whose due date is before today (date-based, not time-based); cancelled tasks are hidden except in "All" or when filtered for; a reminder is checked for "in the past" only when new or changed.
