@@ -70,7 +70,8 @@ Load only what the task needs: `nexora-phase-workflow` (how to run a phase), `ne
 - [x] Phase 4 — Habits Tracker (DB v3 + migration, streaks, calendar, stats)
 - [x] Phase 5 — Finance Tracker (DB v4 + migration, budgets with 80/100% alerts, reports)
 - [x] Phase 6 — Dashboard integration: habits and finance cards, quick actions, productivity score
-- [ ] 7 — QA · [ ] 8 — Perf/security · [ ] 9 — Release
+- [x] Phase 7 — QA: full test run on the emulator, code review fixes (alarms restored on app start and on exact-alarm grant)
+- [ ] 8 — Perf/security · [ ] 9 — Release
 - Proposed after v1.0 (not approved): `docs/ROADMAP-v2.md` — 10 login/app lock, 11 backup, 12–14 Tasks/Habits/Finance+, 15 Learning, 16 insights, 17 online account & sync, 18 AI. Decided: login = offline PIN + fingerprint first (Phase 10).
 
 ## Approved decisions

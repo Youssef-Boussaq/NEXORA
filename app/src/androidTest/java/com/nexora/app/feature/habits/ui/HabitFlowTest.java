@@ -127,7 +127,7 @@ public class HabitFlowTest {
             onView(withId(R.id.habit_check)).perform(click());
             waitFor(withText("1-day streak"));
             onView(withId(R.id.habit_check)).check(matches(withContentDescription(containsString("Undo"))));
-            onView(withId(R.id.summary_text)).check(matches(withText("1 of 1 habits done today")));
+            onView(withId(R.id.summary_text)).check(matches(withText("1 of 1 habit done today")));
 
             // Undo.
             onView(withId(R.id.habit_check)).perform(click());

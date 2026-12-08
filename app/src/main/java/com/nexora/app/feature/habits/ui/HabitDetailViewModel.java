@@ -20,6 +20,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /** One habit in depth: streaks, weekly and monthly performance, and a month calendar you can edit. */
 public class HabitDetailViewModel extends ViewModel {
@@ -82,8 +83,8 @@ public class HabitDetailViewModel extends ViewModel {
         }
         started = true;
         this.habitId = habitId;
-        LocalDate day = today.getValue();
-        month.setValue(YearMonth.from(day == null ? LocalDate.now() : day));
+        // TodayLiveData always holds a value; "today" must come from the injected clock, never the device.
+        month.setValue(YearMonth.from(Objects.requireNonNull(today.getValue(), "today")));
     }
 
     @NonNull

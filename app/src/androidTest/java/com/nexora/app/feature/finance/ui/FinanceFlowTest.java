@@ -15,12 +15,15 @@ import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.not;
 import static org.junit.Assert.assertEquals;
 
+import android.content.Intent;
 import android.os.SystemClock;
 import android.view.View;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import com.nexora.app.MainActivity;
 import com.nexora.app.NexoraApp;
@@ -55,6 +58,17 @@ public class FinanceFlowTest {
         sql.execSQL("DELETE FROM budget");
         sql.execSQL("DELETE FROM transactions");
         sql.execSQL("UPDATE user_profile SET openingBalanceMinor = 0");
+    }
+
+    @Test
+    public void budgetAlertIntent_opensTheFinanceTab() throws InterruptedException {
+        Intent intent = new Intent(ApplicationProvider.getApplicationContext(), MainActivity.class)
+                .putExtra(MainActivity.EXTRA_OPEN_FINANCE, true);
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(intent)) {
+            waitFor(withId(R.id.balance_value));
+            scenario.onActivity(activity -> assertEquals(R.id.financeFragment,
+                    ((BottomNavigationView) activity.findViewById(R.id.bottom_nav)).getSelectedItemId()));
+        }
     }
 
     private long categoryId(String name, TransactionType type) {

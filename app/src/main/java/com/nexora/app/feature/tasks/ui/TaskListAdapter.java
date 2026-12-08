@@ -43,7 +43,7 @@ public final class TaskListAdapter extends ListAdapter<TaskListItem, RecyclerVie
     private static final int TYPE_TASK = 1;
 
     private final Listener listener;
-    private LocalDate today = LocalDate.now();
+    private LocalDate today = LocalDate.MIN; // replaced by the first submit(), before any row is drawn
     private final Map<Long, String> categoryNames = new HashMap<>();
 
     public TaskListAdapter(@NonNull Listener listener) {

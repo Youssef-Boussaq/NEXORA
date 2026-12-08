@@ -92,7 +92,8 @@ public class DashboardFragment extends Fragment {
     private void renderHabits(@NonNull DashboardViewModel.State state) {
         boolean any = state.habits.dueToday > 0;
         binding.habitsText.setText(any
-                ? getString(R.string.habits_summary, state.habits.doneToday, state.habits.dueToday)
+                ? getResources().getQuantityString(R.plurals.habits_summary, state.habits.dueToday,
+                        state.habits.doneToday, state.habits.dueToday)
                 : getString(R.string.dashboard_habits_none));
         binding.habitsProgress.setVisibility(any ? View.VISIBLE : View.GONE);
         binding.habitsProgress.setProgress(state.habits.percent());

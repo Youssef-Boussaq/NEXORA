@@ -38,7 +38,10 @@
     <!-- Habits: list -->
     <string name="habits_add">Add habit</string>
     <string name="habits_show_archived">Show archived</string>
-    <string name="habits_summary">%1$d of %2$d habits done today</string>
+    <plurals name="habits_summary">
+        <item quantity="one">%1$d of %2$d habit done today</item>
+        <item quantity="other">%1$d of %2$d habits done today</item>
+    </plurals>
     <string name="habits_empty_first_title">No habits yet</string>
     <string name="habits_empty_first_message">Build a routine by adding your first habit.</string>
     <string name="habits_empty_none_due_title">Nothing due today</string>

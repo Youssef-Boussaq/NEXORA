@@ -15,6 +15,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
+import com.nexora.app.core.work.RescheduleRemindersWorker;
 import com.nexora.app.databinding.ActivityMainBinding;
 import com.nexora.app.feature.settings.data.UserProfileEntity;
 
@@ -56,6 +57,8 @@ public class MainActivity extends AppCompatActivity {
 
         if (savedInstanceState == null) {
             openTaskFromIntent(getIntent());
+            // A force stop, or revoking exact alarms, silently drops alarms: restore them when the app is opened.
+            RescheduleRemindersWorker.enqueue(this);
         }
         showOnboardingIfNeeded();
     }
@@ -92,7 +95,7 @@ public class MainActivity extends AppCompatActivity {
             navController.navigate(R.id.taskEditorFragment, args);
         } else if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_FINANCE, false)) {
             intent.removeExtra(EXTRA_OPEN_FINANCE);
-            navController.navigate(R.id.financeFragment);
+            binding.bottomNav.setSelectedItemId(R.id.financeFragment); // same as tapping the tab
         }
     }
 }

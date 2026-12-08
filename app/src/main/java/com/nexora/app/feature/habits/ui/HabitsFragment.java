@@ -74,8 +74,8 @@ public class HabitsFragment extends Fragment implements HabitListAdapter.Listene
         boolean hasDue = state.summary.dueToday > 0;
         binding.summaryBlock.setVisibility(hasDue ? View.VISIBLE : View.GONE);
         if (hasDue) {
-            binding.summaryText.setText(getString(R.string.habits_summary,
-                    state.summary.doneToday, state.summary.dueToday));
+            binding.summaryText.setText(getResources().getQuantityString(R.plurals.habits_summary,
+                    state.summary.dueToday, state.summary.doneToday, state.summary.dueToday));
             binding.summaryProgress.setProgress(state.summary.percent());
         }
 
