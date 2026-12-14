@@ -20,10 +20,12 @@ The "login" that fits an offline app: only the owner of the phone can open NEXOR
 - Option to **hide app content** in the recent-apps screen and block screenshots (`FLAG_SECURE`).
 - DB change: `user_profile` gets lock settings (v5 + migration). The hash and salt live in the Android Keystore-protected preferences.
 
-## Phase 11 — Backup, restore & export
+## Phase 11 — Backup, restore & export — DONE
 - **Export / import a backup file** (JSON, optionally encrypted with a password) through the system file picker — works with Google Drive or USB without the app needing internet.
 - **CSV export** of transactions and tasks for Excel.
-- Restore checks the backup version and runs migrations.
+- Restore checks the backup version and refuses a newer one; older backups are read table by table (see `CLAUDE.md`).
+
+> Built as planned. CSV uses semicolons so Excel opens it correctly with a French or Arabic setup; habits are not exported to CSV (they are in the backup).
 
 ## Phase 12 — Tasks+
 - **Recurring tasks** (daily, weekdays, weekly, monthly, every N days).

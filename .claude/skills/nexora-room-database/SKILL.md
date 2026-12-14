@@ -77,3 +77,6 @@ The authoritative "is scheduled" rule lives in `habits/domain/HabitSchedule`; ke
 - Budget: limitMinor > 0; category must be EXPENSE (or 0 for overall).
 
 Derived values (balance, totals, streaks, budget usage) are **never stored** — always computed — so edits/deletes stay consistent. Exception: `budget.lastAlertLevel` (alert de-duplication only).
+
+## Backups (Phase 11)
+Backup and restore read and write **every table by name and column**, so most schema changes need no backup code. But: a **new table** goes into `BackupSnapshot.TABLES` (parents before children) and into `BackupRestoreTest.fillSampleData`; a **renamed or removed column** needs an upgrade step for older backup files (keep reading them); bump `NexoraDatabase.VERSION` (the backup records it and refuses newer ones). Nothing about the app lock is ever stored in the database or in a backup.

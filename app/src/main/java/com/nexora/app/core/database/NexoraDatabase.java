@@ -51,11 +51,14 @@ import com.nexora.app.feature.tasks.data.TaskEntity;
                 FinanceTransactionEntity.class,
                 BudgetEntity.class
         },
-        version = 4,
+        version = NexoraDatabase.VERSION,
         exportSchema = true
 )
 @TypeConverters({TaskConverters.class, HabitConverters.class, FinanceConverters.class})
 public abstract class NexoraDatabase extends RoomDatabase {
+
+    /** The schema version. Bump it here with a Migration; backups record it and refuse a newer one. */
+    public static final int VERSION = 4;
 
     public static final String FILE_NAME = "nexora.db";
 

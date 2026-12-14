@@ -8,7 +8,7 @@ Offline-first Android app for personal life management. MVP modules: Dashboard, 
 - Money = `long` minor units (centimes) via `core/money/Money`. Never float/double.
 - "Now"/"today" only from the injected `Clock` / `TodayLiveData` — never `System.currentTimeMillis()` or `LocalDate.now()` in app logic.
 - No new dependency without a stated reason. No `INTERNET` permission in the MVP.
-- Every Room schema change: bump version, add a `Migration` (SQL copied from the exported `app/schemas/.../N.json`), add a migration test.
+- Every Room schema change: bump version (`NexoraDatabase.VERSION`), add a `Migration` (SQL copied from the exported `app/schemas/.../N.json`), add a migration test. A **new table** must also be added to `BackupSnapshot.TABLES` (parents first) and to `BackupRestoreTest.fillSampleData`; a renamed or removed column needs a backup upgrade step for older backups.
 
 ## Stack
 AGP 9.5.2 · Gradle 9.6.0 · compileSdk/targetSdk 37 · minSdk 26 · Java 17 source level (built with JDK 21) · Material 3 · Room 2.8 (javac annotation processor + Room Gradle plugin, schemas in `app/schemas/`) · Lifecycle 2.11 · Navigation 2.10 · WorkManager 2.12 · ViewBinding on. Versions live in `gradle/libs.versions.toml`.
@@ -21,6 +21,8 @@ AGP 9.5.2 · Gradle 9.6.0 · compileSdk/targetSdk 37 · minSdk 26 · Java 17 sou
 - `feature/habits/{data,domain,ui}` — **done** (Phase 4): habit + completion tables (unique habit/day), `HabitSchedule`/`StreakCalculator`/`HabitStatsCalculator` (pure, due-day streaks), list, editor, detail with month calendar, archive/delete.
 - `feature/finance/{data,domain,ui}` — **done** (Phase 5): categories (seeded, 13), transactions (RESTRICT on category), budgets (unique month+category, `lastAlertLevel`); `FinanceCalculator` (balance, periods, trend, category totals, budget rows), `BudgetEvaluator` (80/100%), `AmountInput` parsing; one `FinanceFragment` with Activity/Budgets/Reports panes, transaction and budget editor fragments, opening-balance dialog.
 - `feature/dashboard/{domain,ui}` — greeting with the user's name, productivity ring (`ProductivityCalculator`), tasks, habits and finance cards, quick actions.
+- `core/json/Json` — a small JSON reader/writer in plain Java (no library, works in unit tests).
+- `feature/backup/{data,domain,ui}` — **done** (Phase 11): `BackupRepository` reads and writes **every table generically** (names and columns come from the schema, so new columns need no change here); `BackupCodec` (file format v1: `{"format":"nexora-backup","formatVersion":1,"dbVersion":4,...,"tables":{...}}`), `BackupCrypto` (optional password: PBKDF2 + AES-256-GCM envelope), `CsvWriter`/`CsvExports` (semicolons, BOM, formula-safe); `DataFragment` + `DataViewModel` (Settings → Backup and export; Android file picker, no permission).
 - `feature/security/{data,domain,ui}` — **done** (Phase 10): app lock. `AppLock` (domain, lives in `AppContainer`) holds locked/unlocked state, checks PINs on the disk thread, applies `LockoutPolicy` pauses and `AutoLockTimeout`; `PinPolicy`, `PinHasher` (PBKDF2); `PrefsLockSettings` (preferences file `nexora_lock`, no DB change); `DefaultDataEraser` ("Forgot PIN"); `LockScreenView` (PIN pad cover over the whole activity) + `LockViewModel`; `SecurityFragment` + `SecurityViewModel` (reached from Settings); `BiometricAuth` (platform prompt, Android 10+).
 - `feature/settings/{data,domain,ui}` — profile repository, name rules, onboarding and settings (name, theme, opening balance, notification settings).
 - `domain` has no `android.*` imports. Features never import another feature's `ui` (the Dashboard may use `TaskUi` helpers and Tasks domain classes).
@@ -38,6 +40,7 @@ AGP 9.5.2 · Gradle 9.6.0 · compileSdk/targetSdk 37 · minSdk 26 · Java 17 sou
 
 ## Testing gotchas (learned the hard way)
 - **Espresso on a headless emulator:** run `adb shell input keyevent KEYCODE_WAKEUP` and `adb shell wm dismiss-keyguard` first, and turn animations off (`settings put global window_animation_scale 0`, same for `transition_animation_scale` and `animator_duration_scale`). A System UI "not responding" dialog blocks window focus — dismiss it. "Waited for the root … window focus" means exactly this.
+- **Emulator on this low-memory PC:** it starts from a clean disk each time (reinstall both APKs after a restart), and "System UI / Pixel Launcher / Process system isn't responding" dialogs block Espresso. `adb shell settings put global hide_error_dialogs 1` helps for apps but not always for `system`; tap "Wait" (`node ui.js tap:Wait`) until `dumpsys window | grep mCurrentFocus` shows the launcher or the app.
 - Use `replaceText`, not `typeText`, in Espresso: the emulator keyboard can double the first letter. Real typing is fine.
 - Repository writes finish on a background thread, so UI tests poll (`waitFor` helper in `TaskFlowTest`) instead of asserting immediately.
 - **Migration tests** use `SchemaDatabaseFactory` (builds a real old-version DB from the exported JSON, then Room opens it with the migration and validates the schema). Do **not** use `MigrationTestHelper`/`room-testing`: AGP's consistent resolution pins `kotlinx-serialization` to 1.7.3 and it crashes with `AbstractMethodError`.
@@ -55,6 +58,13 @@ AGP 9.5.2 · Gradle 9.6.0 · compileSdk/targetSdk 37 · minSdk 26 · Java 17 sou
 - Onboarding is "done" when the `user_profile` row exists (skipping creates it). UI tests that are not about first launch must call `TestProfile.markOnboarded` or onboarding covers the app.
 - Name is optional, whitespace-normalised, max 40 characters. Theme is stored in the profile and mirrored in preferences (`ThemeStore`) so it applies without waiting for the database.
 - The week strip lives on the Tasks "Today" tab: `TaskQuery.day` (null = follow today); changing tab resets it.
+
+## Backup rules (Phase 11)
+- A backup holds all eight tables and **never** the app lock (PIN hash, lock settings) or the backup password. It is plain JSON unless the user sets a password (min 8 characters, no recovery).
+- Restore is **all or nothing**: the whole file is checked against the real columns first (missing/wrong-typed values = `CORRUPT`), then one transaction deletes and inserts, then `PRAGMA foreign_key_check`; any failure rolls back and the current data stays. Afterwards old alarms are cancelled, new ones set, notifications cleared, the theme applied, and the app restarts.
+- A backup from a newer `dbVersion`/`formatVersion` is refused. Missing tables are empty, unknown tables/columns are ignored; empty category tables are re-seeded.
+- CSV: separator `;`, UTF-8 with BOM (opens correctly in Excel with a French/Arabic setup), dates `yyyy-MM-dd`, amounts plain decimals, and any text starting with `= + - @` gets a leading apostrophe (spreadsheet formula injection).
+- Streams passed to the repository are closed by it. The file picker (`CreateDocument`/`OpenDocument`) cannot be driven by Espresso, so UI tests stop before it; the file logic is tested in `BackupRestoreTest`.
 
 ## Security rules (Phase 10)
 - The PIN is never stored, only a salted PBKDF2 hash; wrong PINs pause every 5th try (30 s, then doubling to 15 min). A process starts locked when a PIN exists. Fingerprint is a shortcut with no key behind it; the PIN always works.
@@ -81,6 +91,7 @@ Load only what the task needs: `nexora-phase-workflow` (how to run a phase), `ne
 - [x] Phase 7 — QA: full test run on the emulator, code review fixes (alarms restored on app start and on exact-alarm grant)
 - [x] Phase 8 — performance & security: no cloud backup (device transfer only), boot receiver not exported, R8 on all packages (re-test the release build on a device after adding reflection or a library)
 - [x] Phase 9 — release preparation: app icon, optional signing from `keystore.properties` (never committed), `docs/RELEASE.md`, `docs/PRIVACY.md`. Not published; the user creates and keeps the signing key
+- [x] Phase 11 — backup & export: encrypted/plain JSON backup, restore (all or nothing), CSV export of transactions and tasks.
 - [x] Phase 10 — app lock: PIN + fingerprint (Android 10+), auto-lock, hide content, Forgot PIN. Decision: fingerprint uses the platform prompt, no library; no DB change.
 - Proposed after v1.0 (not approved): `docs/ROADMAP-v2.md` — 11 backup, 12–14 Tasks/Habits/Finance+, 15 Learning, 16 insights, 17 online account & sync, 18 AI. Decided: login = offline PIN + fingerprint first (Phase 10).
 

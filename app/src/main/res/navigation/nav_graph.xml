@@ -36,6 +36,11 @@
         android:label="@string/settings_security" />
 
     <fragment
+        android:id="@+id/dataFragment"
+        android:name="com.nexora.app.feature.backup.ui.DataFragment"
+        android:label="@string/backup_title" />
+
+    <fragment
         android:id="@+id/settingsFragment"
         android:name="com.nexora.app.feature.settings.ui.SettingsFragment"
         android:label="@string/settings_title" />

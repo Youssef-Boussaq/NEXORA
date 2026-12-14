@@ -25,6 +25,8 @@
 <p align="center">
   <img src="docs/screenshots/24-lock-screen.png" width="23%" alt="App lock screen">
   <img src="docs/screenshots/25-security-settings.png" width="23%" alt="Security settings">
+  <img src="docs/screenshots/26-backup-and-export.png" width="23%" alt="Backup and export">
+  <img src="docs/screenshots/27-backup-password.png" width="23%" alt="Create a password-protected backup">
 </p>
 
 ---
@@ -37,6 +39,7 @@
 | **Dashboard** | Greets you by name and shows today's productivity score (half tasks, half habits), task summary, habit progress, balance with the month's income and expenses, the next three tasks and quick actions. | ✅ Done |
 | **Onboarding & Settings** | Optional name and starting balance on first launch; later change the name, theme (system, light, dark) and opening balance, and open notification settings. | ✅ Done |
 | **App lock** | Protect NEXORA with a 4 to 6 digit PIN (stored only as a salted hash) and, on Android 10+, your fingerprint. Locks when the app opens and after the time you choose (immediately, 1, 5 or 15 minutes), pauses after repeated wrong PINs, hides the app in recent apps and blocks screenshots. A forgotten PIN cannot be recovered: "Forgot PIN" erases all data on the phone. | ✅ Done |
+| **Backup & export** | Save all your data to a file you choose (optionally protected by a password: AES-256), restore it later (all or nothing, with a confirmation that shows what the backup contains), and export transactions and tasks to CSV for Excel or Google Sheets. Works through Android's file picker, so there is no extra permission and nothing is uploaded. | ✅ Done |
 | **Habits Tracker** | Daily, weekday-based or every-N-days habits with optional daily targets (e.g. 8 glasses). One-tap completion with undo, weekly dots, a month calendar with per-day editing, current and best streaks, 30-day and monthly completion rates, archive (history kept) and delete (with confirmation). A streak counts only the days a habit is due, and today never breaks it while pending. | ✅ Done |
 | **Finance Tracker** | Manual income and expense tracking in **MAD (Moroccan Dirham)**: balance with an optional opening balance, month navigation, transactions grouped by day, 13 default categories, monthly overall and per-category budgets with 80% and 100% alerts (each raised once, as a notification), and reports (6-month income/expense chart, expenses by category). Amounts are exact integers (centimes) — never floating point. | ✅ Done |
 
@@ -94,6 +97,7 @@ app/src/main/java/com/nexora/app/
     ├── habits/               data · domain (schedules, streaks) · ui
     ├── finance/              data · domain (balance, budgets, reports) · ui
     ├── dashboard/            domain (productivity score) · ui
+    ├── backup/               data (generic table backup/restore) · domain (format, encryption, CSV) · ui
     ├── security/             data · domain (PIN rules, lock state) · ui (lock screen, settings)
     └── settings/             data · domain · ui (onboarding, settings)
 app/schemas/                  Exported Room schemas (used by migration tests)
@@ -136,8 +140,8 @@ docs/                         UML, screenshots, release guide, privacy policy
 On Windows use `gradlew.bat` instead of `./gradlew`.
 
 ### Current test status
-- **399 unit tests** — money arithmetic and parsing, clock and midnight rollover, task rules, habit schedules and streaks (including edge cases), finance maths (balance, periods, budgets, alert levels, reports), validators, list building, statistics, reminder planning, ViewModels and repositories with fakes (including budget-alert de-duplication, PIN rules, the wrong-PIN pauses and the auto-lock)
-- **78 instrumented tests** on an API 37 emulator — Room DAOs and constraints, every migration (1→2, 2→3, 3→4 and the full chain) on real databases, the reminder chain (alarm → notification → restore after reboot), the budget-alert chain (80% warning replaced by a 100% alert) and UI flows for onboarding, settings, the app lock (PIN pad, wrong PINs, pauses, setting it up, turning it off, Forgot PIN), Tasks, Habits and Finance (add, edit, complete/undo, delete with confirmation, validation, budgets, reports, month navigation)
+- **456 unit tests** — money arithmetic and parsing, clock and midnight rollover, task rules, habit schedules and streaks (including edge cases), finance maths (balance, periods, budgets, alert levels, reports), validators, list building, statistics, reminder planning, ViewModels and repositories with fakes (including budget-alert de-duplication, PIN rules, the wrong-PIN pauses, the auto-lock, the JSON reader, the backup format, encryption and CSV)
+- **94 instrumented tests** on an API 37 emulator — Room DAOs and constraints, every migration (1→2, 2→3, 3→4 and the full chain) on real databases, the reminder chain (alarm → notification → restore after reboot), the budget-alert chain (80% warning replaced by a 100% alert) and UI flows for onboarding, settings, the app lock (PIN pad, wrong PINs, pauses, setting it up, turning it off, Forgot PIN), backup and restore on the real database (plain, password-protected, damaged files that must change nothing, CSV), Tasks, Habits and Finance (add, edit, complete/undo, delete with confirmation, validation, budgets, reports, month navigation)
 - Lint: 0 errors; the release build (R8 on all code, about 2.6 MB) was smoke-tested on the emulator, including reminders restored after a reboot
 
 ## Roadmap
@@ -155,6 +159,7 @@ On Windows use `gradlew.bat` instead of `./gradlew`.
 | 8 | Performance & security review | ✅ Done |
 | 9 | Release preparation (not published; needs a signing key) | ✅ Done |
 | 10 | App lock: PIN, fingerprint, auto-lock, Forgot PIN | ✅ Done |
+| 11 | Backup, restore and CSV export | ✅ Done |
 
 Fingerprint unlock needs Android 10 or newer; Android 8 and 9 use the PIN only.
 

@@ -49,6 +49,8 @@ App lock (PIN and fingerprint), tasks and daily planner with reminders, habit tr
 ## Known limitations
 - If Android closes the app in the background while an editor is open, unsaved text in that editor is lost.
 - The opening balance dialog closes when the screen rotates.
+- Restoring a backup replaces everything and restarts the app; it asks for confirmation first. A backup from a newer version of NEXORA is refused.
+- Spreadsheet exports use semicolons between columns (right for Excel with a French or Arabic setup).
 - Fingerprint unlock needs Android 10 or newer; Android 8 and 9 use the PIN only.
 - A forgotten PIN cannot be recovered (the data is erased on purpose).
 - English only.

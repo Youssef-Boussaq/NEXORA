@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings entry -->
+    <string name="settings_data">Your data</string>
+    <string name="settings_data_message">Save a backup, restore one, or export to a spreadsheet.</string>
+    <string name="settings_data_open">Backup and export</string>
+
+    <!-- Screen -->
+    <string name="backup_title">Backup and export</string>
+    <string name="backup_section_backup">Backup</string>
+    <string name="backup_section_export">Spreadsheet export</string>
+    <string name="backup_last">Last backup: %1$s</string>
+    <string name="backup_never">No backup yet</string>
+    <string name="backup_create">Create backup</string>
+    <string name="backup_create_help">Saves everything to a file you choose. Anyone who has the file can read it, unless you protect it with a password.</string>
+    <string name="backup_restore">Restore from backup</string>
+    <string name="backup_restore_help">Replaces everything in NEXORA with the contents of a backup file.</string>
+    <string name="backup_export_transactions">Export transactions (CSV)</string>
+    <string name="backup_export_tasks">Export tasks (CSV)</string>
+    <string name="backup_export_help">Opens in Excel or Google Sheets. Amounts are in MAD.</string>
+
+    <!-- Create dialog -->
+    <string name="backup_dialog_title">Create backup</string>
+    <string name="backup_protect">Protect with a password</string>
+    <string name="backup_password">Password (8+ characters)</string>
+    <string name="backup_password_plain">Password</string>
+    <string name="backup_password_repeat">Repeat password</string>
+    <string name="backup_password_warning">A lost password cannot be recovered, and the backup cannot be opened without it.</string>
+    <string name="backup_choose_place">Choose where to save</string>
+    <string name="backup_error_password_short">Use at least 8 characters</string>
+    <string name="backup_error_password_mismatch">The passwords do not match</string>
+
+    <!-- Restore dialogs -->
+    <string name="backup_password_needed_title">Password needed</string>
+    <string name="backup_password_needed_message">This backup is protected. Enter its password.</string>
+    <string name="backup_password_open">Open</string>
+    <string name="backup_wrong_password">Wrong password</string>
+    <string name="backup_confirm_title">Replace all data?</string>
+    <string name="backup_confirm_message">Made on %1$s\nTasks: %2$d\nHabits: %3$d\nTransactions: %4$d\nBudgets: %5$d\n\nEverything now in NEXORA will be replaced. This cannot be undone.</string>
+    <string name="backup_confirm_replace">Replace everything</string>
+
+    <!-- Results -->
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_restored">Backup restored</string>
+    <plurals name="backup_exported">
+        <item quantity="one">Exported %d row</item>
+        <item quantity="other">Exported %d rows</item>
+    </plurals>
+    <string name="backup_error_not_a_backup">This file is not a NEXORA backup.</string>
+    <string name="backup_error_newer">This backup was made by a newer version of NEXORA. Update the app first.</string>
+    <string name="backup_error_corrupt">This backup is damaged. Your data was not changed.</string>
+    <string name="backup_error_too_large">This file is too large to be a backup.</string>
+    <string name="backup_error_generic">Something went wrong. Your data was not changed.</string>
+</resources>

@@ -82,3 +82,8 @@ Report failures with the test name and assertion message only; read the full rep
 - PIN checks run PBKDF2 on the disk thread: wait for each try's answer before typing the next, or keys typed while "busy" are ignored.
 - `FLAG_SECURE` is on while the lock and "hide content" are on, so `adb screencap` is black; take lock screenshots with the lock on but "hide content" off.
 - Unit tests use `FakeLockSettings` + `PinHasher(5)` (few iterations) + `FakeLockSettings.directExecutors()`.
+
+## Backup tests (Phase 11)
+- `BackupRestoreTest` uses the real database with a recording `ReminderScheduler` and `BackupCrypto(10)` (few iterations). It cleans every table in `@After`, so other tests start empty.
+- The Android file picker cannot be driven by Espresso: UI tests (`DataFlowTest`) stop before it.
+- Unit tests: `JsonTest`, `BackupFormatTest`, `BackupCryptoTest`, `CsvExportsTest`, `DataViewModelTest` with `FakeBackupRepository`.

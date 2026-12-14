@@ -54,6 +54,8 @@ public class SettingsFragment extends Fragment {
                 viewModel.saveName(String.valueOf(binding.inputName.getText())));
         binding.buttonSaveOpening.setOnClickListener(v ->
                 viewModel.saveOpeningBalance(String.valueOf(binding.inputOpening.getText())));
+        binding.buttonData.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.dataFragment));
         binding.buttonSecurity.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.securityFragment));
         binding.buttonNotifications.setOnClickListener(v -> startActivity(

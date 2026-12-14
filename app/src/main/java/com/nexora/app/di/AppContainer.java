@@ -13,6 +13,10 @@ import com.nexora.app.core.time.Clock;
 import com.nexora.app.core.time.DeviceClock;
 import com.nexora.app.core.time.TodayLiveData;
 import com.nexora.app.core.ui.ThemeStore;
+import com.nexora.app.feature.backup.data.BackupPrefs;
+import com.nexora.app.feature.backup.data.BackupRepository;
+import com.nexora.app.feature.backup.data.DefaultBackupRepository;
+import com.nexora.app.feature.backup.domain.BackupCrypto;
 import com.nexora.app.feature.security.data.DataEraser;
 import com.nexora.app.feature.security.data.DefaultDataEraser;
 import com.nexora.app.feature.security.data.PrefsLockSettings;
@@ -45,6 +49,7 @@ public final class AppContainer {
     private final ThemeStore themeStore;
     private final AppLock appLock;
     private final DataEraser dataEraser;
+    private final BackupRepository backupRepository;
 
     public AppContainer(@NonNull Context context) {
         Context app = context.getApplicationContext();
@@ -63,6 +68,13 @@ public final class AppContainer {
                 themeStore::apply);
         this.appLock = new AppLock(new PrefsLockSettings(app), new PinHasher(), clock, executors);
         this.dataEraser = new DefaultDataEraser(app, database, reminderScheduler, executors, themeStore, appLock);
+        this.backupRepository = new DefaultBackupRepository(app, database, reminderScheduler, executors, clock,
+                themeStore, new BackupPrefs(app), new BackupCrypto());
+    }
+
+    @NonNull
+    public BackupRepository backupRepository() {
+        return backupRepository;
     }
 
     /** The PIN lock of this process; starts locked when a PIN is set. */
