@@ -12,4 +12,7 @@
     <dimen name="card_corner_radius">16dp</dimen>
     <dimen name="priority_bar_width">4dp</dimen>
     <dimen name="chart_height">180dp</dimen>
+    <dimen name="pin_key_size">72dp</dimen>
+    <dimen name="pin_key_corner">36dp</dimen>
+    <dimen name="pin_dot_size">14dp</dimen>
 </resources>

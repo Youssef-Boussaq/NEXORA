@@ -11,6 +11,8 @@ import com.nexora.app.feature.finance.ui.TransactionEditorViewModel;
 import com.nexora.app.feature.habits.ui.HabitDetailViewModel;
 import com.nexora.app.feature.habits.ui.HabitEditorViewModel;
 import com.nexora.app.feature.habits.ui.HabitsViewModel;
+import com.nexora.app.feature.security.ui.LockViewModel;
+import com.nexora.app.feature.security.ui.SecurityViewModel;
 import com.nexora.app.feature.settings.ui.OnboardingViewModel;
 import com.nexora.app.feature.settings.ui.SettingsViewModel;
 import com.nexora.app.feature.tasks.ui.TaskEditorViewModel;
@@ -66,6 +68,12 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
         }
         if (modelClass.isAssignableFrom(SettingsViewModel.class)) {
             return (T) new SettingsViewModel(container.profileRepository(), container.financeRepository());
+        }
+        if (modelClass.isAssignableFrom(LockViewModel.class)) {
+            return (T) new LockViewModel(container.appLock(), container.dataEraser(), container.clock());
+        }
+        if (modelClass.isAssignableFrom(SecurityViewModel.class)) {
+            return (T) new SecurityViewModel(container.appLock());
         }
         throw new IllegalArgumentException("Unknown ViewModel class: " + modelClass.getName());
     }

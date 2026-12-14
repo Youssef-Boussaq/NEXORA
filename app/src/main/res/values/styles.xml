@@ -30,4 +30,18 @@
         <item name="android:layout_marginTop">@dimen/space_md</item>
         <item name="android:layout_marginBottom">@dimen/space_2xs</item>
     </style>
+
+    <!-- One key of the lock screen PIN pad -->
+    <style name="Widget.Nexora.PinKey" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">@dimen/pin_key_size</item>
+        <item name="android:layout_height">@dimen/pin_key_size</item>
+        <item name="android:layout_margin">@dimen/space_xs</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="cornerRadius">@dimen/pin_key_corner</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.HeadlineSmall</item>
+    </style>
 </resources>

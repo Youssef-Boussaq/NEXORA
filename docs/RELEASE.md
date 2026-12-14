@@ -44,9 +44,11 @@ Without `keystore.properties` the build still works but the output is unsigned a
 - [ ] After the first release: database changes need a migration and a migration test, never a reset
 
 ## Version 1.0 notes
-Tasks and daily planner with reminders, habit tracker with streaks, finance tracker in MAD with budgets and alerts, dashboard with a productivity score, onboarding, settings, light and dark themes. Fully offline.
+App lock (PIN and fingerprint), tasks and daily planner with reminders, habit tracker with streaks, finance tracker in MAD with budgets and alerts, dashboard with a productivity score, onboarding, settings, light and dark themes. Fully offline.
 
 ## Known limitations
 - If Android closes the app in the background while an editor is open, unsaved text in that editor is lost.
 - The opening balance dialog closes when the screen rotates.
+- Fingerprint unlock needs Android 10 or newer; Android 8 and 9 use the PIN only.
+- A forgotten PIN cannot be recovered (the data is erased on purpose).
 - English only.

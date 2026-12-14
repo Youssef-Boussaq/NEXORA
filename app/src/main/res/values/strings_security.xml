@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lock screen -->
+    <string name="lock_title">NEXORA is locked</string>
+    <string name="lock_enter_pin">Enter your PIN</string>
+    <plurals name="lock_wrong_pin">
+        <item quantity="one">Wrong PIN. %d try left before a pause.</item>
+        <item quantity="other">Wrong PIN. %d tries left before a pause.</item>
+    </plurals>
+    <string name="lock_paused">Too many wrong PINs. Try again in %1$d:%2$02d.</string>
+    <string name="lock_pin_progress">%1$d of %2$d digits entered</string>
+    <string name="lock_backspace">Delete last digit</string>
+    <string name="lock_fingerprint">Unlock with fingerprint</string>
+    <string name="lock_forgot">Forgot PIN?</string>
+    <string name="lock_erase_title">Erase all NEXORA data?</string>
+    <string name="lock_erase_message">A forgotten PIN cannot be recovered, because nothing is stored outside this phone. Erasing removes every task, habit, transaction and setting from this phone. This cannot be undone.</string>
+    <string name="lock_erase_confirm">Erase everything</string>
+    <string name="lock_erase_failed">Could not erase the data. Try again.</string>
+    <string name="biometric_title">Unlock NEXORA</string>
+    <string name="biometric_use_pin">Use PIN</string>
+
+    <!-- Settings: security -->
+    <string name="settings_security">Security</string>
+    <string name="settings_security_message">Protect NEXORA with a PIN and your fingerprint.</string>
+    <string name="settings_security_open">Security settings</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_app_lock_help">Ask for a PIN when NEXORA opens.</string>
+    <string name="settings_change_pin">Change PIN</string>
+    <string name="settings_lock_after">Lock after</string>
+    <string name="timeout_immediately">Immediately</string>
+    <string name="timeout_one_minute">1 minute</string>
+    <string name="timeout_five_minutes">5 minutes</string>
+    <string name="timeout_fifteen_minutes">15 minutes</string>
+    <string name="settings_biometric">Unlock with fingerprint</string>
+    <string name="settings_biometric_help">Your PIN always works too.</string>
+    <string name="settings_hide_content">Hide content in recent apps</string>
+    <string name="settings_hide_content_help">Also blocks screenshots.</string>
+    <string name="settings_forgot_note">If you forget the PIN, the only way back in is to erase all data on this phone.</string>
+    <string name="action_turn_off">Turn off</string>
+
+    <!-- PIN dialogs -->
+    <string name="pin_dialog_enable_title">Set a PIN</string>
+    <string name="pin_dialog_enable_message">Choose 4 to 6 digits. A forgotten PIN cannot be recovered.</string>
+    <string name="pin_dialog_change_title">Change PIN</string>
+    <string name="pin_dialog_disable_title">Turn off app lock</string>
+    <string name="pin_dialog_disable_message">Enter your PIN to turn the lock off.</string>
+    <string name="pin_current">Current PIN</string>
+    <string name="pin_new">New PIN (4 to 6 digits)</string>
+    <string name="pin_repeat">Repeat new PIN</string>
+    <string name="pin_error_too_short">Use at least 4 digits</string>
+    <string name="pin_error_too_long">Use at most 6 digits</string>
+    <string name="pin_error_not_digits">Use digits only</string>
+    <string name="pin_error_too_simple">Choose a PIN that is not one digit repeated</string>
+    <string name="pin_error_mismatch">The PINs do not match</string>
+    <string name="pin_error_wrong_current">Wrong PIN</string>
+    <string name="pin_error_paused">Too many wrong PINs. Try again in %1$d:%2$02d</string>
+    <string name="pin_enabled">App lock turned on</string>
+    <string name="pin_changed">PIN changed</string>
+    <string name="pin_disabled">App lock turned off</string>
+</resources>

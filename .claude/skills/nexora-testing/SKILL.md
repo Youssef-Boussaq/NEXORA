@@ -76,3 +76,9 @@ Use a test `AppContainer` with in-memory DB and `FakeClock`; disable animations 
 - Single class: `./gradlew :app:testDebugUnitTest --tests "com.nexora.app.feature.habits.domain.StreakCalculatorTest"`
 - Instrumented: `./gradlew :app:connectedDebugAndroidTest`
 Report failures with the test name and assertion message only; read the full report only if needed.
+
+## App lock in tests (Phase 10)
+- The lock is global state. Tests that are not about it leave it off; `LockFlowTest` uses `TestLock.enable/lockNow/reset` and resets it in `@After`.
+- PIN checks run PBKDF2 on the disk thread: wait for each try's answer before typing the next, or keys typed while "busy" are ignored.
+- `FLAG_SECURE` is on while the lock and "hide content" are on, so `adb screencap` is black; take lock screenshots with the lock on but "hide content" off.
+- Unit tests use `FakeLockSettings` + `PinHasher(5)` (few iterations) + `FakeLockSettings.directExecutors()`.

@@ -21,6 +21,7 @@ AGP 9.5.2 · Gradle 9.6.0 · compileSdk/targetSdk 37 · minSdk 26 · Java 17 sou
 - `feature/habits/{data,domain,ui}` — **done** (Phase 4): habit + completion tables (unique habit/day), `HabitSchedule`/`StreakCalculator`/`HabitStatsCalculator` (pure, due-day streaks), list, editor, detail with month calendar, archive/delete.
 - `feature/finance/{data,domain,ui}` — **done** (Phase 5): categories (seeded, 13), transactions (RESTRICT on category), budgets (unique month+category, `lastAlertLevel`); `FinanceCalculator` (balance, periods, trend, category totals, budget rows), `BudgetEvaluator` (80/100%), `AmountInput` parsing; one `FinanceFragment` with Activity/Budgets/Reports panes, transaction and budget editor fragments, opening-balance dialog.
 - `feature/dashboard/{domain,ui}` — greeting with the user's name, productivity ring (`ProductivityCalculator`), tasks, habits and finance cards, quick actions.
+- `feature/security/{data,domain,ui}` — **done** (Phase 10): app lock. `AppLock` (domain, lives in `AppContainer`) holds locked/unlocked state, checks PINs on the disk thread, applies `LockoutPolicy` pauses and `AutoLockTimeout`; `PinPolicy`, `PinHasher` (PBKDF2); `PrefsLockSettings` (preferences file `nexora_lock`, no DB change); `DefaultDataEraser` ("Forgot PIN"); `LockScreenView` (PIN pad cover over the whole activity) + `LockViewModel`; `SecurityFragment` + `SecurityViewModel` (reached from Settings); `BiometricAuth` (platform prompt, Android 10+).
 - `feature/settings/{data,domain,ui}` — profile repository, name rules, onboarding and settings (name, theme, opening balance, notification settings).
 - `domain` has no `android.*` imports. Features never import another feature's `ui` (the Dashboard may use `TaskUi` helpers and Tasks domain classes).
 - Room entities use public fields (Room convention); other classes prefer final fields + constructor injection.
@@ -55,6 +56,13 @@ AGP 9.5.2 · Gradle 9.6.0 · compileSdk/targetSdk 37 · minSdk 26 · Java 17 sou
 - Name is optional, whitespace-normalised, max 40 characters. Theme is stored in the profile and mirrored in preferences (`ThemeStore`) so it applies without waiting for the database.
 - The week strip lives on the Tasks "Today" tab: `TaskQuery.day` (null = follow today); changing tab resets it.
 
+## Security rules (Phase 10)
+- The PIN is never stored, only a salted PBKDF2 hash; wrong PINs pause every 5th try (30 s, then doubling to 15 min). A process starts locked when a PIN exists. Fingerprint is a shortcut with no key behind it; the PIN always works.
+- `MainActivity` owns the lock: it records background/foreground (not rotations), shows `LockScreenView`, turns Back into "move to back" while locked, sets `FLAG_SECURE` when the lock and "hide content" are on, and `recreate()`s when the lock engages so no dialog stays open above the cover. After "Forgot PIN" it restarts the task.
+- Time goes backwards = locked. Use `AppLock.lockNow()` to lock from code.
+- No recovery by design: Forgot PIN erases everything (`DataEraser`) and reseeds the default categories.
+- Tests: UI tests that are not about the lock leave it off; `LockFlowTest` uses `TestLock` and resets it in `@After`. With the lock on, `FLAG_SECURE` makes `adb screencap` black. PIN checks run PBKDF2 in the background, so UI tests wait for each try's answer before typing the next.
+
 ## Repository & docs
 - GitHub: `https://github.com/Youssef-Boussaq/NEXORA` (remote `origin`, branch `main`). `README.md` is the public overview — keep its roadmap/test status in sync when a phase finishes.
 - UML design: `docs/NEXORA-UML-Diagrams.pdf`; regenerate with `node docs/uml/src/generate-diagrams.js` then `powershell -File docs/uml/src/build-pdf.ps1`. Screenshots: `docs/screenshots/`.
@@ -73,7 +81,8 @@ Load only what the task needs: `nexora-phase-workflow` (how to run a phase), `ne
 - [x] Phase 7 — QA: full test run on the emulator, code review fixes (alarms restored on app start and on exact-alarm grant)
 - [x] Phase 8 — performance & security: no cloud backup (device transfer only), boot receiver not exported, R8 on all packages (re-test the release build on a device after adding reflection or a library)
 - [x] Phase 9 — release preparation: app icon, optional signing from `keystore.properties` (never committed), `docs/RELEASE.md`, `docs/PRIVACY.md`. Not published; the user creates and keeps the signing key
-- Proposed after v1.0 (not approved): `docs/ROADMAP-v2.md` — 10 login/app lock, 11 backup, 12–14 Tasks/Habits/Finance+, 15 Learning, 16 insights, 17 online account & sync, 18 AI. Decided: login = offline PIN + fingerprint first (Phase 10).
+- [x] Phase 10 — app lock: PIN + fingerprint (Android 10+), auto-lock, hide content, Forgot PIN. Decision: fingerprint uses the platform prompt, no library; no DB change.
+- Proposed after v1.0 (not approved): `docs/ROADMAP-v2.md` — 11 backup, 12–14 Tasks/Habits/Finance+, 15 Learning, 16 insights, 17 online account & sync, 18 AI. Decided: login = offline PIN + fingerprint first (Phase 10).
 
 ## Approved decisions
 minSdk 26 · Java 17 · `activity` instead of `activity-ktx` · exact alarms with inexact fallback for reminders · custom Canvas charts (no chart library) · manual DI · backups: device-to-device only (`res/xml*/backup_rules.xml`, `data_extraction_rules.xml`; Android 8 backs up nothing) · "custom" habit schedule = every N days · productivity = 50% tasks + 50% habits today (if one has nothing planned, the other counts alone; nothing planned = no score) · optional opening balance · Room 2.x.

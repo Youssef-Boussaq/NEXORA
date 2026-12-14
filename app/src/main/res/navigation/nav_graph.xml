@@ -31,6 +31,11 @@
         android:label="@string/onboarding_title" />
 
     <fragment
+        android:id="@+id/securityFragment"
+        android:name="com.nexora.app.feature.security.ui.SecurityFragment"
+        android:label="@string/settings_security" />
+
+    <fragment
         android:id="@+id/settingsFragment"
         android:name="com.nexora.app.feature.settings.ui.SettingsFragment"
         android:label="@string/settings_title" />

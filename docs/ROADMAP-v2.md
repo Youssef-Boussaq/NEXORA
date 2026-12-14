@@ -8,13 +8,15 @@ Anything that needs the `INTERNET` permission or a new dependency is marked and 
 
 ---
 
-## Phase 10 — Login & app lock (offline)
+## Phase 10 — Login & app lock (offline) — DONE
 The "login" that fits an offline app: only the owner of the phone can open NEXORA.
 
 - Set a 4–6 digit **PIN** in Settings. Stored only as a salted hash (PBKDF2 from `javax.crypto`, no new library), never as plain text.
 - **Fingerprint / face unlock** as a shortcut to the PIN. *New dependency: `androidx.biometric` (official AndroidX, needed for one API across Android 8–16).*
 - **Lock screen** on app start and after N minutes in the background (Immediately / 1 / 5 / 15 min).
 - Wrong-PIN back-off (30 s after 5 tries), "Forgot PIN" = wipe data and start over (no server to recover from — said clearly in the UI).
+> Built as planned, with two changes: fingerprint uses the platform prompt (no library, Android 10+), and the lock settings live in a private preferences file, so there was no database change.
+
 - Option to **hide app content** in the recent-apps screen and block screenshots (`FLAG_SECURE`).
 - DB change: `user_profile` gets lock settings (v5 + migration). The hash and salt live in the Android Keystore-protected preferences.
 
