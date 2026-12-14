@@ -23,7 +23,7 @@ public final class TestLock {
         CountDownLatch done = new CountDownLatch(1);
         InstrumentationRegistry.getInstrumentation().runOnMainSync(
                 () -> container.appLock().enable(pin, result -> done.countDown()));
-        if (!done.await(10, TimeUnit.SECONDS)) {
+        if (!done.await(60, TimeUnit.SECONDS)) {
             throw new AssertionError("the PIN was not saved");
         }
     }

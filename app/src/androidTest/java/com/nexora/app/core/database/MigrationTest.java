@@ -154,6 +154,48 @@ public class MigrationTest {
         }
     }
 
+    @Test
+    public void migrate4To5_keepsTasks_withDefaults_andAddsTheChecklistTable() throws Exception {
+        SQLiteDatabase v4 = SchemaDatabaseFactory.create(context, TEST_DB, 4);
+        v4.execSQL("INSERT INTO task_category (id, name, iconKey, colorKey, isDefault, sortOrder) "
+                + "VALUES (1, 'Personal', 'person', 'indigo', 1, 0)");
+        v4.execSQL("INSERT INTO task (id, uuid, title, description, priority, status, categoryId, dueDate, "
+                + "startTime, reminderAt, completedAt, createdAt, updatedAt) "
+                + "VALUES (1, 't1', 'Old task', '', 'HIGH', 'PENDING', 1, 20000, NULL, NULL, NULL, 1, 1)");
+        v4.close();
+
+        NexoraDatabase db = open();
+        try {
+            db.getOpenHelper().getWritableDatabase();
+            com.nexora.app.feature.tasks.data.TaskEntity task = db.taskDao().getById(1);
+            assertEquals("Old task", task.title);
+            assertEquals("", task.tags);
+            assertEquals(com.nexora.app.feature.tasks.domain.RecurrenceType.NONE, task.recurrenceType);
+            assertEquals(1, task.recurrenceInterval);
+            assertEquals(0, task.recurrenceAnchorDay);
+            assertEquals("", task.recurrenceSeries);
+
+            com.nexora.app.feature.tasks.data.SubtaskEntity item = new com.nexora.app.feature.tasks.data.SubtaskEntity();
+            item.taskId = 1;
+            item.title = "First step";
+            db.subtaskDao().insert(item);
+            assertEquals(1, db.subtaskDao().getForTask(1).size());
+            try {
+                com.nexora.app.feature.tasks.data.SubtaskEntity orphan = new com.nexora.app.feature.tasks.data.SubtaskEntity();
+                orphan.taskId = 999;
+                orphan.title = "No parent";
+                db.subtaskDao().insert(orphan);
+                throw new AssertionError("expected a foreign key violation");
+            } catch (SQLiteConstraintException expected) {
+                // the foreign key from the migrated table is enforced
+            }
+            db.taskDao().deleteById(1);
+            assertEquals(0, db.subtaskDao().getForTask(1).size()); // deleting a task deletes its checklist
+        } finally {
+            db.close();
+        }
+    }
+
     /** Finance tables accept data, enforce the category foreign key, and keep one budget per category and month. */
     private static void assertFinanceTablesWork(NexoraDatabase db) {
         FinanceCategoryEntity category = db.financeDao().getCategories().get(0);

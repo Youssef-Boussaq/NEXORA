@@ -22,6 +22,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
@@ -31,9 +32,13 @@ import com.nexora.app.core.notification.ReminderPermissions;
 import com.nexora.app.core.time.DateFormats;
 import com.nexora.app.core.ui.ChipUtils;
 import com.nexora.app.databinding.FragmentTaskEditorBinding;
+import com.nexora.app.databinding.ItemSubtaskEditBinding;
 import com.nexora.app.di.ViewModelFactory;
 import com.nexora.app.feature.tasks.data.TaskCategoryEntity;
+import com.nexora.app.feature.tasks.domain.RecurrenceType;
 import com.nexora.app.feature.tasks.domain.ReminderOffset;
+import com.nexora.app.feature.tasks.domain.TaskTags;
+import com.nexora.app.feature.tasks.domain.TaskValidator;
 import com.nexora.app.feature.tasks.domain.TaskPriority;
 import com.nexora.app.feature.tasks.domain.TaskStatus;
 import com.nexora.app.feature.tasks.domain.TaskValidationResult;
@@ -127,6 +132,9 @@ public class TaskEditorFragment extends Fragment {
         for (ReminderOffset offset : ReminderOffset.values()) {
             ChipUtils.add(binding.groupReminderOffset, inflater, getString(TaskUi.reminderOffsetLabel(offset)), offset);
         }
+        for (RecurrenceType type : RecurrenceType.values()) {
+            ChipUtils.add(binding.groupRecurrence, inflater, getString(TaskUi.recurrenceLabel(type)), type);
+        }
         ChipUtils.add(binding.groupDue, inflater, getString(R.string.due_none), DueChoice.NONE);
         ChipUtils.add(binding.groupDue, inflater, getString(R.string.date_today), DueChoice.TODAY);
         ChipUtils.add(binding.groupDue, inflater, getString(R.string.date_tomorrow), DueChoice.TOMORROW);
@@ -172,6 +180,28 @@ public class TaskEditorFragment extends Fragment {
             }
         });
 
+        binding.groupRecurrence.setOnCheckedStateChangeListener((group, ids) -> {
+            Object tag = ChipUtils.checkedTag(group);
+            if (!rendering && tag instanceof RecurrenceType) viewModel.setRecurrence((RecurrenceType) tag);
+        });
+        binding.inputInterval.addTextChangedListener(new SimpleWatcher(text -> {
+            if (rendering) return;
+            try {
+                viewModel.setRecurrenceInterval(Integer.parseInt(text.trim()));
+            } catch (NumberFormatException notANumber) {
+                viewModel.setRecurrenceInterval(0); // fails validation with a clear message
+            }
+        }));
+        binding.buttonChecklistAdd.setOnClickListener(v -> addChecklistItem());
+        binding.inputChecklistAdd.setOnEditorActionListener((view, action, event) -> {
+            addChecklistItem();
+            return true;
+        });
+        binding.buttonTagAdd.setOnClickListener(v -> addTag());
+        binding.inputTagAdd.setOnEditorActionListener((view, action, event) -> {
+            addTag();
+            return true;
+        });
         binding.buttonStartTime.setOnClickListener(v -> showTimePicker());
         binding.buttonClearTime.setOnClickListener(v -> viewModel.setStartTime(null));
         binding.switchReminder.setOnCheckedChangeListener((button, checked) -> {
@@ -207,7 +237,78 @@ public class TaskEditorFragment extends Fragment {
         renderDue(form);
         renderStartTime(form);
         renderReminder(form);
+        renderRecurrence(form);
+        renderChecklist(form);
+        renderTags(form);
         rendering = false;
+    }
+
+    private void renderRecurrence(@NonNull TaskForm form) {
+        ChipUtils.check(binding.groupRecurrence, form.recurrence);
+        boolean everyN = form.recurrence == RecurrenceType.EVERY_N_DAYS;
+        binding.layoutInterval.setVisibility(everyN ? View.VISIBLE : View.GONE);
+        if (everyN) {
+            setTextIfChanged(binding.inputInterval, form.recurrenceInterval > 0 ? String.valueOf(form.recurrenceInterval) : "");
+        }
+    }
+
+    private void renderChecklist(@NonNull TaskForm form) {
+        binding.checklistContainer.removeAllViews();
+        LayoutInflater inflater = getLayoutInflater();
+        for (int i = 0; i < form.checklist.size(); i++) {
+            final int index = i;
+            TaskForm.ChecklistItem line = form.checklist.get(i);
+            ItemSubtaskEditBinding row = ItemSubtaskEditBinding.inflate(inflater, binding.checklistContainer, false);
+            row.subtaskCheck.setText(line.title);
+            row.subtaskCheck.setChecked(line.done);
+            row.subtaskCheck.setOnClickListener(v -> viewModel.setChecklistItemDone(index, row.subtaskCheck.isChecked()));
+            row.subtaskRemove.setContentDescription(getString(R.string.checklist_remove, line.title));
+            row.subtaskRemove.setOnClickListener(v -> viewModel.removeChecklistItem(index));
+            binding.checklistContainer.addView(row.getRoot());
+        }
+    }
+
+    private void renderTags(@NonNull TaskForm form) {
+        binding.groupTags.removeAllViews();
+        LayoutInflater inflater = getLayoutInflater();
+        for (String tag : form.tags) {
+            Chip chip = (Chip) inflater.inflate(R.layout.item_choice_chip, binding.groupTags, false);
+            chip.setText("#" + tag);
+            chip.setCheckable(false);
+            chip.setCloseIconVisible(true);
+            chip.setCloseIconContentDescription(getString(R.string.tag_remove, tag));
+            chip.setOnCloseIconClickListener(v -> viewModel.removeTag(tag));
+            binding.groupTags.addView(chip);
+        }
+    }
+
+    private void addChecklistItem() {
+        binding.layoutChecklistAdd.setError(null);
+        String text = String.valueOf(binding.inputChecklistAdd.getText());
+        if (text.trim().isEmpty()) {
+            return;
+        }
+        if (viewModel.addChecklistItem(text)) {
+            binding.inputChecklistAdd.setText("");
+        } else {
+            binding.layoutChecklistAdd.setError(getString(text.trim().length() > TaskValidator.MAX_TITLE_LENGTH
+                    ? R.string.error_checklist_too_long : R.string.error_checklist_too_many));
+        }
+    }
+
+    private void addTag() {
+        binding.layoutTagAdd.setError(null);
+        String text = String.valueOf(binding.inputTagAdd.getText());
+        if (TaskTags.normalize(text).isEmpty()) {
+            return;
+        }
+        TaskTags.Problem problem = viewModel.addTag(text);
+        if (problem == null) {
+            binding.inputTagAdd.setText("");
+        } else if (problem != TaskTags.Problem.EMPTY) {
+            binding.layoutTagAdd.setError(getString(problem == TaskTags.Problem.TOO_LONG ? R.string.error_tag_too_long
+                    : problem == TaskTags.Problem.DUPLICATE ? R.string.error_tag_duplicate : R.string.error_tag_too_many));
+        }
     }
 
     private void renderDue(@NonNull TaskForm form) {
@@ -281,6 +382,13 @@ public class TaskEditorFragment extends Fragment {
             binding.reminderError.setText(errors.reminder == TaskValidationResult.ReminderError.NEEDS_DATE
                     ? R.string.error_reminder_needs_date : R.string.error_reminder_in_past);
             binding.reminderError.setVisibility(View.VISIBLE);
+        }
+        if (errors.recurrence == null) {
+            binding.repeatError.setVisibility(View.GONE);
+        } else {
+            binding.repeatError.setText(errors.recurrence == TaskValidationResult.RecurrenceError.NEEDS_DATE
+                    ? R.string.error_repeat_needs_date : R.string.error_repeat_interval);
+            binding.repeatError.setVisibility(View.VISIBLE);
         }
         if (errors.title != null) {
             binding.inputTitle.requestFocus();

@@ -288,10 +288,12 @@ public final class DefaultBackupRepository implements BackupRepository {
         for (Column column : columns) {
             Object value = row.get(column.name);
             if (value == null) {
-                if ((column.notNull && !column.hasDefault) || column.primaryKey) {
+                if (column.primaryKey || (column.notNull && !column.hasDefault)) {
                     throw corrupt(table, index, "is missing " + column.name);
                 }
-                values.putNull(column.name);
+                if (!column.notNull) {
+                    values.putNull(column.name);
+                } // else: a column added after the backup was made keeps its default
             } else if (column.type.startsWith("INT")) {
                 if (value instanceof Long) {
                     values.put(column.name, (Long) value);

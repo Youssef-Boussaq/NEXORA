@@ -12,7 +12,9 @@ import com.nexora.app.core.common.Event;
 import com.nexora.app.feature.tasks.data.TaskCategoryEntity;
 import com.nexora.app.feature.tasks.data.TaskEntity;
 import com.nexora.app.feature.tasks.data.TaskRepository;
+import com.nexora.app.feature.tasks.domain.SubtaskProgress;
 import com.nexora.app.feature.tasks.domain.TaskListBuilder;
+import com.nexora.app.feature.tasks.domain.TaskListItem;
 import com.nexora.app.feature.tasks.domain.TaskQuery;
 import com.nexora.app.feature.tasks.domain.TaskSort;
 import com.nexora.app.feature.tasks.domain.TaskStatus;
@@ -20,7 +22,9 @@ import com.nexora.app.feature.tasks.domain.TaskTab;
 import com.nexora.app.feature.tasks.domain.WeekDays;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Planner screen logic: combines tasks, categories, today's date and the user's query into a UI state. */
 public class TasksViewModel extends ViewModel {
@@ -28,6 +32,7 @@ public class TasksViewModel extends ViewModel {
     private final TaskRepository repository;
     private final LiveData<List<TaskEntity>> tasks;
     private final LiveData<List<TaskCategoryEntity>> categories;
+    private final LiveData<Map<Long, SubtaskProgress>> progress;
     private final LiveData<LocalDate> today;
     private final MutableLiveData<TaskQuery> query = new MutableLiveData<>(TaskQuery.initial());
     private final MediatorLiveData<TasksUiState> state = new MediatorLiveData<>();
@@ -37,9 +42,11 @@ public class TasksViewModel extends ViewModel {
         this.repository = repository;
         this.tasks = repository.observeTasks();
         this.categories = repository.observeCategories();
+        this.progress = repository.observeSubtaskProgress();
         this.today = today;
         state.addSource(tasks, ignored -> rebuild());
         state.addSource(categories, ignored -> rebuild());
+        state.addSource(progress, ignored -> rebuild());
         state.addSource(today, ignored -> rebuild());
         state.addSource(query, ignored -> rebuild());
     }
@@ -79,6 +86,11 @@ public class TasksViewModel extends ViewModel {
 
     public void setStatus(@Nullable TaskStatus status) {
         update(current().withStatus(status));
+    }
+
+    /** Searches title, description and tags of all tasks; empty text ends the search. */
+    public void setSearch(@Nullable String text) {
+        update(current().withSearch(text));
     }
 
     public void setSort(@NonNull TaskSort sort) {
@@ -124,8 +136,18 @@ public class TasksViewModel extends ViewModel {
             return; // wait until every source has delivered its first value
         }
         TaskQuery q = current();
+        Map<Long, SubtaskProgress> counts = progress.getValue();
+        List<TaskListItem> items = TaskListBuilder.build(allTasks, q, day);
+        if (counts != null && !counts.isEmpty()) {
+            List<TaskListItem> withProgress = new ArrayList<>(items.size());
+            for (TaskListItem item : items) {
+                withProgress.add(item.type == TaskListItem.Type.TASK && item.task != null
+                        ? item.withProgress(counts.get(item.task.id)) : item);
+            }
+            items = withProgress;
+        }
         state.setValue(new TasksUiState(
-                TaskListBuilder.build(allTasks, q, day),
+                items,
                 q,
                 allCategories,
                 day,

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Repeat -->
+    <string name="task_repeat">Repeat</string>
+    <string name="repeat_none">Never</string>
+    <string name="repeat_daily">Every day</string>
+    <string name="repeat_weekdays">Weekdays</string>
+    <string name="repeat_weekly">Every week</string>
+    <string name="repeat_monthly">Every month</string>
+    <string name="repeat_every_n">Every few days</string>
+    <string name="field_repeat_interval">Number of days (2 to 365)</string>
+    <string name="error_repeat_needs_date">A repeating task needs a due date.</string>
+    <string name="error_repeat_interval">Use a number between 2 and 365.</string>
+    <string name="repeat_help">When you complete it, the next one is created.</string>
+
+    <!-- Checklist -->
+    <string name="task_checklist">Checklist</string>
+    <string name="checklist_add_hint">Add an item</string>
+    <string name="checklist_add">Add</string>
+    <string name="checklist_remove">Remove %1$s</string>
+    <string name="error_checklist_too_long">Use at most 100 characters.</string>
+    <string name="error_checklist_too_many">At most 50 items.</string>
+    <plurals name="task_progress_description">
+        <item quantity="one">%1$d of %2$d checklist item done</item>
+        <item quantity="other">%1$d of %2$d checklist items done</item>
+    </plurals>
+
+    <!-- Tags -->
+    <string name="task_tags">Tags</string>
+    <string name="tag_add_hint">Add a tag</string>
+    <string name="tag_add">Add</string>
+    <string name="tag_remove">Remove tag %1$s</string>
+    <string name="error_tag_too_long">Use at most 20 characters.</string>
+    <string name="error_tag_duplicate">Already added.</string>
+    <string name="error_tag_too_many">At most 5 tags.</string>
+
+    <!-- Search -->
+    <string name="tasks_search">Search</string>
+    <string name="tasks_search_hint">Search tasks, notes and #tags</string>
+    <string name="tasks_search_close">Close search</string>
+    <string name="tasks_search_empty_title">No matching tasks</string>
+    <string name="tasks_search_empty_message">Try other words, or search a #tag.</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_name">Today\'s tasks</string>
+    <string name="widget_title">Today</string>
+    <string name="widget_description">Today\'s open tasks with a check box to complete them.</string>
+    <string name="widget_empty">Nothing left for today</string>
+    <string name="widget_locked">NEXORA is locked. Open the app to see your tasks.</string>
+</resources>

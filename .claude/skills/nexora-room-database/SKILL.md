@@ -80,3 +80,6 @@ Derived values (balance, totals, streaks, budget usage) are **never stored** —
 
 ## Backups (Phase 11)
 Backup and restore read and write **every table by name and column**, so most schema changes need no backup code. But: a **new table** goes into `BackupSnapshot.TABLES` (parents before children) and into `BackupRestoreTest.fillSampleData`; a **renamed or removed column** needs an upgrade step for older backup files (keep reading them); bump `NexoraDatabase.VERSION` (the backup records it and refuses newer ones). Nothing about the app lock is ever stored in the database or in a backup.
+
+## Tasks+ (Phase 12, DB v5)
+`task` gained `tags`, `recurrenceType`, `recurrenceInterval`, `recurrenceAnchorDay`, `recurrenceSeries` (all NOT NULL with defaults, declared with `@ColumnInfo(defaultValue)` so the ALTER TABLE migration matches); new table `subtask` (cascade on task). Use `TransactionRunner` for repository writes that touch several rows (`TransactionRunner.direct()` in unit tests). Older backups lack the new columns: restore keeps the column default.

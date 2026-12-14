@@ -1,12 +1,14 @@
 package com.nexora.app.feature.tasks.data;
 
 import androidx.annotation.NonNull;
+import androidx.room.ColumnInfo;
 import androidx.annotation.Nullable;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+import com.nexora.app.feature.tasks.domain.RecurrenceType;
 import com.nexora.app.feature.tasks.domain.TaskPriority;
 import com.nexora.app.feature.tasks.domain.TaskStatus;
 
@@ -67,6 +69,29 @@ public class TaskEntity {
     @Nullable
     public Long completedAt;
 
+    /** Short labels, comma-separated (see TaskTags). Empty when there are none. */
+    @NonNull
+    @ColumnInfo(defaultValue = "''")
+    public String tags = "";
+
+    /** How the task comes back after it is completed (see RecurrenceRules). */
+    @NonNull
+    @ColumnInfo(defaultValue = "'NONE'")
+    public RecurrenceType recurrenceType = RecurrenceType.NONE;
+
+    /** Days between repeats, used only by EVERY_N_DAYS. */
+    @ColumnInfo(defaultValue = "1")
+    public int recurrenceInterval = 1;
+
+    /** Day of the month a MONTHLY task started on, so a short month does not move it for good. 0 = unset. */
+    @ColumnInfo(defaultValue = "0")
+    public int recurrenceAnchorDay;
+
+    /** Uuid of the first task of a repeating series; every copy keeps it. Empty for tasks that do not repeat. */
+    @NonNull
+    @ColumnInfo(defaultValue = "''")
+    public String recurrenceSeries = "";
+
     public long createdAt;
 
     public long updatedAt;
@@ -86,6 +111,11 @@ public class TaskEntity {
         c.startTime = startTime;
         c.reminderAt = reminderAt;
         c.completedAt = completedAt;
+        c.tags = tags;
+        c.recurrenceType = recurrenceType;
+        c.recurrenceInterval = recurrenceInterval;
+        c.recurrenceAnchorDay = recurrenceAnchorDay;
+        c.recurrenceSeries = recurrenceSeries;
         c.createdAt = createdAt;
         c.updatedAt = updatedAt;
         return c;
@@ -105,6 +135,11 @@ public class TaskEntity {
                 && Objects.equals(dueDate, o.dueDate)
                 && Objects.equals(startTime, o.startTime)
                 && Objects.equals(reminderAt, o.reminderAt)
-                && Objects.equals(completedAt, o.completedAt);
+                && Objects.equals(completedAt, o.completedAt)
+                && tags.equals(o.tags)
+                && recurrenceType == o.recurrenceType
+                && recurrenceInterval == o.recurrenceInterval
+                && recurrenceAnchorDay == o.recurrenceAnchorDay
+                && recurrenceSeries.equals(o.recurrenceSeries);
     }
 }

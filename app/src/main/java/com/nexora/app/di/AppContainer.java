@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 
 import com.nexora.app.core.concurrency.AppExecutors;
 import com.nexora.app.core.database.NexoraDatabase;
+import com.nexora.app.core.database.TransactionRunner;
 import com.nexora.app.core.notification.AlarmReminderScheduler;
 import com.nexora.app.core.notification.BudgetNotifications;
 import com.nexora.app.core.notification.ReminderScheduler;
@@ -59,7 +60,8 @@ public final class AppContainer {
         this.today = new TodayLiveData(app, clock);
         this.reminderScheduler = new AlarmReminderScheduler(app);
         this.taskRepository = new DefaultTaskRepository(
-                database.taskDao(), database.taskCategoryDao(), executors, clock, reminderScheduler);
+                database.taskDao(), database.taskCategoryDao(), database.subtaskDao(), executors, clock,
+                reminderScheduler, TransactionRunner.of(database));
         this.habitRepository = new DefaultHabitRepository(database.habitDao(), executors, clock);
         this.financeRepository = new DefaultFinanceRepository(database.financeDao(), database.userProfileDao(),
                 executors, clock, new BudgetNotifications(app));

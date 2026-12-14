@@ -27,11 +27,13 @@ The "login" that fits an offline app: only the owner of the phone can open NEXOR
 
 > Built as planned. CSV uses semicolons so Excel opens it correctly with a French or Arabic setup; habits are not exported to CSV (they are in the backup).
 
-## Phase 12 — Tasks+
+## Phase 12 — Tasks+ — DONE
 - **Recurring tasks** (daily, weekdays, weekly, monthly, every N days).
 - **Subtasks / checklist** inside a task, with progress in the list.
 - **Tags** and **search** across all tasks.
 - **Home-screen widget**: today's tasks with a check box.
+
+> Built as planned. Repeating tasks create the next copy when completed (see `CLAUDE.md`); the widget is lock-aware (shows only a lock message while the app lock is on); tapping a widget row does nothing, the check box completes it.
 
 ## Phase 13 — Habits+
 - **Reminder per habit** (time of day, on due days only).

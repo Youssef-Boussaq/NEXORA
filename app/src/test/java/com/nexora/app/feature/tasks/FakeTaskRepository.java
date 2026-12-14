@@ -6,7 +6,9 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.nexora.app.core.common.Result;
 import com.nexora.app.core.common.ResultCallback;
+import com.nexora.app.feature.tasks.data.SubtaskEntity;
 import com.nexora.app.feature.tasks.data.TaskCategoryEntity;
+import com.nexora.app.feature.tasks.domain.SubtaskProgress;
 import com.nexora.app.feature.tasks.data.TaskEntity;
 import com.nexora.app.feature.tasks.data.TaskRepository;
 import com.nexora.app.feature.tasks.domain.TaskRules;
@@ -61,9 +63,23 @@ public final class FakeTaskRepository implements TaskRepository {
         callback.onResult(Result.failure(new IllegalStateException("missing")));
     }
 
+    public final MutableLiveData<java.util.Map<Long, SubtaskProgress>> progress = new MutableLiveData<>(new java.util.HashMap<>());
+    public final java.util.Map<Long, List<SubtaskEntity>> subtasksOf = new java.util.HashMap<>();
+    public final List<List<SubtaskEntity>> savedSubtasks = new ArrayList<>();
+
+    @NonNull @Override public LiveData<java.util.Map<Long, SubtaskProgress>> observeSubtaskProgress() { return progress; }
+
     @Override
-    public void save(@NonNull TaskEntity task, @NonNull ResultCallback<Long> callback) {
+    public void loadSubtasks(long taskId, @NonNull ResultCallback<List<SubtaskEntity>> callback) {
+        List<SubtaskEntity> items = subtasksOf.get(taskId);
+        callback.onResult(Result.success(items == null ? new ArrayList<>() : items));
+    }
+
+    @Override
+    public void save(@NonNull TaskEntity task, @androidx.annotation.Nullable List<SubtaskEntity> subtasks,
+                     @NonNull ResultCallback<Long> callback) {
         if (consumeFailure(callback)) return;
+        savedSubtasks.add(subtasks);
         TaskEntity copy = task.copy();
         if (copy.id == 0) copy.id = nextId++;
         saved.add(copy);
@@ -89,6 +105,8 @@ public final class FakeTaskRepository implements TaskRepository {
     }
 
     @Override public TaskEntity getTaskBlocking(long id) { return null; }
+
+    @NonNull @Override public List<TaskEntity> getOpenTasksDueUpToBlocking(int epochDay) { return new ArrayList<>(); }
 
     @NonNull @Override public List<TaskEntity> getFutureRemindersBlocking(long nowMillis) { return new ArrayList<>(); }
 

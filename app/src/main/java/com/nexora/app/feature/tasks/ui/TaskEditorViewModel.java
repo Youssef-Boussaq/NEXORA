@@ -12,7 +12,11 @@ import com.nexora.app.core.time.Clock;
 import com.nexora.app.feature.tasks.data.TaskCategoryEntity;
 import com.nexora.app.feature.tasks.data.TaskEntity;
 import com.nexora.app.feature.tasks.data.TaskRepository;
+import com.nexora.app.feature.tasks.data.SubtaskEntity;
+import com.nexora.app.feature.tasks.domain.RecurrenceRules;
+import com.nexora.app.feature.tasks.domain.RecurrenceType;
 import com.nexora.app.feature.tasks.domain.ReminderOffset;
+import com.nexora.app.feature.tasks.domain.TaskTags;
 import com.nexora.app.feature.tasks.domain.ReminderPlanner;
 import com.nexora.app.feature.tasks.domain.TaskPriority;
 import com.nexora.app.feature.tasks.domain.TaskRules;
@@ -21,6 +25,7 @@ import com.nexora.app.feature.tasks.domain.TaskValidationResult;
 import com.nexora.app.feature.tasks.domain.TaskValidator;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -62,7 +67,17 @@ public class TaskEditorViewModel extends ViewModel {
             if (result.isSuccess() && result.getValue() != null) {
                 original = result.getValue();
                 editing.setValue(true);
-                form.setValue(fromEntity(original));
+                TaskForm loaded = fromEntity(original);
+                form.setValue(loaded);
+                repository.loadSubtasks(taskId, items -> {
+                    List<SubtaskEntity> rows = items.getValue();
+                    if (!items.isSuccess() || rows == null) return;
+                    TaskForm withItems = copyForm();
+                    for (SubtaskEntity row : rows) {
+                        withItems.checklist.add(new TaskForm.ChecklistItem(row.title, row.isDone));
+                    }
+                    form.setValue(withItems);
+                });
             } else {
                 messages.setValue(new Event<>(R.string.error_task_not_found));
                 closeEvents.setValue(new Event<>(true));
@@ -135,6 +150,7 @@ public class TaskEditorViewModel extends ViewModel {
             f.dueDate = epochDay;
             if (epochDay == null) {
                 f.reminderEnabled = false;
+                f.recurrence = RecurrenceType.NONE; // a repeat needs a date too
             }
             clearError();
             publish(f);
@@ -155,6 +171,75 @@ public class TaskEditorViewModel extends ViewModel {
         if (f.reminderEnabled != enabled && (!enabled || f.dueDate != null)) {
             f.reminderEnabled = enabled;
             clearError();
+            publish(f);
+        }
+    }
+
+    /** Choosing a repeat needs a date; the editor keeps what the user typed for "every N days". */
+    public void setRecurrence(@NonNull RecurrenceType type) {
+        TaskForm f = copyForm();
+        if (f.recurrence != type) {
+            f.recurrence = type;
+            clearError();
+            publish(f);
+        }
+    }
+
+    public void setRecurrenceInterval(int days) {
+        TaskForm f = copyForm();
+        if (f.recurrenceInterval != days) {
+            f.recurrenceInterval = days;
+            clearError();
+            publish(f);
+        }
+    }
+
+    /** @return why the tag was not added, or null when it was */
+    @Nullable
+    public TaskTags.Problem addTag(@Nullable String raw) {
+        TaskForm f = copyForm();
+        String tag = TaskTags.normalize(raw);
+        TaskTags.Problem problem = TaskTags.problem(f.tags, tag);
+        if (problem == null) {
+            f.tags.add(tag);
+            publish(f);
+        }
+        return problem;
+    }
+
+    public void removeTag(@NonNull String tag) {
+        TaskForm f = copyForm();
+        if (f.tags.remove(tag)) {
+            publish(f);
+        }
+    }
+
+    public static final int MAX_CHECKLIST_ITEMS = 50;
+
+    /** @return false when the item was empty, too long or the list is full */
+    public boolean addChecklistItem(@Nullable String raw) {
+        String title = raw == null ? "" : raw.trim();
+        TaskForm f = copyForm();
+        if (title.isEmpty() || title.length() > TaskValidator.MAX_TITLE_LENGTH || f.checklist.size() >= MAX_CHECKLIST_ITEMS) {
+            return false;
+        }
+        f.checklist.add(new TaskForm.ChecklistItem(title, false));
+        publish(f);
+        return true;
+    }
+
+    public void removeChecklistItem(int index) {
+        TaskForm f = copyForm();
+        if (index >= 0 && index < f.checklist.size()) {
+            f.checklist.remove(index);
+            publish(f);
+        }
+    }
+
+    public void setChecklistItemDone(int index, boolean done) {
+        TaskForm f = copyForm();
+        if (index >= 0 && index < f.checklist.size() && f.checklist.get(index).done != done) {
+            f.checklist.set(index, new TaskForm.ChecklistItem(f.checklist.get(index).title, done));
             publish(f);
         }
     }
@@ -182,7 +267,7 @@ public class TaskEditorViewModel extends ViewModel {
         boolean checkReminder = f.reminderEnabled && f.status.isOpen()
                 && (original == null || !Objects.equals(original.reminderAt, reminderAt));
         TaskValidationResult validation = TaskValidator.validate(
-                f.title, f.description, f.dueDate, checkReminder, reminderAt, now);
+                f.title, f.description, f.dueDate, checkReminder, reminderAt, now, f.recurrence, f.recurrenceInterval);
         errors.setValue(validation);
         if (!validation.isValid()) {
             return;
@@ -200,12 +285,27 @@ public class TaskEditorViewModel extends ViewModel {
         entity.dueDate = f.dueDate;
         entity.startTime = f.startTime;
         entity.reminderAt = f.reminderEnabled ? reminderAt : null;
+        entity.tags = TaskTags.join(f.tags);
+        entity.recurrenceType = f.recurrence;
+        entity.recurrenceInterval = f.recurrence == RecurrenceType.EVERY_N_DAYS ? f.recurrenceInterval : 1;
+        if (f.recurrence == RecurrenceType.NONE) {
+            entity.recurrenceSeries = "";
+        } else if (f.recurrence == RecurrenceType.MONTHLY && f.dueDate != null) {
+            entity.recurrenceAnchorDay = LocalDate.ofEpochDay(f.dueDate).getDayOfMonth();
+        }
+        List<SubtaskEntity> items = new ArrayList<>();
+        for (TaskForm.ChecklistItem line : f.checklist) {
+            SubtaskEntity row = new SubtaskEntity();
+            row.title = line.title;
+            row.isDone = line.done;
+            items.add(row);
+        }
         if (original != null && f.status != entity.status) {
             entity = TaskRules.withStatus(entity, f.status, now);
         }
 
         saving = true;
-        repository.save(entity, result -> {
+        repository.save(entity, items, result -> {
             saving = false;
             if (result.isSuccess()) {
                 closeEvents.setValue(new Event<>(true));
@@ -240,6 +340,9 @@ public class TaskEditorViewModel extends ViewModel {
         f.categoryId = task.categoryId;
         f.dueDate = task.dueDate;
         f.startTime = task.startTime;
+        f.tags = TaskTags.parse(task.tags);
+        f.recurrence = task.recurrenceType;
+        f.recurrenceInterval = Math.max(RecurrenceRules.MIN_INTERVAL, task.recurrenceInterval);
         f.reminderEnabled = task.reminderAt != null && task.dueDate != null;
         if (f.reminderEnabled) {
             f.reminderOffset = ReminderPlanner.inferOffset(task.dueDate, task.startTime, task.reminderAt, clock.zone());

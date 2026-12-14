@@ -39,4 +39,8 @@
     <color name="nx_warning">#FCD34D</color>
     <color name="nx_income">#86EFAC</color>
     <color name="nx_expense">#FCA5A5</color>
+
+    <color name="nx_widget_background">#1C1B1F</color>
+    <color name="nx_widget_text">#E6E1E5</color>
+    <color name="nx_widget_text_secondary">#CAC4D0</color>
 </resources>

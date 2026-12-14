@@ -15,6 +15,28 @@
             android:layout_height="?attr/actionBarSize"
             app:title="@string/nav_tasks" />
 
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layout_search"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_md"
+            android:layout_marginEnd="@dimen/space_md"
+            android:hint="@string/tasks_search_hint"
+            android:visibility="gone"
+            app:endIconContentDescription="@string/tasks_search_close"
+            app:endIconDrawable="@drawable/ic_close"
+            app:endIconMode="custom">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/input_search"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
         <com.google.android.material.button.MaterialButtonToggleGroup
             android:id="@+id/tabs"
             android:layout_width="match_parent"

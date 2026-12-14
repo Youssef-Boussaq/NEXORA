@@ -87,3 +87,8 @@ Report failures with the test name and assertion message only; read the full rep
 - `BackupRestoreTest` uses the real database with a recording `ReminderScheduler` and `BackupCrypto(10)` (few iterations). It cleans every table in `@After`, so other tests start empty.
 - The Android file picker cannot be driven by Espresso: UI tests (`DataFlowTest`) stop before it.
 - Unit tests: `JsonTest`, `BackupFormatTest`, `BackupCryptoTest`, `CsvExportsTest`, `DataViewModelTest` with `FakeBackupRepository`.
+
+## Tasks+ and widget tests (Phase 12)
+- `TasksPlusFlowTest` drives the editor (repeat, checklist, tags), search and the list; editor parts below the fold are checked with `waitForVisible` (visibility only) then `scrollTo`.
+- `TaskWidgetTest` builds the widget with `TodayTasksWidgetProvider.build`, reads rows through `TodayTasksWidgetService.Factory`, inflates them with `RemoteViews.apply`, and sends the real broadcast to the action receiver. A widget with no adapter shows its empty view, not the list.
+- Repository rules for repeats use `DefaultTaskRepositoryTest` (in-memory DAOs, `TransactionRunner.direct()`).

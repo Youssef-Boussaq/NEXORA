@@ -23,6 +23,21 @@ public interface TaskDao {
             + "AND status IN ('PENDING', 'IN_PROGRESS')")
     List<TaskEntity> getFutureReminders(long nowMillis);
 
+    /** Open tasks due on or before a day, earliest first: what the home-screen widget lists. */
+    @Query("SELECT * FROM task WHERE status IN ('PENDING', 'IN_PROGRESS') AND dueDate IS NOT NULL "
+            + "AND dueDate <= :epochDay ORDER BY dueDate, startTime IS NULL, startTime, id LIMIT 30")
+    List<TaskEntity> getOpenDueUpTo(int epochDay);
+
+    /** Other open tasks of the same repeating series: the next copy already exists. */
+    @Query("SELECT COUNT(*) FROM task WHERE recurrenceSeries = :series AND id != :exceptId "
+            + "AND status IN ('PENDING', 'IN_PROGRESS')")
+    int countOpenInSeries(String series, long exceptId);
+
+    /** Untouched copies made after {@code createdFrom}: what completing a task created, to undo with it. */
+    @Query("SELECT * FROM task WHERE recurrenceSeries = :series AND id != :exceptId AND status = 'PENDING' "
+            + "AND createdAt >= :createdFrom")
+    List<TaskEntity> findPristineCopies(String series, long exceptId, long createdFrom);
+
     @Insert
     long insert(TaskEntity task);
 

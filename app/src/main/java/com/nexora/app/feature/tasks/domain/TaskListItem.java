@@ -17,9 +17,12 @@ public final class TaskListItem {
     @Nullable public final Integer day;
     @Nullable public final TaskPriority priority;
     @Nullable public final TaskEntity task;
+    /** Checklist progress of a TASK row, or null when it has no checklist. */
+    @Nullable public final SubtaskProgress progress;
 
     private TaskListItem(@NonNull Type type, @Nullable Integer day, @Nullable TaskPriority priority,
-                         @Nullable TaskEntity task) {
+                         @Nullable TaskEntity task, @Nullable SubtaskProgress progress) {
+        this.progress = progress;
         this.type = type;
         this.day = day;
         this.priority = priority;
@@ -28,17 +31,23 @@ public final class TaskListItem {
 
     @NonNull
     public static TaskListItem dateHeader(@Nullable Integer epochDay) {
-        return new TaskListItem(Type.DATE_HEADER, epochDay, null, null);
+        return new TaskListItem(Type.DATE_HEADER, epochDay, null, null, null);
     }
 
     @NonNull
     public static TaskListItem priorityHeader(@NonNull TaskPriority priority) {
-        return new TaskListItem(Type.PRIORITY_HEADER, null, priority, null);
+        return new TaskListItem(Type.PRIORITY_HEADER, null, priority, null, null);
     }
 
     @NonNull
     public static TaskListItem task(@NonNull TaskEntity task) {
-        return new TaskListItem(Type.TASK, null, null, task);
+        return new TaskListItem(Type.TASK, null, null, task, null);
+    }
+
+    /** The same row with its checklist progress. */
+    @NonNull
+    public TaskListItem withProgress(@Nullable SubtaskProgress newProgress) {
+        return new TaskListItem(type, day, priority, task, newProgress);
     }
 
     /** Stable identity for list diffing. */
@@ -57,7 +66,8 @@ public final class TaskListItem {
     public boolean sameContent(@NonNull TaskListItem other) {
         if (type != other.type) return false;
         if (type == Type.TASK) {
-            return Objects.requireNonNull(task).sameContent(Objects.requireNonNull(other.task));
+            return Objects.requireNonNull(task).sameContent(Objects.requireNonNull(other.task))
+                    && Objects.equals(progress, other.progress);
         }
         return Objects.equals(day, other.day) && priority == other.priority;
     }

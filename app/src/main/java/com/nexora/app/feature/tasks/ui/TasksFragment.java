@@ -61,6 +61,10 @@ public class TasksFragment extends Fragment implements TaskListAdapter.Listener 
                 new TaskFilterSheet().show(getChildFragmentManager(), "task_filter");
                 return true;
             }
+            if (item.getItemId() == R.id.action_search) {
+                toggleSearch(binding.layoutSearch.getVisibility() != View.VISIBLE);
+                return true;
+            }
             if (item.getItemId() == R.id.action_insights) {
                 NavHostFragment.findNavController(this).navigate(R.id.taskInsightsFragment);
                 return true;
@@ -73,6 +77,16 @@ public class TasksFragment extends Fragment implements TaskListAdapter.Listener 
                 viewModel.setTab(tabFor(checkedId));
             }
         });
+        binding.inputSearch.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                viewModel.setSearch(s.toString());
+            }
+        });
+        binding.layoutSearch.setEndIconOnClickListener(v -> toggleSearch(false));
         binding.fabAddTask.setOnClickListener(v -> openEditor(0L));
         binding.weekStrip.setOnDaySelectedListener(viewModel::selectDay);
         binding.weekPrevious.setOnClickListener(v -> viewModel.shiftWeek(-1));
@@ -89,8 +103,23 @@ public class TasksFragment extends Fragment implements TaskListAdapter.Listener 
         });
     }
 
+    /** Shows or hides the search box; hiding it also ends the search. */
+    private void toggleSearch(boolean open) {
+        binding.layoutSearch.setVisibility(open ? View.VISIBLE : View.GONE);
+        if (open) {
+            binding.inputSearch.requestFocus();
+        } else {
+            binding.inputSearch.setText("");
+        }
+    }
+
     private void render(@NonNull TasksUiState state) {
         adapter.submit(state.items, state.today, state.categories);
+        boolean searching = state.query.isSearching();
+        if (searching && binding.layoutSearch.getVisibility() != View.VISIBLE) {
+            binding.layoutSearch.setVisibility(View.VISIBLE); // e.g. after rotation
+        }
+        binding.tabs.setVisibility(searching ? View.GONE : View.VISIBLE); // a search looks at every task
 
         int tabButton = buttonFor(state.query.tab);
         if (binding.tabs.getCheckedButtonId() != tabButton) {
@@ -103,7 +132,10 @@ public class TasksFragment extends Fragment implements TaskListAdapter.Listener 
         binding.taskList.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
         if (empty) {
-            if (!state.hasAnyTasks) {
+            if (searching) {
+                binding.emptyState.show(R.drawable.ic_search, R.string.tasks_search_empty_title,
+                        R.string.tasks_search_empty_message, 0, null);
+            } else if (!state.hasAnyTasks) {
                 binding.emptyState.show(R.drawable.ic_tasks, R.string.tasks_empty_first_title,
                         R.string.tasks_empty_first_message, R.string.tasks_add, v -> openEditor(0L));
             } else if (state.query.hasActiveFilters()) {
@@ -122,7 +154,8 @@ public class TasksFragment extends Fragment implements TaskListAdapter.Listener 
 
     /** The week strip belongs to the Today tab, where it chooses which day the list shows. */
     private void renderWeek(@NonNull TasksUiState state) {
-        binding.weekRow.setVisibility(state.query.tab == TaskTab.TODAY ? View.VISIBLE : View.GONE);
+        binding.weekRow.setVisibility(state.query.tab == TaskTab.TODAY && !state.query.isSearching()
+                ? View.VISIBLE : View.GONE);
         List<WeekStripView.Day> days = new ArrayList<>(state.week.size());
         for (WeekDays.Day day : state.week) {
             days.add(new WeekStripView.Day(day.date, day.openTasks, day.selected, day.today));

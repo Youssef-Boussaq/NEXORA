@@ -8,6 +8,7 @@ import android.view.ViewGroup;
 import android.widget.PopupMenu;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -18,7 +19,10 @@ import com.nexora.app.databinding.ItemTaskBinding;
 import com.nexora.app.databinding.ItemTaskHeaderBinding;
 import com.nexora.app.feature.tasks.data.TaskCategoryEntity;
 import com.nexora.app.feature.tasks.data.TaskEntity;
+import com.nexora.app.feature.tasks.domain.RecurrenceType;
+import com.nexora.app.feature.tasks.domain.SubtaskProgress;
 import com.nexora.app.feature.tasks.domain.TaskListItem;
+import com.nexora.app.feature.tasks.domain.TaskTags;
 import com.nexora.app.feature.tasks.domain.TaskRules;
 import com.nexora.app.feature.tasks.domain.TaskStatus;
 
@@ -92,7 +96,7 @@ public final class TaskListAdapter extends ListAdapter<TaskListItem, RecyclerVie
         if (holder instanceof HeaderHolder) {
             ((HeaderHolder) holder).bind(item);
         } else {
-            ((TaskHolder) holder).bind(item.task);
+            ((TaskHolder) holder).bind(item.task, item.progress);
         }
     }
 
@@ -126,7 +130,7 @@ public final class TaskListAdapter extends ListAdapter<TaskListItem, RecyclerVie
             this.binding = binding;
         }
 
-        void bind(TaskEntity task) {
+        void bind(TaskEntity task, @Nullable SubtaskProgress progress) {
             Context context = itemView.getContext();
             boolean completed = task.status == TaskStatus.COMPLETED;
             boolean cancelled = task.status == TaskStatus.CANCELLED;
@@ -140,6 +144,14 @@ public final class TaskListAdapter extends ListAdapter<TaskListItem, RecyclerVie
             binding.taskPriority.setBackgroundColor(TaskUi.priorityColor(context, task.priority));
             binding.taskMeta.setText(meta(context, task));
             binding.taskOverdue.setVisibility(TaskRules.isOverdue(task, today) ? View.VISIBLE : View.GONE);
+            if (progress == null || progress.isEmpty()) {
+                binding.taskProgress.setVisibility(View.GONE);
+            } else {
+                binding.taskProgress.setText(progress.done + "/" + progress.total);
+                binding.taskProgress.setContentDescription(context.getResources().getQuantityString(
+                        R.plurals.task_progress_description, progress.total, progress.done, progress.total));
+                binding.taskProgress.setVisibility(View.VISIBLE);
+            }
 
             // Detach the listener before changing the state so recycling never fires a toggle.
             binding.taskCheck.setOnCheckedChangeListener(null);
@@ -176,6 +188,18 @@ public final class TaskListAdapter extends ListAdapter<TaskListItem, RecyclerVie
             }
             if (task.startTime != null) {
                 sb.append(" · ").append(DateFormats.time(context, task.startTime));
+            }
+            if (task.recurrenceType.isRepeating()) {
+                sb.append(" · ");
+                if (task.recurrenceType == RecurrenceType.EVERY_N_DAYS) {
+                    sb.append(context.getResources().getQuantityString(R.plurals.habit_every_n_days,
+                            task.recurrenceInterval, task.recurrenceInterval));
+                } else {
+                    sb.append(context.getString(TaskUi.recurrenceLabel(task.recurrenceType)));
+                }
+            }
+            for (String tag : TaskTags.parse(task.tags)) {
+                sb.append(" #").append(tag);
             }
             if (task.reminderAt != null && task.status.isOpen()) {
                 sb.append(" · ").append(context.getString(R.string.task_has_reminder));

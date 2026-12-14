@@ -137,6 +137,26 @@ public final class Migrations {
             FinanceCategorySeed.insertDefaults(db);
         }
     };
+    /** v4 → v5 (Phase 12): repeat and tag columns on task, and the checklist table. */
+    public static final Migration MIGRATION_4_5 = new Migration(4, 5) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `task` ADD COLUMN `tags` TEXT NOT NULL DEFAULT ''");
+            db.execSQL("ALTER TABLE `task` ADD COLUMN `recurrenceType` TEXT NOT NULL DEFAULT 'NONE'");
+            db.execSQL("ALTER TABLE `task` ADD COLUMN `recurrenceInterval` INTEGER NOT NULL DEFAULT 1");
+            db.execSQL("ALTER TABLE `task` ADD COLUMN `recurrenceAnchorDay` INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE `task` ADD COLUMN `recurrenceSeries` TEXT NOT NULL DEFAULT ''");
+            db.execSQL("CREATE TABLE IF NOT EXISTS `subtask` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`taskId` INTEGER NOT NULL, "
+                    + "`title` TEXT NOT NULL, "
+                    + "`isDone` INTEGER NOT NULL, "
+                    + "`sortOrder` INTEGER NOT NULL, "
+                    + "FOREIGN KEY(`taskId`) REFERENCES `task`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_subtask_taskId` ON `subtask` (`taskId`)");
+        }
+    };
+
     /** Every migration, in order. Declared last so it can reference the constants above. Used by the app and the migration tests. */
-    public static final Migration[] ALL = {MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4};
+    public static final Migration[] ALL = {MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5};
 }

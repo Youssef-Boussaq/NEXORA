@@ -88,7 +88,7 @@ public class BackupRestoreTest {
 
     private void wipe() {
         SupportSQLiteDatabase db = container.database().getOpenHelper().getWritableDatabase();
-        for (String table : new String[]{"budget", "transactions", "habit_completion", "habit", "task"}) {
+        for (String table : new String[]{"budget", "transactions", "habit_completion", "habit", "subtask", "task"}) {
             db.execSQL("DELETE FROM " + table);
         }
         db.execSQL("DELETE FROM user_profile");
@@ -139,9 +139,20 @@ public class BackupRestoreTest {
         task.categoryId = taskCategoryId;
         task.dueDate = (int) container.clock().today().plusDays(2).toEpochDay();
         task.reminderAt = container.clock().nowMillis() + 24L * 3600 * 1000;
+        task.tags = "work,home";
+        task.recurrenceType = com.nexora.app.feature.tasks.domain.RecurrenceType.WEEKLY;
+        task.recurrenceSeries = "series-1";
         task.createdAt = 1L;
         task.updatedAt = 2L;
         task.id = container.database().taskDao().insert(task);
+        for (String title : new String[]{"Step one", "Step two"}) {
+            com.nexora.app.feature.tasks.data.SubtaskEntity item = new com.nexora.app.feature.tasks.data.SubtaskEntity();
+            item.taskId = task.id;
+            item.title = title;
+            item.isDone = title.endsWith("one");
+            item.sortOrder = title.endsWith("one") ? 0 : 1;
+            container.database().subtaskDao().insert(item);
+        }
 
         HabitEntity habit = new HabitEntity();
         habit.uuid = "habit-uuid-1";
@@ -206,6 +217,14 @@ public class BackupRestoreTest {
         assertEquals(1, tasks.size());
         assertEquals("Pay rent; \"before\" the 5th", tasks.get(0).title);
         assertEquals("line one\nline two ☕", tasks.get(0).description);
+        assertEquals("work,home", tasks.get(0).tags);
+        assertEquals(com.nexora.app.feature.tasks.domain.RecurrenceType.WEEKLY, tasks.get(0).recurrenceType);
+        assertEquals("series-1", tasks.get(0).recurrenceSeries);
+        List<com.nexora.app.feature.tasks.data.SubtaskEntity> checklist = container.database().subtaskDao().getForTask(tasks.get(0).id);
+        assertEquals(2, checklist.size());
+        assertEquals("Step one", checklist.get(0).title);
+        assertTrue(checklist.get(0).isDone);
+        assertFalse(checklist.get(1).isDone);
 
         assertEquals(3, countRows("habit_completion"));
         assertEquals(1, countRows("habit"));
@@ -373,6 +392,27 @@ public class BackupRestoreTest {
     }
 
     @Test
+    public void aBackupFromBeforeTasksPlus_restoresWithDefaults() throws Exception {
+        fillSampleData();
+        String file = new String(backupTo(null).toByteArray(), StandardCharsets.UTF_8);
+        BackupSnapshot old = open(file, null);
+        // what a version-4 backup looked like: no checklist table, none of the new task columns
+        old.tables.remove("subtask");
+        for (java.util.Map<String, Object> row : old.tables.get("task")) {
+            for (String column : new String[]{"tags", "recurrenceType", "recurrenceInterval", "recurrenceAnchorDay", "recurrenceSeries"}) {
+                row.remove(column);
+            }
+        }
+        assertTrue(restore(old).isSuccess());
+        com.nexora.app.feature.tasks.data.TaskEntity task = container.database().taskDao().getFutureReminders(0L).get(0);
+        assertEquals("", task.tags);
+        assertEquals(com.nexora.app.feature.tasks.domain.RecurrenceType.NONE, task.recurrenceType);
+        assertEquals(1, task.recurrenceInterval);
+        assertEquals("", task.recurrenceSeries);
+        assertEquals(0, container.database().subtaskDao().getForTask(task.id).size());
+    }
+
+    @Test
     public void notABackup_isRefused() throws Exception {
         Result<BackupSnapshot> result = await(cb -> repository.open("just some text", null, cb));
         assertFalse(result.isSuccess());
@@ -446,13 +486,13 @@ public class BackupRestoreTest {
     public void theBackupFile_hasTheDocumentedShape() throws Exception {
         fillSampleData();
         String file = new String(backupTo(null).toByteArray(), StandardCharsets.UTF_8);
-        assertTrue(file.startsWith("{\"format\":\"nexora-backup\",\"formatVersion\":1,\"dbVersion\":4,"));
+        assertTrue(file.startsWith("{\"format\":\"nexora-backup\",\"formatVersion\":1,\"dbVersion\":5,"));
         for (String table : BackupSnapshot.TABLES) {
             assertTrue("table " + table, file.contains("\"" + table + "\":["));
         }
         try {
             BackupSnapshot back = open(file, null);
-            assertEquals(4, back.dbVersion);
+            assertEquals(5, back.dbVersion);
         } catch (AssertionError e) {
             fail("the file just written could not be read: " + e.getMessage());
         }

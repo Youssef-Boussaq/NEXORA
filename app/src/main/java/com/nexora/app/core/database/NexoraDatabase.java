@@ -21,6 +21,8 @@ import com.nexora.app.feature.habits.data.HabitDao;
 import com.nexora.app.feature.habits.data.HabitEntity;
 import com.nexora.app.feature.settings.data.UserProfileDao;
 import com.nexora.app.feature.settings.data.UserProfileEntity;
+import com.nexora.app.feature.tasks.data.SubtaskDao;
+import com.nexora.app.feature.tasks.data.SubtaskEntity;
 import com.nexora.app.feature.tasks.data.TaskCategoryDao;
 import com.nexora.app.feature.tasks.data.TaskCategoryEntity;
 import com.nexora.app.feature.tasks.data.TaskCategorySeed;
@@ -38,6 +40,7 @@ import com.nexora.app.feature.tasks.data.TaskEntity;
  *   <li>v2 — task_category, task (Phase 3)</li>
  *   <li>v3 — habit, habit_completion (Phase 4)</li>
  *   <li>v4 — finance_category, transactions, budget (Phase 5)</li>
+ *   <li>v5 — subtask, and repeat/tag columns on task (Phase 12)</li>
  * </ul>
  */
 @Database(
@@ -49,7 +52,8 @@ import com.nexora.app.feature.tasks.data.TaskEntity;
                 HabitCompletionEntity.class,
                 FinanceCategoryEntity.class,
                 FinanceTransactionEntity.class,
-                BudgetEntity.class
+                BudgetEntity.class,
+                SubtaskEntity.class
         },
         version = NexoraDatabase.VERSION,
         exportSchema = true
@@ -58,7 +62,7 @@ import com.nexora.app.feature.tasks.data.TaskEntity;
 public abstract class NexoraDatabase extends RoomDatabase {
 
     /** The schema version. Bump it here with a Migration; backups record it and refuse a newer one. */
-    public static final int VERSION = 4;
+    public static final int VERSION = 5;
 
     public static final String FILE_NAME = "nexora.db";
 
@@ -67,6 +71,8 @@ public abstract class NexoraDatabase extends RoomDatabase {
     public abstract TaskDao taskDao();
 
     public abstract TaskCategoryDao taskCategoryDao();
+
+    public abstract SubtaskDao subtaskDao();
 
     public abstract HabitDao habitDao();
 

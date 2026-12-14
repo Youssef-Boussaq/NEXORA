@@ -3,6 +3,7 @@ package com.nexora.app.feature.tasks.data;
 import androidx.annotation.NonNull;
 import androidx.room.TypeConverter;
 
+import com.nexora.app.feature.tasks.domain.RecurrenceType;
 import com.nexora.app.feature.tasks.domain.TaskPriority;
 import com.nexora.app.feature.tasks.domain.TaskStatus;
 
@@ -19,6 +20,18 @@ public final class TaskConverters {
     @NonNull
     public static TaskPriority priorityFromString(@NonNull String value) {
         return TaskPriority.valueOf(value);
+    }
+
+    @TypeConverter
+    @NonNull
+    public static String recurrenceToString(@NonNull RecurrenceType type) {
+        return type.name();
+    }
+
+    @TypeConverter
+    @NonNull
+    public static RecurrenceType recurrenceFromString(@NonNull String value) {
+        return RecurrenceType.valueOf(value);
     }
 
     @TypeConverter

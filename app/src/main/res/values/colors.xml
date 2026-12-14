@@ -43,4 +43,9 @@
     <color name="nx_warning">#B45309</color>
     <color name="nx_income">#15803D</color>
     <color name="nx_expense">#DC2626</color>
+
+    <!-- Home-screen widget (the host draws it, so plain colours rather than theme attributes) -->
+    <color name="nx_widget_background">#FFFBFE</color>
+    <color name="nx_widget_text">#1C1B1F</color>
+    <color name="nx_widget_text_secondary">#49454F</color>
 </resources>

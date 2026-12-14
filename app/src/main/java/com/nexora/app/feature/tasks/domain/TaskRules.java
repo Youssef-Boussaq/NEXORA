@@ -1,10 +1,12 @@
 package com.nexora.app.feature.tasks.domain;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.nexora.app.feature.tasks.data.TaskEntity;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 /** Pure task rules shared by the Tasks screens, statistics and the Dashboard. */
 public final class TaskRules {
@@ -32,6 +34,39 @@ public final class TaskRules {
             return 0;
         }
         return (completed * 100 + total / 2) / total;
+    }
+
+    /**
+     * The task that replaces a completed repeating task: same content, next due date, back to pending, its
+     * reminder moved by the same distance. Null when the task does not repeat or has no date.
+     */
+    @Nullable
+    public static TaskEntity spawnNext(@NonNull TaskEntity completed, @NonNull LocalDate today,
+                                       @NonNull ZoneId zone, long nowMillis) {
+        if (!completed.recurrenceType.isRepeating() || completed.dueDate == null) {
+            return null;
+        }
+        LocalDate due = LocalDate.ofEpochDay(completed.dueDate);
+        int anchor = completed.recurrenceAnchorDay > 0 ? completed.recurrenceAnchorDay : due.getDayOfMonth();
+        LocalDate next = RecurrenceRules.nextAfterCompletion(
+                completed.recurrenceType, completed.recurrenceInterval, anchor, due, today);
+
+        TaskEntity copy = completed.copy();
+        copy.id = 0;
+        copy.uuid = "";
+        copy.status = TaskStatus.PENDING;
+        copy.completedAt = null;
+        copy.dueDate = (int) next.toEpochDay();
+        copy.recurrenceAnchorDay = anchor;
+        copy.recurrenceSeries = completed.recurrenceSeries.isEmpty() ? completed.uuid : completed.recurrenceSeries;
+        if (completed.reminderAt != null) {
+            ReminderOffset offset = ReminderPlanner.inferOffset(
+                    completed.dueDate, completed.startTime, completed.reminderAt, zone);
+            copy.reminderAt = ReminderPlanner.computeReminderAt(copy.dueDate, completed.startTime, offset, zone);
+        }
+        copy.createdAt = nowMillis;
+        copy.updatedAt = nowMillis;
+        return copy;
     }
 
     /**

@@ -22,6 +22,16 @@ public final class TaskValidator {
     public static TaskValidationResult validate(@Nullable String title, @Nullable String description,
                                                 @Nullable Integer dueDate, boolean reminderRequested,
                                                 @Nullable Long reminderAt, long nowMillis) {
+        return validate(title, description, dueDate, reminderRequested, reminderAt, nowMillis,
+                RecurrenceType.NONE, 1);
+    }
+
+    /** As above, and a repeating task needs a date and (for "every N days") a sensible N. */
+    @NonNull
+    public static TaskValidationResult validate(@Nullable String title, @Nullable String description,
+                                                @Nullable Integer dueDate, boolean reminderRequested,
+                                                @Nullable Long reminderAt, long nowMillis,
+                                                @NonNull RecurrenceType recurrence, int interval) {
         TaskValidationResult.TitleError titleError = null;
         String trimmedTitle = title == null ? "" : title.trim();
         if (trimmedTitle.isEmpty()) {
@@ -43,6 +53,14 @@ public final class TaskValidator {
                 reminderError = TaskValidationResult.ReminderError.IN_PAST;
             }
         }
-        return new TaskValidationResult(titleError, descriptionError, reminderError);
+        TaskValidationResult.RecurrenceError recurrenceError = null;
+        if (recurrence.isRepeating()) {
+            if (dueDate == null) {
+                recurrenceError = TaskValidationResult.RecurrenceError.NEEDS_DATE;
+            } else if (!RecurrenceRules.isValidInterval(recurrence, interval)) {
+                recurrenceError = TaskValidationResult.RecurrenceError.BAD_INTERVAL;
+            }
+        }
+        return new TaskValidationResult(titleError, descriptionError, reminderError, recurrenceError);
     }
 }

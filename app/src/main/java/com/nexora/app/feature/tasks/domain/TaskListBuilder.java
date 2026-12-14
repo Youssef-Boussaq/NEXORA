@@ -21,6 +21,7 @@ public final class TaskListBuilder {
         List<TaskEntity> selected = new ArrayList<>();
         for (TaskEntity task : all) {
             if (!matchesTab(task, query, today)) continue;
+            if (query.isSearching() && !TaskSearch.matches(task, query.search)) continue;
             if (query.categoryId != TaskQuery.ANY_CATEGORY && task.categoryId != query.categoryId) continue;
             if (query.status != null && task.status != query.status) continue;
             selected.add(task);
@@ -44,6 +45,9 @@ public final class TaskListBuilder {
     }
 
     private static boolean matchesTab(TaskEntity task, TaskQuery query, LocalDate today) {
+        if (query.isSearching()) {
+            return true; // a search looks at every task, whatever the tab
+        }
         // Cancelled tasks only appear in "All" or when explicitly filtered for.
         if (task.status == TaskStatus.CANCELLED && query.tab != TaskTab.ALL
                 && query.status != TaskStatus.CANCELLED) {

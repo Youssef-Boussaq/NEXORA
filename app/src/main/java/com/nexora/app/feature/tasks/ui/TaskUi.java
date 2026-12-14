@@ -9,6 +9,7 @@ import androidx.annotation.StringRes;
 
 import com.google.android.material.color.MaterialColors;
 import com.nexora.app.R;
+import com.nexora.app.feature.tasks.domain.RecurrenceType;
 import com.nexora.app.feature.tasks.domain.ReminderOffset;
 import com.nexora.app.feature.tasks.domain.TaskPriority;
 import com.nexora.app.feature.tasks.domain.TaskSort;
@@ -42,6 +43,17 @@ public final class TaskUi {
     }
 
     @StringRes
+    public static int recurrenceLabel(@NonNull RecurrenceType type) {
+        switch (type) {
+            case DAILY: return R.string.repeat_daily;
+            case WEEKDAYS: return R.string.repeat_weekdays;
+            case WEEKLY: return R.string.repeat_weekly;
+            case MONTHLY: return R.string.repeat_monthly;
+            case EVERY_N_DAYS: return R.string.repeat_every_n;
+            default: return R.string.repeat_none;
+        }
+    }
+
     public static int sortLabel(@NonNull TaskSort sort) {
         return sort == TaskSort.PRIORITY ? R.string.sort_priority : R.string.sort_deadline;
     }
