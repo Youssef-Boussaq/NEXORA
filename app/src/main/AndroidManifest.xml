@@ -51,6 +51,31 @@
                 android:resource="@xml/today_tasks_widget_info" />
         </receiver>
 
+        <!-- Home-screen widget: today's habits with a check box. -->
+        <receiver
+            android:name=".feature.habits.widget.TodayHabitsWidgetProvider"
+            android:exported="true"
+            android:label="@string/habits_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/today_habits_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".feature.habits.widget.HabitWidgetActionReceiver"
+            android:exported="false" />
+
+        <service
+            android:name=".feature.habits.widget.TodayHabitsWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
         <!-- Not exported: only the widget's own buttons may complete a task. -->
         <receiver
             android:name=".feature.tasks.widget.TaskWidgetActionReceiver"
@@ -60,6 +85,10 @@
             android:name=".feature.tasks.widget.TodayTasksWidgetService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <receiver
+            android:name=".core.notification.HabitReminderReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".core.notification.BootReceiver"

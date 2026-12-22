@@ -6,6 +6,13 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.Manifest;
+import android.os.Build;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
+import com.nexora.app.core.notification.ReminderPermissions;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -48,6 +55,13 @@ public class HabitEditorFragment extends Fragment {
     private HabitEditorViewModel viewModel;
     private boolean rendering;
     private HabitForm lastForm;
+
+    private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), granted -> {
+                if (!granted && binding != null) {
+                    Snackbar.make(binding.getRoot(), R.string.reminder_notifications_off, Snackbar.LENGTH_LONG).show();
+                }
+            });
 
     @Nullable
     @Override
@@ -163,7 +177,32 @@ public class HabitEditorFragment extends Fragment {
         binding.switchTarget.setOnCheckedChangeListener((button, checked) -> {
             if (!rendering) viewModel.setTargetEnabled(checked);
         });
+        binding.switchReminder.setOnCheckedChangeListener((button, checked) -> {
+            if (rendering) return;
+            viewModel.setReminderEnabled(checked);
+            if (checked) askForNotificationPermission();
+        });
+        binding.buttonReminderTime.setOnClickListener(v -> showReminderTimePicker());
         binding.buttonSave.setOnClickListener(v -> viewModel.save());
+    }
+
+    private void askForNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && !ReminderPermissions.canPostNotifications(requireContext())) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
+    }
+
+    private void showReminderTimePicker() {
+        int minutes = lastForm == null ? 20 * 60 : lastForm.reminderTime;
+        MaterialTimePicker picker = new MaterialTimePicker.Builder()
+                .setTimeFormat(android.text.format.DateFormat.is24HourFormat(requireContext())
+                        ? TimeFormat.CLOCK_24H : TimeFormat.CLOCK_12H)
+                .setHour(minutes / 60)
+                .setMinute(minutes % 60)
+                .setTitleText(R.string.habit_reminder_time)
+                .build();
+        picker.addOnPositiveButtonClickListener(v -> viewModel.setReminderTime(picker.getHour() * 60 + picker.getMinute()));
+        picker.show(getChildFragmentManager(), "habit_reminder_time");
     }
 
     private void render(@NonNull HabitForm form) {
@@ -188,6 +227,10 @@ public class HabitEditorFragment extends Fragment {
         binding.switchTarget.setChecked(form.targetEnabled);
         binding.targetRow.setVisibility(form.targetEnabled ? View.VISIBLE : View.GONE);
         renderStartDate(form);
+        binding.switchReminder.setChecked(form.reminderEnabled);
+        binding.buttonReminderTime.setVisibility(form.reminderEnabled ? View.VISIBLE : View.GONE);
+        binding.reminderHelp.setVisibility(form.reminderEnabled ? View.VISIBLE : View.GONE);
+        binding.buttonReminderTime.setText(DateFormats.time(requireContext(), form.reminderTime));
         rendering = false;
     }
 

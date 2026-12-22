@@ -229,6 +229,7 @@ public final class DefaultBackupRepository implements BackupRepository {
                 for (TaskEntity task : database.taskDao().getFutureReminders(clock.nowMillis())) {
                     if (task.reminderAt != null) reminders.schedule(task.id, task.reminderAt);
                 }
+                com.nexora.app.core.work.RescheduleRemindersWorker.enqueue(context); // habit reminders too
                 UserProfileEntity profile = database.userProfileDao().get();
                 themeMode = profile == null ? "SYSTEM" : profile.themeMode;
                 result = Result.success(null);

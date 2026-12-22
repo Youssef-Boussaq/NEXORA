@@ -73,6 +73,24 @@ public class HabitsViewModel extends ViewModel {
         });
     }
 
+    /** Adds several at once (up to the target) for a habit with a number goal. */
+    public void addAmount(@NonNull HabitRowModel row, int amount) {
+        LocalDate day = today.getValue();
+        if (day == null || amount < 1) {
+            return;
+        }
+        if (row.habit.isArchived || !row.scheduledToday) {
+            messages.setValue(new Event<>(R.string.habit_not_due_today));
+            return;
+        }
+        int next = Math.min(row.habit.targetCount, row.todayCount + amount);
+        repository.setCompletionCount(row.habit.id, (int) day.toEpochDay(), next, result -> {
+            if (!result.isSuccess()) {
+                messages.setValue(new Event<>(R.string.error_generic));
+            }
+        });
+    }
+
     public void setArchived(long habitId, boolean archived) {
         repository.setArchived(habitId, archived, result ->
                 messages.setValue(new Event<>(!result.isSuccess() ? R.string.error_generic

@@ -160,6 +160,7 @@ public class BackupRestoreTest {
         habit.startDate = (int) container.clock().today().minusDays(5).toEpochDay();
         habit.createdAt = 1L;
         habit.updatedAt = 2L;
+        habit.reminderTime = 450;
         habit.id = container.database().habitDao().insert(habit);
         for (int i = 0; i < 3; i++) {
             HabitCompletionEntity completion = new HabitCompletionEntity();
@@ -167,6 +168,7 @@ public class BackupRestoreTest {
             completion.date = (int) container.clock().today().minusDays(i).toEpochDay();
             completion.count = 1;
             completion.completedAt = 5L + i;
+            completion.note = i == 0 ? "good day" : "";
             container.database().habitDao().upsertCompletion(completion);
         }
 
@@ -228,6 +230,10 @@ public class BackupRestoreTest {
 
         assertEquals(3, countRows("habit_completion"));
         assertEquals(1, countRows("habit"));
+        com.nexora.app.feature.habits.data.HabitEntity restoredHabit = container.database().habitDao().getAll().get(0);
+        assertEquals(Integer.valueOf(450), restoredHabit.reminderTime);
+        assertEquals("good day", container.database().habitDao().getCompletion(restoredHabit.id,
+                (int) container.clock().today().toEpochDay()).note);
         assertEquals(1, countRows("budget"));
         assertEquals(12_345L, container.database().financeDao().getTransaction(
                 firstId("transactions")).amountMinor);
@@ -398,6 +404,8 @@ public class BackupRestoreTest {
         BackupSnapshot old = open(file, null);
         // what a version-4 backup looked like: no checklist table, none of the new task columns
         old.tables.remove("subtask");
+        for (java.util.Map<String, Object> row : old.tables.get("habit")) row.remove("reminderTime"); // before habit reminders
+        for (java.util.Map<String, Object> row : old.tables.get("habit_completion")) row.remove("note"); // and notes
         for (java.util.Map<String, Object> row : old.tables.get("task")) {
             for (String column : new String[]{"tags", "recurrenceType", "recurrenceInterval", "recurrenceAnchorDay", "recurrenceSeries"}) {
                 row.remove(column);
@@ -410,6 +418,9 @@ public class BackupRestoreTest {
         assertEquals(1, task.recurrenceInterval);
         assertEquals("", task.recurrenceSeries);
         assertEquals(0, container.database().subtaskDao().getForTask(task.id).size());
+        com.nexora.app.feature.habits.data.HabitEntity habit = container.database().habitDao().getAll().get(0);
+        assertEquals(null, habit.reminderTime);
+        assertEquals("", container.database().habitDao().getCompletion(habit.id, (int) container.clock().today().toEpochDay()).note);
     }
 
     @Test
@@ -486,13 +497,13 @@ public class BackupRestoreTest {
     public void theBackupFile_hasTheDocumentedShape() throws Exception {
         fillSampleData();
         String file = new String(backupTo(null).toByteArray(), StandardCharsets.UTF_8);
-        assertTrue(file.startsWith("{\"format\":\"nexora-backup\",\"formatVersion\":1,\"dbVersion\":5,"));
+        assertTrue(file.startsWith("{\"format\":\"nexora-backup\",\"formatVersion\":1,\"dbVersion\":6,"));
         for (String table : BackupSnapshot.TABLES) {
             assertTrue("table " + table, file.contains("\"" + table + "\":["));
         }
         try {
             BackupSnapshot back = open(file, null);
-            assertEquals(5, back.dbVersion);
+            assertEquals(6, back.dbVersion);
         } catch (AssertionError e) {
             fail("the file just written could not be read: " + e.getMessage());
         }

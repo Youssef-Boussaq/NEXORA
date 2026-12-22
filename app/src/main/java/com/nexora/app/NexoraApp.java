@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 
 import com.nexora.app.core.notification.NotificationChannels;
 import com.nexora.app.di.AppContainer;
+import com.nexora.app.feature.habits.widget.TodayHabitsWidgetProvider;
 import com.nexora.app.feature.tasks.widget.TodayTasksWidgetProvider;
 
 public class NexoraApp extends Application {
@@ -20,6 +21,7 @@ public class NexoraApp extends Application {
         container = new AppContainer(this);
         container.themeStore().applySaved(); // before the first activity, so there is no theme flash
         TodayTasksWidgetProvider.keepUpToDate(this, container);
+        TodayHabitsWidgetProvider.keepUpToDate(this, container);
     }
 
     @NonNull

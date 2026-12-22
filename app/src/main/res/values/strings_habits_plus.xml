@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reminder -->
+    <string name="channel_habit_reminders_name">Habit reminders</string>
+    <string name="channel_habit_reminders_description">A daily nudge for habits that have a reminder</string>
+    <string name="notification_habit_reminder_text">Time for your habit.</string>
+    <string name="habit_reminder_switch">Daily reminder</string>
+    <string name="habit_reminder_time">Reminder time</string>
+    <string name="habit_reminder_help">It rings only on the days the habit is due, and not once it is done.</string>
+
+    <!-- Amount for habits with a number goal -->
+    <string name="habit_add_amount_title">Add progress</string>
+    <string name="habit_add_amount_message">%1$d of %2$d %3$s so far. How many did you add?</string>
+    <string name="habit_amount_hint">Amount</string>
+    <string name="habit_amount_add">Add</string>
+    <string name="habit_amount_invalid">Enter a whole number, 1 or more.</string>
+    <string name="habit_amount_hold_hint">Press and hold to add several at once</string>
+
+    <!-- Notes -->
+    <string name="habit_note_title">Note for %1$s</string>
+    <string name="habit_note_hint">What happened that day?</string>
+    <string name="habit_note_needs_checkin">Mark the day as done first, then add a note.</string>
+    <string name="habit_note_too_long">Use at most 200 characters.</string>
+    <string name="habit_note_saved">Note saved</string>
+    <string name="habit_notes_title">Notes</string>
+    <string name="habit_notes_empty">Press and hold a day you did the habit to add a note.</string>
+
+    <!-- Year view -->
+    <string name="habit_year_title">Past year</string>
+    <string name="habit_year_description">Past year: %1$d of %2$d due days done.</string>
+
+    <!-- Habits widget -->
+    <string name="habits_widget_name">Today\'s habits</string>
+    <string name="habits_widget_title">Habits</string>
+    <string name="habits_widget_description">Today\'s habits with a check box to add progress.</string>
+    <string name="habits_widget_empty">No habits left for today</string>
+    <string name="habits_widget_progress">%1$d of %2$d</string>
+</resources>

@@ -6,7 +6,9 @@ import androidx.lifecycle.LiveData;
 import com.nexora.app.core.common.Result;
 import com.nexora.app.core.common.ResultCallback;
 import com.nexora.app.core.concurrency.AppExecutors;
+import com.nexora.app.core.notification.HabitReminderScheduler;
 import com.nexora.app.core.time.Clock;
+import com.nexora.app.feature.habits.domain.HabitReminderPlanner;
 import com.nexora.app.feature.habits.domain.HabitRules;
 
 import java.util.List;
@@ -18,11 +20,14 @@ public final class DefaultHabitRepository implements HabitRepository {
     private final HabitDao dao;
     private final AppExecutors executors;
     private final Clock clock;
+    private final HabitReminderScheduler reminders;
 
-    public DefaultHabitRepository(@NonNull HabitDao dao, @NonNull AppExecutors executors, @NonNull Clock clock) {
+    public DefaultHabitRepository(@NonNull HabitDao dao, @NonNull AppExecutors executors, @NonNull Clock clock,
+                                  @NonNull HabitReminderScheduler reminders) {
         this.dao = dao;
         this.executors = executors;
         this.clock = clock;
+        this.reminders = reminders;
     }
 
     @NonNull
@@ -57,6 +62,7 @@ public final class DefaultHabitRepository implements HabitRepository {
             } else {
                 dao.update(copy);
             }
+            syncReminder(copy);
             return copy.id;
         }, callback);
     }
@@ -70,6 +76,7 @@ public final class DefaultHabitRepository implements HabitRepository {
             habit.archivedAt = archived ? now : null;
             habit.updatedAt = now;
             dao.update(habit);
+            syncReminder(habit); // archiving stops the reminder, restoring brings it back
             return null;
         }, callback);
     }
@@ -77,6 +84,7 @@ public final class DefaultHabitRepository implements HabitRepository {
     @Override
     public void delete(long id, @NonNull ResultCallback<Void> callback) {
         run(() -> {
+            reminders.cancel(id);
             dao.deleteById(id); // the completion history is removed by the foreign key cascade
             return null;
         }, callback);
@@ -99,9 +107,64 @@ public final class DefaultHabitRepository implements HabitRepository {
             record.date = epochDay;
             record.count = capped;
             record.completedAt = clock.nowMillis();
+            HabitCompletionEntity existing = dao.getCompletion(habitId, epochDay);
+            record.note = existing == null ? "" : existing.note; // the upsert replaces the row: keep its note
             dao.upsertCompletion(record);
             return null;
         }, callback);
+    }
+
+    @Override
+    public void setNote(long habitId, int epochDay, @NonNull String note, @NonNull ResultCallback<Void> callback) {
+        String text = note.trim();
+        run(() -> {
+            if (text.length() > HabitRules.MAX_NOTE_LENGTH) {
+                throw new IllegalArgumentException("The note is too long");
+            }
+            if (dao.updateNote(habitId, epochDay, text) == 0) {
+                throw new IllegalStateException("There is no check-in on that day");
+            }
+            return null;
+        }, callback);
+    }
+
+    @Override
+    public HabitEntity getHabitBlocking(long id) {
+        return dao.getById(id);
+    }
+
+    @Override
+    public int getCompletionCountBlocking(long habitId, int epochDay) {
+        HabitCompletionEntity record = dao.getCompletion(habitId, epochDay);
+        return record == null ? 0 : record.count;
+    }
+
+    @NonNull
+    @Override
+    public List<HabitEntity> getActiveWithReminderBlocking() {
+        return dao.getActiveWithReminder();
+    }
+
+    @NonNull
+    @Override
+    public List<HabitEntity> getAllHabitsBlocking() {
+        return dao.getAll();
+    }
+
+    @NonNull
+    @Override
+    public List<HabitCompletionEntity> getAllCompletionsBlocking() {
+        return dao.getAllCompletions();
+    }
+
+    /** Schedules the next reminder of an active habit that has one, and cancels it otherwise. */
+    private void syncReminder(HabitEntity habit) {
+        Long at = HabitReminderPlanner.nextReminderAt(habit, clock.nowMillis(), clock.zone());
+        if (at == null) {
+            reminders.cancel(habit.id);
+        } else {
+            reminders.schedule(habit.id, at);
+        }
     }
 
     private HabitEntity requireHabit(long id) {

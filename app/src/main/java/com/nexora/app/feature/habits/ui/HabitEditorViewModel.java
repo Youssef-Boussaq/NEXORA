@@ -155,6 +155,22 @@ public class HabitEditorViewModel extends ViewModel {
         }
     }
 
+    public void setReminderEnabled(boolean enabled) {
+        HabitForm f = copyForm();
+        if (f.reminderEnabled != enabled) {
+            f.reminderEnabled = enabled;
+            publish(f);
+        }
+    }
+
+    public void setReminderTime(int minutes) {
+        HabitForm f = copyForm();
+        if (f.reminderTime != minutes) {
+            f.reminderTime = minutes;
+            publish(f);
+        }
+    }
+
     public void setStartDate(int epochDay) {
         HabitForm f = copyForm();
         if (f.startDate != epochDay) {
@@ -185,6 +201,7 @@ public class HabitEditorViewModel extends ViewModel {
         entity.targetCount = f.targetEnabled && f.targetCount != null ? f.targetCount : 1;
         entity.targetUnit = f.targetEnabled ? f.targetUnit.trim() : "";
         entity.startDate = f.startDate;
+        entity.reminderTime = f.reminderEnabled ? f.reminderTime : null;
 
         busy = true;
         repository.save(entity, result -> {
@@ -248,6 +265,10 @@ public class HabitEditorViewModel extends ViewModel {
         f.targetCount = habit.targetCount;
         f.targetUnit = habit.targetUnit;
         f.startDate = habit.startDate;
+        f.reminderEnabled = habit.reminderTime != null;
+        if (habit.reminderTime != null) {
+            f.reminderTime = habit.reminderTime;
+        }
         return f;
     }
 

@@ -6,6 +6,13 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.nexora.app.core.time.DateFormats;
+import com.nexora.app.databinding.DialogHabitTextBinding;
+import com.nexora.app.feature.habits.domain.DayState;
+import com.nexora.app.feature.habits.domain.HabitRules;
+import com.nexora.app.feature.habits.domain.YearHeatmap;
+import java.time.LocalDate;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -64,9 +71,17 @@ public class HabitDetailFragment extends Fragment {
         });
 
         buildWeekdayHeader();
-        calendarAdapter = new CalendarDayAdapter(cell -> {
-            if (latest != null && latest.habit != null && cell.date != null) {
-                viewModel.onDayTapped(cell.date, latest.habit, cell.count);
+        calendarAdapter = new CalendarDayAdapter(new CalendarDayAdapter.OnDayClickListener() {
+            @Override
+            public void onDayClicked(@NonNull HabitStatsCalculator.CalendarCell cell) {
+                if (latest != null && latest.habit != null && cell.date != null) {
+                    viewModel.onDayTapped(cell.date, latest.habit, cell.count);
+                }
+            }
+
+            @Override
+            public void onDayLongClicked(@NonNull HabitStatsCalculator.CalendarCell cell) {
+                if (cell.date != null) showNoteDialog(cell.date, cell.count);
             }
         });
         binding.calendar.setLayoutManager(new GridLayoutManager(requireContext(), 7));
@@ -116,6 +131,9 @@ public class HabitDetailFragment extends Fragment {
         binding.buttonNextMonth.setEnabled(state.canGoNext);
         binding.buttonNextMonth.setAlpha(state.canGoNext ? 1f : 0.35f);
         calendarAdapter.submit(state.cells);
+        binding.yearHeatmap.setGrid(state.year);
+        binding.yearHeatmap.setContentDescription(yearDescription(state));
+        binding.notesList.setText(notesText(state));
     }
 
     /** One spoken sentence for the seven-dot strip, e.g. "Last 7 days: Mon done, Tue missed, …". */
@@ -127,6 +145,63 @@ public class HabitDetailFragment extends Fragment {
             sb.append(i < state.lastSevenDays.size() - 1 ? ", " : ".");
         }
         return sb.toString();
+    }
+
+    private String yearDescription(@NonNull HabitDetailViewModel.State state) {
+        int done = 0;
+        int due = 0;
+        for (YearHeatmap.Cell[] week : state.year) {
+            for (YearHeatmap.Cell cell : week) {
+                if (cell.state == DayState.DONE) {
+                    done++;
+                    due++;
+                } else if (cell.state == DayState.PARTIAL || cell.state == DayState.MISSED) {
+                    due++;
+                }
+            }
+        }
+        return getString(R.string.habit_year_description, done, due);
+    }
+
+    /** The latest notes, newest first, one per line. */
+    private String notesText(@NonNull HabitDetailViewModel.State state) {
+        if (state.notes.isEmpty()) {
+            return getString(R.string.habit_notes_empty);
+        }
+        java.util.List<Integer> days = new java.util.ArrayList<>(state.notes.keySet());
+        java.util.Collections.sort(days, java.util.Collections.reverseOrder());
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < Math.min(10, days.size()); i++) {
+            if (i > 0) text.append('\n');
+            text.append(DateFormats.fullDate(requireContext(), LocalDate.ofEpochDay(days.get(i)), state.today))
+                    .append(": ").append(state.notes.get(days.get(i)));
+        }
+        return text.toString();
+    }
+
+    /** Press and hold a day: write or change its note (only days with progress have one). */
+    private void showNoteDialog(@NonNull LocalDate date, int count) {
+        if (count <= 0) {
+            viewModel.saveNote(date, count, ""); // tells the user to mark the day first
+            return;
+        }
+        DialogHabitTextBinding dialog = DialogHabitTextBinding.inflate(getLayoutInflater());
+        dialog.dialogMessage.setVisibility(View.GONE);
+        dialog.layoutInput.setHint(R.string.habit_note_hint);
+        dialog.inputValue.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        dialog.inputValue.setFilters(new android.text.InputFilter[]{
+                new android.text.InputFilter.LengthFilter(HabitRules.MAX_NOTE_LENGTH)});
+        String existing = latest == null ? null : latest.notes.get((int) date.toEpochDay());
+        dialog.inputValue.setText(existing == null ? "" : existing);
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.habit_note_title,
+                        DateFormats.fullDate(requireContext(), date, latest == null ? date : latest.today)))
+                .setView(dialog.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_save, (d, which) ->
+                        viewModel.saveNote(date, count, String.valueOf(dialog.inputValue.getText())))
+                .show();
     }
 
     /** The Monday-first weekday letters above the calendar grid. */

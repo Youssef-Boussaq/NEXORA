@@ -1,5 +1,7 @@
 package com.nexora.app.feature.habits.data;
 
+import androidx.annotation.NonNull;
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
 import androidx.room.Index;
@@ -32,4 +34,9 @@ public class HabitCompletionEntity {
 
     /** When the record was written, in epoch milliseconds. */
     public long completedAt;
+
+    /** A short note about that day, or empty. */
+    @NonNull
+    @ColumnInfo(defaultValue = "''")
+    public String note = "";
 }

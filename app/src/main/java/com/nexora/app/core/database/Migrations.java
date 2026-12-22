@@ -157,6 +157,15 @@ public final class Migrations {
         }
     };
 
+    /** v5 → v6 (Phase 13): a reminder time on habits and a note on check-ins. */
+    public static final Migration MIGRATION_5_6 = new Migration(5, 6) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `habit` ADD COLUMN `reminderTime` INTEGER");
+            db.execSQL("ALTER TABLE `habit_completion` ADD COLUMN `note` TEXT NOT NULL DEFAULT ''");
+        }
+    };
+
     /** Every migration, in order. Declared last so it can reference the constants above. Used by the app and the migration tests. */
-    public static final Migration[] ALL = {MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5};
+    public static final Migration[] ALL = {MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6};
 }

@@ -60,6 +60,19 @@ public class DefaultHabitRepositoryTest {
         @Override public long upsertCompletion(HabitCompletionEntity c) { completions.put(key(c.habitId, c.date), c); return 1; }
         @Override public int deleteCompletion(long habitId, int date) { return completions.remove(key(habitId, date)) == null ? 0 : 1; }
         @Override public HabitCompletionEntity getCompletion(long habitId, int date) { return completions.get(key(habitId, date)); }
+        @Override public List<HabitEntity> getAll() { return new ArrayList<>(habits.values()); }
+        @Override public List<HabitCompletionEntity> getAllCompletions() { return new ArrayList<>(completions.values()); }
+        @Override public List<HabitEntity> getActiveWithReminder() {
+            List<HabitEntity> out = new ArrayList<>();
+            for (HabitEntity h : habits.values()) if (!h.isArchived && h.reminderTime != null) out.add(h.copy());
+            return out;
+        }
+        @Override public int updateNote(long habitId, int date, String note) {
+            HabitCompletionEntity c = completions.get(key(habitId, date));
+            if (c == null) return 0;
+            c.note = note;
+            return 1;
+        }
         @Override public int countCompletions(long habitId) {
             int n = 0;
             for (HabitCompletionEntity c : completions.values()) if (c.habitId == habitId) n++;
@@ -67,6 +80,15 @@ public class DefaultHabitRepositoryTest {
         }
     }
 
+    /** Remembers which alarms were set and cancelled. */
+    private static final class RecordingHabitScheduler implements com.nexora.app.core.notification.HabitReminderScheduler {
+        final Map<Long, Long> scheduled = new HashMap<>();
+        final List<Long> cancelled = new ArrayList<>();
+        @Override public void schedule(long habitId, long triggerAtMillis) { scheduled.put(habitId, triggerAtMillis); }
+        @Override public void cancel(long habitId) { scheduled.remove(habitId); cancelled.add(habitId); }
+    }
+
+    private RecordingHabitScheduler scheduler;
     private InMemoryHabitDao dao;
     private FakeClock clock;
     private DefaultHabitRepository repository;
@@ -75,7 +97,8 @@ public class DefaultHabitRepositoryTest {
     public void setUp() {
         dao = new InMemoryHabitDao();
         clock = FakeClock.mondayMorning(); // 2026-03-16
-        repository = new DefaultHabitRepository(dao, new AppExecutors(new DirectExecutorService(), Runnable::run), clock);
+        scheduler = new RecordingHabitScheduler();
+        repository = new DefaultHabitRepository(dao, new AppExecutors(new DirectExecutorService(), Runnable::run), clock, scheduler);
     }
 
     private HabitEntity newHabit(String name) {
@@ -223,5 +246,123 @@ public class DefaultHabitRepositoryTest {
         Result<?>[] outcome = new Result<?>[1];
         repository.loadHabit(5, r -> outcome[0] = r);
         assertFalse(outcome[0].isSuccess());
+    }
+
+    // ---- reminders and notes (Phase 13) ----
+
+    private long reminderAt(int dayOffset, int hour, int minute) {
+        return java.time.LocalDate.of(2026, 3, 16).plusDays(dayOffset).atTime(hour, minute)
+                .atZone(java.time.ZoneId.of("Africa/Casablanca")).toInstant().toEpochMilli();
+    }
+
+    @Test
+    public void aHabitWithAReminder_getsItsNextAlarm() {
+        HabitEntity habit = newHabit("Read");
+        habit.reminderTime = 20 * 60;
+        long id = save(habit);
+        assertEquals(Long.valueOf(reminderAt(0, 20, 0)), scheduler.scheduled.get(id)); // today 20:00, it is 09:00
+    }
+
+    @Test
+    public void savingWithoutAReminder_cancelsTheAlarm() {
+        HabitEntity habit = newHabit("Read");
+        habit.reminderTime = 20 * 60;
+        long id = save(habit);
+        HabitEntity edited = dao.getById(id);
+        edited.reminderTime = null;
+        save(edited);
+        assertTrue(scheduler.cancelled.contains(id));
+        assertTrue(!scheduler.scheduled.containsKey(id));
+    }
+
+    @Test
+    public void archivingStopsTheReminder_andRestoringBringsItBack() {
+        HabitEntity habit = newHabit("Read");
+        habit.reminderTime = 20 * 60;
+        long id = save(habit);
+        repository.setArchived(id, true, r -> assertTrue(r.isSuccess()));
+        assertTrue(!scheduler.scheduled.containsKey(id));
+        repository.setArchived(id, false, r -> assertTrue(r.isSuccess()));
+        assertEquals(Long.valueOf(reminderAt(0, 20, 0)), scheduler.scheduled.get(id));
+    }
+
+    @Test
+    public void deletingAHabit_cancelsItsAlarm() {
+        HabitEntity habit = newHabit("Read");
+        habit.reminderTime = 20 * 60;
+        long id = save(habit);
+        repository.delete(id, r -> assertTrue(r.isSuccess()));
+        assertTrue(scheduler.cancelled.contains(id));
+        assertTrue(!scheduler.scheduled.containsKey(id));
+    }
+
+    @Test
+    public void aWeeklyHabit_isScheduledForItsNextDay() {
+        HabitEntity habit = newHabit("Gym");
+        habit.frequencyType = com.nexora.app.feature.habits.domain.HabitFrequency.WEEKLY_DAYS;
+        habit.daysOfWeekMask = com.nexora.app.feature.habits.domain.HabitSchedule.dayBit(java.time.DayOfWeek.WEDNESDAY);
+        habit.reminderTime = 7 * 60;
+        long id = save(habit);
+        assertEquals(Long.valueOf(reminderAt(2, 7, 0)), scheduler.scheduled.get(id)); // Wednesday
+    }
+
+    @Test
+    public void aNote_needsACheckIn_isTrimmed_andSurvivesChangingTheCount() {
+        long id = save(newHabit("Water"));
+        HabitEntity water = dao.getById(id);
+        water.targetCount = 3;
+        save(water);
+        int day = (int) TODAY_EPOCH;
+
+        Result<?>[] out = new Result<?>[1];
+        repository.setNote(id, day, "no record yet", r -> out[0] = r);
+        assertTrue(!out[0].isSuccess()); // a note belongs to a check-in
+
+        assertTrue(record(id, day, 1).isSuccess());
+        repository.setNote(id, day, "  felt good  ", r -> out[0] = r);
+        assertTrue(out[0].isSuccess());
+        assertEquals("felt good", dao.getCompletion(id, day).note);
+
+        assertTrue(record(id, day, 2).isSuccess()); // more progress replaces the row...
+        assertEquals("felt good", dao.getCompletion(id, day).note); // ...but not the note
+        assertEquals(2, dao.getCompletion(id, day).count);
+
+        repository.setNote(id, day, "", r -> out[0] = r); // empty text clears it
+        assertEquals("", dao.getCompletion(id, day).note);
+    }
+
+    @Test
+    public void aNoteThatIsTooLong_isRefused() {
+        long id = save(newHabit("Read"));
+        record(id, (int) TODAY_EPOCH, 1);
+        Result<?>[] out = new Result<?>[1];
+        repository.setNote(id, (int) TODAY_EPOCH, new String(new char[201]).replace((char) 0, (char) 120), r -> out[0] = r);
+        assertTrue(!out[0].isSuccess());
+        assertEquals("", dao.getCompletion(id, (int) TODAY_EPOCH).note);
+    }
+
+    @Test
+    public void clearingAnEntry_removesItsNoteToo() {
+        long id = save(newHabit("Read"));
+        record(id, (int) TODAY_EPOCH, 1);
+        repository.setNote(id, (int) TODAY_EPOCH, "x", r -> { });
+        record(id, (int) TODAY_EPOCH, 0);
+        assertNull(dao.getCompletion(id, (int) TODAY_EPOCH));
+    }
+
+    @Test
+    public void theBlockingReads_serveTheReceiverAndTheWidget() {
+        HabitEntity habit = newHabit("Read");
+        habit.reminderTime = 600;
+        long id = save(habit);
+        long plain = save(newHabit("Plain"));
+        record(id, (int) TODAY_EPOCH, 1);
+        assertEquals("Read", repository.getHabitBlocking(id).name);
+        assertNull(repository.getHabitBlocking(999));
+        assertEquals(1, repository.getCompletionCountBlocking(id, (int) TODAY_EPOCH));
+        assertEquals(0, repository.getCompletionCountBlocking(plain, (int) TODAY_EPOCH));
+        assertEquals(1, repository.getActiveWithReminderBlocking().size());
+        assertEquals(2, repository.getAllHabitsBlocking().size());
+        assertEquals(1, repository.getAllCompletionsBlocking().size());
     }
 }

@@ -92,3 +92,8 @@ Report failures with the test name and assertion message only; read the full rep
 - `TasksPlusFlowTest` drives the editor (repeat, checklist, tags), search and the list; editor parts below the fold are checked with `waitForVisible` (visibility only) then `scrollTo`.
 - `TaskWidgetTest` builds the widget with `TodayTasksWidgetProvider.build`, reads rows through `TodayTasksWidgetService.Factory`, inflates them with `RemoteViews.apply`, and sends the real broadcast to the action receiver. A widget with no adapter shows its empty view, not the list.
 - Repository rules for repeats use `DefaultTaskRepositoryTest` (in-memory DAOs, `TransactionRunner.direct()`).
+
+## Habits+ tests (Phase 13)
+- `HabitReminderPipelineTest`: sends the real broadcast to `HabitReminderReceiver` and checks notification, quiet cases (done today, archived, not due, deleted) and that the next alarm exists (PendingIntent with `FLAG_NO_CREATE`, request code `habitId + 1_000_000`).
+- `HabitWidgetTest` / `TaskWidgetTest`: rows via the service `Factory`, `RemoteViews.apply` for inflation, real broadcasts for the check boxes. `everyWidgetLayout_inflatesAsRemoteViews` catches layouts a launcher would refuse ("Couldn't add widget").
+- On a simple habit `longClick()` still counts as a tap (Android behaviour without a hold action).

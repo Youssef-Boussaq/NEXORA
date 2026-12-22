@@ -39,4 +39,26 @@ public interface HabitRepository {
      * in the future.
      */
     void setCompletionCount(long habitId, int epochDay, int count, @NonNull ResultCallback<Void> callback);
+
+    /**
+     * Sets the note of a check-in (empty text removes it). Fails when the day has no progress recorded:
+     * a note belongs to a check-in.
+     */
+    void setNote(long habitId, int epochDay, @NonNull String note, @NonNull ResultCallback<Void> callback);
+
+    /** Blocking reads for receivers, workers and the widget. Never call on the main thread. */
+    @androidx.annotation.Nullable
+    HabitEntity getHabitBlocking(long id);
+
+    /** How many times the habit was done on a day (0 when there is no record). */
+    int getCompletionCountBlocking(long habitId, int epochDay);
+
+    @NonNull
+    List<HabitEntity> getActiveWithReminderBlocking();
+
+    @NonNull
+    List<HabitEntity> getAllHabitsBlocking();
+
+    @NonNull
+    List<HabitCompletionEntity> getAllCompletionsBlocking();
 }

@@ -196,6 +196,34 @@ public class MigrationTest {
         }
     }
 
+    @Test
+    public void migrate5To6_keepsHabits_withNoReminder_andAddsTheCheckInNote() throws Exception {
+        SQLiteDatabase v5 = SchemaDatabaseFactory.create(context, TEST_DB, 5);
+        v5.execSQL("INSERT INTO habit (id, uuid, name, description, category, frequencyType, daysOfWeekMask, "
+                + "intervalDays, targetCount, targetUnit, startDate, isArchived, archivedAt, createdAt, updatedAt) "
+                + "VALUES (1, 'h1', 'Old habit', '', 'HEALTH', 'DAILY', 0, 1, 1, '', 20000, 0, NULL, 1, 1)");
+        v5.execSQL("INSERT INTO habit_completion (id, habitId, date, count, completedAt) VALUES (1, 1, 20001, 1, 5)");
+        v5.close();
+
+        NexoraDatabase db = open();
+        try {
+            db.getOpenHelper().getWritableDatabase();
+            assertEquals("Old habit", db.habitDao().getById(1).name);
+            assertEquals(null, db.habitDao().getById(1).reminderTime); // existing habits have no reminder
+            assertEquals("", db.habitDao().getCompletion(1, 20001).note);
+
+            HabitEntity habit = db.habitDao().getById(1);
+            habit.reminderTime = 450;
+            db.habitDao().update(habit);
+            assertEquals(Integer.valueOf(450), db.habitDao().getById(1).reminderTime);
+            assertEquals(1, db.habitDao().updateNote(1, 20001, "felt good"));
+            assertEquals("felt good", db.habitDao().getCompletion(1, 20001).note);
+            assertEquals(0, db.habitDao().updateNote(1, 29999, "no record that day"));
+        } finally {
+            db.close();
+        }
+    }
+
     /** Finance tables accept data, enforce the category foreign key, and keep one budget per category and month. */
     private static void assertFinanceTablesWork(NexoraDatabase db) {
         FinanceCategoryEntity category = db.financeDao().getCategories().get(0);

@@ -40,6 +40,25 @@ public final class FakeHabitRepository implements HabitRepository {
         completions.setValue(list);
     }
 
+    public final List<String> notes = new ArrayList<>();
+
+    @Override
+    public void setNote(long habitId, int epochDay, @NonNull String note, @NonNull ResultCallback<Void> callback) {
+        if (failNextWrite) {
+            failNextWrite = false;
+            callback.onResult(Result.failure(new RuntimeException("boom")));
+            return;
+        }
+        notes.add(habitId + ":" + epochDay + ":" + note);
+        callback.onResult(Result.success(null));
+    }
+
+    @androidx.annotation.Nullable @Override public HabitEntity getHabitBlocking(long id) { return null; }
+    @Override public int getCompletionCountBlocking(long habitId, int epochDay) { return 0; }
+    @NonNull @Override public List<HabitEntity> getActiveWithReminderBlocking() { return new ArrayList<>(); }
+    @NonNull @Override public List<HabitEntity> getAllHabitsBlocking() { return new ArrayList<>(); }
+    @NonNull @Override public List<HabitCompletionEntity> getAllCompletionsBlocking() { return new ArrayList<>(); }
+
     @NonNull @Override public LiveData<List<HabitEntity>> observeHabits() { return habits; }
 
     @NonNull @Override public LiveData<List<HabitCompletionEntity>> observeCompletions() { return completions; }

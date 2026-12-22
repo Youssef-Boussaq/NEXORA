@@ -24,6 +24,9 @@ public final class HabitForm {
     @Nullable public Integer targetCount = 1;
     @NonNull public String targetUnit = "";
     public int startDate;
+    public boolean reminderEnabled;
+    /** Minutes since midnight. */
+    public int reminderTime = 20 * 60;
 
     @NonNull
     public HabitForm copy() {
@@ -38,6 +41,8 @@ public final class HabitForm {
         c.targetCount = targetCount;
         c.targetUnit = targetUnit;
         c.startDate = startDate;
+        c.reminderEnabled = reminderEnabled;
+        c.reminderTime = reminderTime;
         return c;
     }
 }

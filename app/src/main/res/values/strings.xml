@@ -117,7 +117,7 @@
     <string name="habit_progress_summary">%1$d of %2$d due days done</string>
     <string name="habit_previous_month">Previous month</string>
     <string name="habit_next_month">Next month</string>
-    <string name="habit_calendar_hint">Tap a day to mark it done or clear it.</string>
+    <string name="habit_calendar_hint">Tap a day to mark it done or clear it. Press and hold a done day to add a note.</string>
     <string name="habit_day_not_editable">That day cannot be changed.</string>
 
     <!-- Tasks: planner -->

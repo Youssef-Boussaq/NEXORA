@@ -7,7 +7,9 @@ import androidx.annotation.NonNull;
 import com.nexora.app.core.concurrency.AppExecutors;
 import com.nexora.app.core.database.NexoraDatabase;
 import com.nexora.app.core.database.TransactionRunner;
+import com.nexora.app.core.notification.AlarmHabitReminderScheduler;
 import com.nexora.app.core.notification.AlarmReminderScheduler;
+import com.nexora.app.core.notification.HabitReminderScheduler;
 import com.nexora.app.core.notification.BudgetNotifications;
 import com.nexora.app.core.notification.ReminderScheduler;
 import com.nexora.app.core.time.Clock;
@@ -43,6 +45,7 @@ public final class AppContainer {
     private final NexoraDatabase database;
     private final TodayLiveData today;
     private final ReminderScheduler reminderScheduler;
+    private final HabitReminderScheduler habitReminderScheduler;
     private final TaskRepository taskRepository;
     private final HabitRepository habitRepository;
     private final FinanceRepository financeRepository;
@@ -59,10 +62,11 @@ public final class AppContainer {
         this.database = NexoraDatabase.create(app);
         this.today = new TodayLiveData(app, clock);
         this.reminderScheduler = new AlarmReminderScheduler(app);
+        this.habitReminderScheduler = new AlarmHabitReminderScheduler(app);
         this.taskRepository = new DefaultTaskRepository(
                 database.taskDao(), database.taskCategoryDao(), database.subtaskDao(), executors, clock,
                 reminderScheduler, TransactionRunner.of(database));
-        this.habitRepository = new DefaultHabitRepository(database.habitDao(), executors, clock);
+        this.habitRepository = new DefaultHabitRepository(database.habitDao(), executors, clock, habitReminderScheduler);
         this.financeRepository = new DefaultFinanceRepository(database.financeDao(), database.userProfileDao(),
                 executors, clock, new BudgetNotifications(app));
         this.themeStore = new ThemeStore(app);
@@ -114,6 +118,11 @@ public final class AppContainer {
     @NonNull
     public ReminderScheduler reminderScheduler() {
         return reminderScheduler;
+    }
+
+    @NonNull
+    public HabitReminderScheduler habitReminderScheduler() {
+        return habitReminderScheduler;
     }
 
     @NonNull

@@ -16,6 +16,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.nexora.app.NexoraApp;
 import com.nexora.app.R;
+import com.nexora.app.databinding.DialogHabitTextBinding;
 import com.nexora.app.databinding.FragmentHabitsBinding;
 import com.nexora.app.di.ViewModelFactory;
 import com.nexora.app.feature.habits.domain.HabitRowModel;
@@ -104,6 +105,38 @@ public class HabitsFragment extends Fragment implements HabitListAdapter.Listene
         Bundle args = new Bundle();
         args.putLong("habitId", row.habit.id);
         NavHostFragment.findNavController(this).navigate(R.id.habitDetailFragment, args);
+    }
+
+    @Override
+    public void onCheckLongPressed(@NonNull HabitRowModel row) {
+        DialogHabitTextBinding dialog = DialogHabitTextBinding.inflate(getLayoutInflater());
+        dialog.dialogMessage.setText(getString(R.string.habit_add_amount_message, row.todayCount,
+                row.habit.targetCount, row.habit.targetUnit.isEmpty() ? "" : row.habit.targetUnit).trim());
+        dialog.layoutInput.setHint(R.string.habit_amount_hint);
+        dialog.inputValue.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        dialog.inputValue.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(4)});
+        androidx.appcompat.app.AlertDialog shown = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(row.habit.name)
+                .setView(dialog.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.habit_amount_add, null)
+                .create();
+        shown.setOnShowListener(d -> shown.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    int amount;
+                    try {
+                        amount = Integer.parseInt(String.valueOf(dialog.inputValue.getText()).trim());
+                    } catch (NumberFormatException notANumber) {
+                        amount = 0;
+                    }
+                    if (amount < 1) {
+                        dialog.layoutInput.setError(getString(R.string.habit_amount_invalid));
+                        return;
+                    }
+                    viewModel.addAmount(row, amount);
+                    shown.dismiss();
+                }));
+        shown.show();
     }
 
     @Override

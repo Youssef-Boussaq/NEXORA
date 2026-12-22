@@ -33,6 +33,9 @@ public class MainActivity extends AppCompatActivity {
     /** Task id extra used by reminder notifications to open that task. */
     public static final String EXTRA_TASK_ID = "com.nexora.app.extra.OPEN_TASK_ID";
 
+    /** Habit id extra used by habit reminder notifications to open that habit. */
+    public static final String EXTRA_HABIT_ID = "com.nexora.app.extra.OPEN_HABIT_ID";
+
     /** Boolean extra used by budget alert notifications to open the Finance tab. */
     public static final String EXTRA_OPEN_FINANCE = "com.nexora.app.extra.OPEN_FINANCE";
 
@@ -179,6 +182,11 @@ public class MainActivity extends AppCompatActivity {
             Bundle args = new Bundle();
             args.putLong("taskId", taskId);
             navController.navigate(R.id.taskEditorFragment, args);
+        } else if (intent != null && intent.getLongExtra(EXTRA_HABIT_ID, 0L) != 0L) {
+            Bundle args = new Bundle();
+            args.putLong("habitId", intent.getLongExtra(EXTRA_HABIT_ID, 0L));
+            intent.removeExtra(EXTRA_HABIT_ID);
+            navController.navigate(R.id.habitDetailFragment, args);
         } else if (intent != null && intent.getBooleanExtra(EXTRA_OPEN_FINANCE, false)) {
             intent.removeExtra(EXTRA_OPEN_FINANCE);
             binding.bottomNav.setSelectedItemId(R.id.financeFragment); // same as tapping the tab

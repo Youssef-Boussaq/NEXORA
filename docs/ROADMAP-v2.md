@@ -35,11 +35,13 @@ The "login" that fits an offline app: only the owner of the phone can open NEXOR
 
 > Built as planned. Repeating tasks create the next copy when completed (see `CLAUDE.md`); the widget is lock-aware (shows only a lock message while the app lock is on); tapping a widget row does nothing, the check box completes it.
 
-## Phase 13 — Habits+
+## Phase 13 — Habits+ — DONE
 - **Reminder per habit** (time of day, on due days only).
 - **Measurable habits** ("drink 8 glasses", "read 20 pages") with a target and partial progress.
 - Note on a check-in; **year heatmap** on the habit detail.
 - Widget: tick today's habits from the home screen.
+
+> Built as planned. "Measurable habits" with a target already existed from Phase 4, so this phase added the missing piece: press and hold to add several at once. Notes are limited to 200 characters; the habits widget adds one per tap and never undoes.
 
 ## Phase 14 — Finance+
 - **Several accounts** (cash, bank, card) with transfers between them; balance per account and total.

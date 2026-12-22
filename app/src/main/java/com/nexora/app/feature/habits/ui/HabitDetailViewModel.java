@@ -6,6 +6,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
+import com.nexora.app.feature.habits.domain.YearHeatmap;
 
 import com.nexora.app.R;
 import com.nexora.app.core.common.Event;
@@ -37,11 +38,18 @@ public class HabitDetailViewModel extends ViewModel {
         @NonNull public final List<HabitStatsCalculator.CalendarCell> cells;
         public final boolean canGoPrevious;
         public final boolean canGoNext;
+        /** The past year, week by week. */
+        @NonNull public final YearHeatmap.Cell[][] year;
+        /** Notes of this habit by day (epoch day). */
+        @NonNull public final Map<Integer, String> notes;
 
         State(@Nullable HabitEntity habit, @NonNull LocalDate today, @NonNull HabitStatsCalculator.Stats stats,
               @NonNull List<DayState> lastSevenDays, @NonNull HabitStatsCalculator.Progress week,
               @NonNull YearMonth month, @NonNull HabitStatsCalculator.Progress monthProgress,
-              @NonNull List<HabitStatsCalculator.CalendarCell> cells, boolean canGoPrevious, boolean canGoNext) {
+              @NonNull List<HabitStatsCalculator.CalendarCell> cells, boolean canGoPrevious, boolean canGoNext,
+              @NonNull YearHeatmap.Cell[][] year, @NonNull Map<Integer, String> notes) {
+            this.year = year;
+            this.notes = notes;
             this.habit = habit;
             this.today = today;
             this.stats = stats;
@@ -129,6 +137,30 @@ public class HabitDetailViewModel extends ViewModel {
         });
     }
 
+    /** Saves (or clears) the note of a day that has progress. */
+    public void saveNote(@NonNull LocalDate date, int currentCount, @NonNull String note) {
+        if (currentCount <= 0) {
+            messages.setValue(new Event<>(R.string.habit_note_needs_checkin));
+            return;
+        }
+        if (note.trim().length() > HabitRules.MAX_NOTE_LENGTH) {
+            messages.setValue(new Event<>(R.string.habit_note_too_long));
+            return;
+        }
+        repository.setNote(habitId, (int) date.toEpochDay(), note, result -> messages.setValue(new Event<>(
+                result.isSuccess() ? R.string.habit_note_saved : R.string.error_generic)));
+    }
+
+    private Map<Integer, String> notesOf(List<HabitCompletionEntity> all) {
+        Map<Integer, String> notes = new java.util.HashMap<>();
+        for (HabitCompletionEntity record : all) {
+            if (record.habitId == habitId && !record.note.isEmpty()) {
+                notes.put(record.date, record.note);
+            }
+        }
+        return notes;
+    }
+
     private void rebuild() {
         List<HabitEntity> allHabits = habits.getValue();
         List<HabitCompletionEntity> allCompletions = completions.getValue();
@@ -147,7 +179,8 @@ public class HabitDetailViewModel extends ViewModel {
         if (habit == null) {
             state.setValue(new State(null, day, new HabitStatsCalculator.Stats(0, 0, 0, 0, 0),
                     java.util.Collections.emptyList(), new HabitStatsCalculator.Progress(0, 0), shown,
-                    new HabitStatsCalculator.Progress(0, 0), java.util.Collections.emptyList(), false, false));
+                    new HabitStatsCalculator.Progress(0, 0), java.util.Collections.emptyList(), false, false,
+                    new YearHeatmap.Cell[0][0], java.util.Collections.emptyMap()));
             return;
         }
         Map<Integer, Integer> counts = HabitStatsCalculator.countsFor(allCompletions, habitId);
@@ -162,6 +195,8 @@ public class HabitDetailViewModel extends ViewModel {
                 HabitStatsCalculator.monthProgress(habit, counts, shown, todayEpoch),
                 HabitStatsCalculator.monthCells(habit, counts, shown, todayEpoch),
                 shown.isAfter(startMonth),
-                shown.isBefore(YearMonth.from(day))));
+                shown.isBefore(YearMonth.from(day)),
+                YearHeatmap.build(habit, counts, day),
+                notesOf(allCompletions)));
     }
 }

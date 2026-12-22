@@ -9,6 +9,9 @@ import java.time.LocalDate;
 /** Small rules about recording progress, shared by the screens and the repository. */
 public final class HabitRules {
 
+    /** Longest note on a check-in. */
+    public static final int MAX_NOTE_LENGTH = 200;
+
     private HabitRules() {
     }
 

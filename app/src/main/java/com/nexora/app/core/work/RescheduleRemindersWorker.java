@@ -11,6 +11,8 @@ import androidx.work.WorkerParameters;
 
 import com.nexora.app.NexoraApp;
 import com.nexora.app.di.AppContainer;
+import com.nexora.app.feature.habits.data.HabitEntity;
+import com.nexora.app.feature.habits.domain.HabitReminderPlanner;
 import com.nexora.app.feature.tasks.data.TaskEntity;
 
 import java.util.List;
@@ -39,6 +41,14 @@ public final class RescheduleRemindersWorker extends Worker {
         for (TaskEntity task : tasks) {
             if (task.reminderAt != null) {
                 container.reminderScheduler().schedule(task.id, task.reminderAt);
+            }
+        }
+        // Habit reminders are a chain (each one schedules the next), so after a restart or a restore the
+        // chain is started again from the next due moment.
+        for (HabitEntity habit : container.habitRepository().getActiveWithReminderBlocking()) {
+            Long at = HabitReminderPlanner.nextReminderAt(habit, container.clock().nowMillis(), container.clock().zone());
+            if (at != null) {
+                container.habitReminderScheduler().schedule(habit.id, at);
             }
         }
         return Result.success();

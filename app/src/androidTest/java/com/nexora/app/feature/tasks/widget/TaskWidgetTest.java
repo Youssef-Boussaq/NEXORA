@@ -95,6 +95,16 @@ public class TaskWidgetTest {
         assertTrue(factory.hasStableIds());
     }
 
+    /** The launcher inflates these as RemoteViews: a view class that widgets may not use makes them fail to load. */
+    @Test
+    public void everyWidgetLayout_inflatesAsRemoteViews() {
+        int[] layouts = {R.layout.widget_today, R.layout.widget_habits, R.layout.widget_item, R.layout.widget_preview,
+                R.layout.widget_preview_row};
+        for (int layout : layouts) {
+            assertNotNull("layout " + layout, inflate(new android.widget.RemoteViews(context.getPackageName(), layout)));
+        }
+    }
+
     @Test
     public void theWidget_showsOnlyALockedMessage_whileTheAppLockIsOn() throws Exception {
         insertTask("Secret title", 0, TaskStatus.PENDING);

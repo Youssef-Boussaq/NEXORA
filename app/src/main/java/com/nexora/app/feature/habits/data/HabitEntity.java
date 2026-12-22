@@ -57,6 +57,10 @@ public class HabitEntity {
     /** First day the habit is due, as {@code LocalDate.toEpochDay()}. */
     public int startDate;
 
+    /** Time of day of the daily reminder as minutes since midnight, or null when the habit has none. */
+    @Nullable
+    public Integer reminderTime;
+
     public boolean isArchived;
 
     @Nullable
@@ -80,6 +84,7 @@ public class HabitEntity {
         c.targetCount = targetCount;
         c.targetUnit = targetUnit;
         c.startDate = startDate;
+        c.reminderTime = reminderTime;
         c.isArchived = isArchived;
         c.archivedAt = archivedAt;
         c.createdAt = createdAt;
@@ -103,6 +108,7 @@ public class HabitEntity {
                 && category == o.category
                 && frequencyType == o.frequencyType
                 && targetUnit.equals(o.targetUnit)
-                && Objects.equals(archivedAt, o.archivedAt);
+                && Objects.equals(archivedAt, o.archivedAt)
+                && Objects.equals(reminderTime, o.reminderTime);
     }
 }

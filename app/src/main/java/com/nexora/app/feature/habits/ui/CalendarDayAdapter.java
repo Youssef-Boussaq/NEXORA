@@ -25,6 +25,10 @@ public final class CalendarDayAdapter extends RecyclerView.Adapter<CalendarDayAd
     /** Called when the user taps a real day. */
     public interface OnDayClickListener {
         void onDayClicked(@NonNull CalendarCell cell);
+
+        /** Called when the user presses and holds a real day (to add a note). */
+        default void onDayLongClicked(@NonNull CalendarCell cell) {
+        }
     }
 
     private final OnDayClickListener listener;
@@ -71,6 +75,7 @@ public final class CalendarDayAdapter extends RecyclerView.Adapter<CalendarDayAd
                 text.setContentDescription(null);
                 text.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 text.setOnClickListener(null);
+                text.setOnLongClickListener(null);
                 text.setClickable(false);
                 return;
             }
@@ -83,6 +88,10 @@ public final class CalendarDayAdapter extends RecyclerView.Adapter<CalendarDayAd
                     || cell.state == DayState.MISSED || cell.state == DayState.PENDING;
             text.setClickable(tappable);
             text.setOnClickListener(tappable ? v -> listener.onDayClicked(cell) : null);
+            text.setOnLongClickListener(v -> {
+                listener.onDayLongClicked(cell);
+                return true;
+            });
         }
 
         private String describe(Context context, LocalDate date, DayState state) {

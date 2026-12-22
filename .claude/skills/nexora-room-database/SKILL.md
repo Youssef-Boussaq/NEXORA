@@ -83,3 +83,6 @@ Backup and restore read and write **every table by name and column**, so most sc
 
 ## Tasks+ (Phase 12, DB v5)
 `task` gained `tags`, `recurrenceType`, `recurrenceInterval`, `recurrenceAnchorDay`, `recurrenceSeries` (all NOT NULL with defaults, declared with `@ColumnInfo(defaultValue)` so the ALTER TABLE migration matches); new table `subtask` (cascade on task). Use `TransactionRunner` for repository writes that touch several rows (`TransactionRunner.direct()` in unit tests). Older backups lack the new columns: restore keeps the column default.
+
+## Habits+ (Phase 13, DB v6)
+`habit.reminderTime` (nullable minutes since midnight) and `habit_completion.note` (NOT NULL default ''). `upsertCompletion` is `OnConflictStrategy.REPLACE`: any new column on `habit_completion` is wiped by it unless the repository copies it from the existing row first (see `setCompletionCount`).

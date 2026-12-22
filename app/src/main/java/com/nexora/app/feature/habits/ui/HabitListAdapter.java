@@ -28,6 +28,9 @@ public final class HabitListAdapter extends ListAdapter<HabitListItem, RecyclerV
 
         void onCheckTapped(@NonNull HabitRowModel row);
 
+        /** Press and hold on the check button of a habit with a number goal: add several at once. */
+        void onCheckLongPressed(@NonNull HabitRowModel row);
+
         void onEditRequested(@NonNull HabitRowModel row);
 
         void onArchiveToggleRequested(@NonNull HabitRowModel row);
@@ -133,6 +136,12 @@ public final class HabitListAdapter extends ListAdapter<HabitListItem, RecyclerV
             binding.habitCheck.setContentDescription(checkDescription(context, row, canCheck));
             binding.habitCheck.setOnClickListener(canCheck ? v -> listener.onCheckTapped(row) : null);
             binding.habitCheck.setClickable(canCheck);
+            boolean counted = canCheck && row.habit.targetCount > 1;
+            binding.habitCheck.setOnLongClickListener(counted ? v -> {
+                listener.onCheckLongPressed(row);
+                return true;
+            } : null);
+            binding.habitCheck.setLongClickable(counted);
 
             binding.habitCard.setOnClickListener(v -> listener.onHabitClicked(row));
             binding.habitMore.setOnClickListener(v -> showMenu(v, row));

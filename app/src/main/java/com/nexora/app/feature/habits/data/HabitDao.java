@@ -43,6 +43,20 @@ public interface HabitDao {
     @Query("SELECT * FROM habit_completion WHERE habitId = :habitId AND date = :date")
     HabitCompletionEntity getCompletion(long habitId, int date);
 
+    @Query("SELECT * FROM habit ORDER BY isArchived, name COLLATE NOCASE, id")
+    List<HabitEntity> getAll();
+
+    @Query("SELECT * FROM habit_completion ORDER BY date")
+    List<HabitCompletionEntity> getAllCompletions();
+
+    /** Active habits that have a reminder time. */
+    @Query("SELECT * FROM habit WHERE isArchived = 0 AND reminderTime IS NOT NULL")
+    List<HabitEntity> getActiveWithReminder();
+
+    /** Sets the note of an existing record; returns how many rows changed (0 when the day has no record). */
+    @Query("UPDATE habit_completion SET note = :note WHERE habitId = :habitId AND date = :date")
+    int updateNote(long habitId, int date, String note);
+
     @Query("SELECT COUNT(*) FROM habit_completion WHERE habitId = :habitId")
     int countCompletions(long habitId);
 }
