@@ -40,7 +40,8 @@ public class TransactionEditorViewModelTest {
     @Before
     public void setUp() {
         repository = new FakeFinanceRepository();
-        viewModel = new TransactionEditorViewModel(repository, FakeClock.mondayMorning());
+        viewModel = new TransactionEditorViewModel(repository,
+                new com.nexora.app.feature.finance.FakeFinancePlusRepository(), FakeClock.mondayMorning());
         viewModel.getCloseEvents().observeForever((Observer<Event<Boolean>>) e -> closed |= e.getContentIfNotHandled() != null);
         viewModel.getMessages().observeForever((Observer<Event<Integer>>) e -> message = e.getContentIfNotHandled());
         viewModel.getForm().observeForever(f -> { });

@@ -88,9 +88,10 @@ public class BackupRestoreTest {
 
     private void wipe() {
         SupportSQLiteDatabase db = container.database().getOpenHelper().getWritableDatabase();
-        for (String table : new String[]{"budget", "transactions", "habit_completion", "habit", "subtask", "task"}) {
+        for (String table : new String[]{"budget", "transfer", "savings_goal", "recurring_transaction", "transactions", "habit_completion", "habit", "subtask", "task"}) {
             db.execSQL("DELETE FROM " + table);
         }
+        db.execSQL("DELETE FROM account WHERE isDefault = 0");
         db.execSQL("DELETE FROM user_profile");
     }
 
@@ -189,6 +190,38 @@ public class BackupRestoreTest {
         budget.limitMinor = 90_000L;
         budget.lastAlertLevel = 1;
         container.database().financeDao().insertBudget(budget);
+
+        // Phase 14: a second account, a transfer, a goal and a repeating bill.
+        com.nexora.app.feature.finance.data.FinancePlusDao plus = container.database().financePlusDao();
+        com.nexora.app.feature.finance.data.AccountEntity bank = new com.nexora.app.feature.finance.data.AccountEntity();
+        bank.name = "Bank \"Attijari\"";
+        bank.type = com.nexora.app.feature.finance.domain.AccountType.BANK;
+        bank.openingBalanceMinor = 250_000L;
+        bank.sortOrder = 1;
+        bank.id = plus.insertAccount(bank);
+        transaction.accountId = bank.id; // the one transaction belongs to the bank account
+        container.database().financeDao().updateTransaction(transaction);
+        com.nexora.app.feature.finance.data.TransferEntity transfer = new com.nexora.app.feature.finance.data.TransferEntity();
+        transfer.fromAccountId = 1;
+        transfer.toAccountId = bank.id;
+        transfer.amountMinor = 40_000L;
+        transfer.date = (int) container.clock().today().toEpochDay();
+        transfer.note = "move";
+        plus.insertTransfer(transfer);
+        com.nexora.app.feature.finance.data.SavingsGoalEntity goal = new com.nexora.app.feature.finance.data.SavingsGoalEntity();
+        goal.name = "Trip";
+        goal.targetMinor = 1_000_000L;
+        goal.savedMinor = 250_000L;
+        goal.targetDate = (int) container.clock().today().plusDays(90).toEpochDay();
+        plus.insertGoal(goal);
+        com.nexora.app.feature.finance.data.RecurringEntity rent = new com.nexora.app.feature.finance.data.RecurringEntity();
+        rent.amountMinor = 300_000L;
+        rent.categoryId = expenseCategoryId;
+        rent.accountId = bank.id;
+        rent.note = "Rent";
+        rent.nextDate = (int) container.clock().today().plusDays(5).toEpochDay();
+        rent.remindDaysBefore = 3;
+        plus.insertRecurring(rent);
     }
 
     private ByteArrayOutputStream backupTo(char[] password) throws Exception {
@@ -235,6 +268,13 @@ public class BackupRestoreTest {
         assertEquals("good day", container.database().habitDao().getCompletion(restoredHabit.id,
                 (int) container.clock().today().toEpochDay()).note);
         assertEquals(1, countRows("budget"));
+        assertEquals(2, countRows("account"));
+        assertEquals(1, countRows("transfer"));
+        assertEquals(1, countRows("savings_goal"));
+        assertEquals(1, countRows("recurring_transaction"));
+        assertEquals(1, countRows("transactions"));
+        assertEquals(1, countRowsWhere("transactions", "accountId <> 1"));
+        assertEquals("Bank \"Attijari\"", container.database().financePlusDao().getAccounts().get(1).name);
         assertEquals(12_345L, container.database().financeDao().getTransaction(
                 firstId("transactions")).amountMinor);
         assertEquals("=cmd|' /C calc'!A0", container.database().financeDao().getTransaction(
@@ -497,13 +537,13 @@ public class BackupRestoreTest {
     public void theBackupFile_hasTheDocumentedShape() throws Exception {
         fillSampleData();
         String file = new String(backupTo(null).toByteArray(), StandardCharsets.UTF_8);
-        assertTrue(file.startsWith("{\"format\":\"nexora-backup\",\"formatVersion\":1,\"dbVersion\":6,"));
+        assertTrue(file.startsWith("{\"format\":\"nexora-backup\",\"formatVersion\":1,\"dbVersion\":7,"));
         for (String table : BackupSnapshot.TABLES) {
             assertTrue("table " + table, file.contains("\"" + table + "\":["));
         }
         try {
             BackupSnapshot back = open(file, null);
-            assertEquals(6, back.dbVersion);
+            assertEquals(7, back.dbVersion);
         } catch (AssertionError e) {
             fail("the file just written could not be read: " + e.getMessage());
         }

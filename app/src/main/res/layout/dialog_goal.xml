@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="@dimen/space_lg" android:paddingTop="@dimen/space_xs" android:paddingEnd="@dimen/space_lg">
+    <com.google.android.material.textfield.TextInputLayout android:id="@+id/layout_goal_name" style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_sm" android:hint="@string/goal_name">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/input_goal_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences" android:maxLength="40" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <com.google.android.material.textfield.TextInputLayout android:id="@+id/layout_goal_target" style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_sm" android:hint="@string/goal_target">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/input_goal_target" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <TextView style="@style/Widget.Nexora.FieldLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/goal_date_pick" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/button_goal_date" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/goal_date_none" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/button_goal_date_clear" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/filter_clear" />
+</LinearLayout>
+</ScrollView>

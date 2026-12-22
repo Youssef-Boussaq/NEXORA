@@ -58,6 +58,7 @@ public class DefaultFinanceRepositoryTest {
         @Override public int updateTransaction(FinanceTransactionEntity t) { transactions.put(t.id, t.copy()); return 1; }
         @Override public int deleteTransaction(long id) { return transactions.remove(id) == null ? 0 : 1; }
         @Override public int countTransactions() { return transactions.size(); }
+        @Override public LiveData<Long> observeOtherAccountsOpening() { return new MutableLiveData<>(0L); }
         @Override public LiveData<List<FinanceCategoryEntity>> observeCategories() { return new MutableLiveData<>(categories); }
         @Override public List<FinanceCategoryEntity> getCategories() { return categories; }
         @Override public LiveData<List<BudgetEntity>> observeBudgets() { return new MutableLiveData<>(new ArrayList<>(budgets.values())); }

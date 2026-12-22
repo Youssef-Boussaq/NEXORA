@@ -180,6 +180,13 @@ public final class FinanceCalculator {
         for (FinanceTransactionEntity t : all) {
             if (t.date >= start && t.date <= end) inMonth.add(t);
         }
+        return dayList(inMonth);
+    }
+
+    /** Any selection of transactions, newest day first, each day preceded by a header with the day's net. */
+    @NonNull
+    public static List<TransactionListItem> dayList(@NonNull List<FinanceTransactionEntity> selected) {
+        List<FinanceTransactionEntity> inMonth = new ArrayList<>(selected);
         inMonth.sort((a, b) -> {
             int c = Integer.compare(b.date, a.date);
             return c != 0 ? c : Long.compare(b.id, a.id);

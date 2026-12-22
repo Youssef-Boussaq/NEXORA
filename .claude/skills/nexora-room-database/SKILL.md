@@ -86,3 +86,6 @@ Backup and restore read and write **every table by name and column**, so most sc
 
 ## Habits+ (Phase 13, DB v6)
 `habit.reminderTime` (nullable minutes since midnight) and `habit_completion.note` (NOT NULL default ''). `upsertCompletion` is `OnConflictStrategy.REPLACE`: any new column on `habit_completion` is wiped by it unless the repository copies it from the existing row first (see `setCompletionCount`).
+
+## Finance+ (Phase 14, DB v7)
+New tables `account` (id 1 = main account, seeded by `AccountSeed`), `transfer`, `savings_goal`, `recurring_transaction`; `transactions.accountId INTEGER NOT NULL DEFAULT 1` with no foreign key. The main account's opening balance stays in `user_profile`. All four tables are in `BackupSnapshot.TABLES`; tests that wipe finance data must also delete `transfer`, `savings_goal`, `recurring_transaction` and non-default accounts. Migration 6→7 is tested in `MigrationTest`.

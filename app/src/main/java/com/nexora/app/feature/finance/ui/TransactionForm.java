@@ -12,6 +12,7 @@ public final class TransactionForm {
     @NonNull public String amountText = "";
     /** 0 until the categories have loaded and a default is chosen. */
     public long categoryId;
+    public long accountId = com.nexora.app.feature.finance.data.AccountEntity.DEFAULT_ID;
     public int date;
     @NonNull public String note = "";
 
@@ -21,6 +22,7 @@ public final class TransactionForm {
         c.type = type;
         c.amountText = amountText;
         c.categoryId = categoryId;
+        c.accountId = accountId;
         c.date = date;
         c.note = note;
         return c;

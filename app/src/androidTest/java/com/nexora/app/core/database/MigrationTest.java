@@ -2,6 +2,7 @@ package com.nexora.app.core.database;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.database.sqlite.SQLiteConstraintException;
@@ -219,6 +220,53 @@ public class MigrationTest {
             assertEquals(1, db.habitDao().updateNote(1, 20001, "felt good"));
             assertEquals("felt good", db.habitDao().getCompletion(1, 20001).note);
             assertEquals(0, db.habitDao().updateNote(1, 29999, "no record that day"));
+        } finally {
+            db.close();
+        }
+    }
+
+    @Test
+    public void migrate6To7_putsEverythingInTheMainAccount_andAddsTheFinancePlusTables() throws Exception {
+        SQLiteDatabase v6 = SchemaDatabaseFactory.create(context, TEST_DB, 6);
+        v6.execSQL("INSERT INTO user_profile (id, displayName, defaultCurrency, openingBalanceMinor, "
+                + "themeMode, createdAt, updatedAt) VALUES (1, 'Youssef', 'MAD', 9000, 'SYSTEM', 1, 1)");
+        v6.execSQL("INSERT INTO finance_category (id, name, type, iconKey, colorKey, isDefault) "
+                + "VALUES (1, 'Food', 'EXPENSE', 'food', 'default', 1)");
+        v6.execSQL("INSERT INTO transactions (id, uuid, type, amountMinor, currency, categoryId, date, note, "
+                + "createdAt, updatedAt) VALUES (1, 'old-tx', 'EXPENSE', 1500, 'MAD', 1, 20000, 'lunch', 1, 1)");
+        v6.close();
+
+        NexoraDatabase db = open();
+        try {
+            db.getOpenHelper().getWritableDatabase();
+            assertEquals(1, db.financePlusDao().getAccounts().size());
+            com.nexora.app.feature.finance.data.AccountEntity main = db.financePlusDao().getAccounts().get(0);
+            assertEquals(1L, main.id);
+            assertTrue(main.isDefault);
+            assertEquals(1L, db.financeDao().getTransaction(1).accountId); // old transactions belong to it
+            assertEquals(9000L, db.userProfileDao().get().openingBalanceMinor); // still in the profile
+
+            com.nexora.app.feature.finance.data.AccountEntity bank = new com.nexora.app.feature.finance.data.AccountEntity();
+            bank.name = "Bank";
+            bank.type = com.nexora.app.feature.finance.domain.AccountType.BANK;
+            bank.id = db.financePlusDao().insertAccount(bank);
+            com.nexora.app.feature.finance.data.TransferEntity move = new com.nexora.app.feature.finance.data.TransferEntity();
+            move.fromAccountId = 1;
+            move.toAccountId = bank.id;
+            move.amountMinor = 100;
+            db.financePlusDao().insertTransfer(move);
+            com.nexora.app.feature.finance.data.SavingsGoalEntity goal = new com.nexora.app.feature.finance.data.SavingsGoalEntity();
+            goal.name = "Trip";
+            goal.targetMinor = 5000;
+            db.financePlusDao().insertGoal(goal);
+            com.nexora.app.feature.finance.data.RecurringEntity rent = new com.nexora.app.feature.finance.data.RecurringEntity();
+            rent.amountMinor = 3000;
+            rent.categoryId = 1;
+            rent.nextDate = 20100;
+            db.financePlusDao().insertRecurring(rent);
+            assertEquals(2, db.financePlusDao().getAccounts().size());
+            assertEquals(1, db.financePlusDao().getActiveRecurring().size());
+            assertEquals(0, db.financePlusDao().deleteAccount(1)); // the main account cannot be deleted
         } finally {
             db.close();
         }

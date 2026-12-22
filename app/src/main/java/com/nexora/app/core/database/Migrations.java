@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
+import com.nexora.app.feature.finance.data.AccountSeed;
 import com.nexora.app.feature.finance.data.FinanceCategorySeed;
 import com.nexora.app.feature.tasks.data.TaskCategorySeed;
 
@@ -166,6 +167,56 @@ public final class Migrations {
         }
     };
 
+    /** v6 → v7 (Phase 14): accounts, transfers, savings goals, repeating transactions. */
+    public static final Migration MIGRATION_6_7 = new Migration(6, 7) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `account` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`name` TEXT NOT NULL, "
+                    + "`type` TEXT NOT NULL, "
+                    + "`openingBalanceMinor` INTEGER NOT NULL, "
+                    + "`isDefault` INTEGER NOT NULL, "
+                    + "`sortOrder` INTEGER NOT NULL)");
+            AccountSeed.insertDefault(db); // every existing transaction belongs to the main account
+            db.execSQL("ALTER TABLE `transactions` ADD COLUMN `accountId` INTEGER NOT NULL DEFAULT 1");
+            db.execSQL("CREATE TABLE IF NOT EXISTS `transfer` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`fromAccountId` INTEGER NOT NULL, "
+                    + "`toAccountId` INTEGER NOT NULL, "
+                    + "`amountMinor` INTEGER NOT NULL, "
+                    + "`date` INTEGER NOT NULL, "
+                    + "`note` TEXT NOT NULL, "
+                    + "`createdAt` INTEGER NOT NULL)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_transfer_fromAccountId` ON `transfer` (`fromAccountId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_transfer_toAccountId` ON `transfer` (`toAccountId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_transfer_date` ON `transfer` (`date`)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS `savings_goal` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`name` TEXT NOT NULL, "
+                    + "`targetMinor` INTEGER NOT NULL, "
+                    + "`savedMinor` INTEGER NOT NULL, "
+                    + "`targetDate` INTEGER, "
+                    + "`createdAt` INTEGER NOT NULL, "
+                    + "`updatedAt` INTEGER NOT NULL)");
+            db.execSQL("CREATE TABLE IF NOT EXISTS `recurring_transaction` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`type` TEXT NOT NULL, "
+                    + "`amountMinor` INTEGER NOT NULL, "
+                    + "`categoryId` INTEGER NOT NULL, "
+                    + "`accountId` INTEGER NOT NULL, "
+                    + "`note` TEXT NOT NULL, "
+                    + "`recurrenceType` TEXT NOT NULL, "
+                    + "`recurrenceInterval` INTEGER NOT NULL, "
+                    + "`anchorDay` INTEGER NOT NULL, "
+                    + "`nextDate` INTEGER NOT NULL, "
+                    + "`remindDaysBefore` INTEGER NOT NULL, "
+                    + "`lastRemindedFor` INTEGER NOT NULL, "
+                    + "`isActive` INTEGER NOT NULL, "
+                    + "`createdAt` INTEGER NOT NULL)");
+        }
+    };
+
     /** Every migration, in order. Declared last so it can reference the constants above. Used by the app and the migration tests. */
-    public static final Migration[] ALL = {MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6};
+    public static final Migration[] ALL = {MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7};
 }

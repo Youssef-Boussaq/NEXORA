@@ -46,7 +46,7 @@ public final class TaskSearch {
 
     /** Lower case without accents. */
     @NonNull
-    static String fold(@NonNull String text) {
+    public static String fold(@NonNull String text) {
         String decomposed = Normalizer.normalize(text, Normalizer.Form.NFD);
         return decomposed.replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);
     }

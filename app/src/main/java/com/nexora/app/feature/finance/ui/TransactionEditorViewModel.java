@@ -35,13 +35,17 @@ public class TransactionEditorViewModel extends ViewModel {
     private final MutableLiveData<Event<Boolean>> closeEvents = new MutableLiveData<>();
     private final MutableLiveData<Event<Integer>> messages = new MutableLiveData<>();
 
+    private final LiveData<List<com.nexora.app.feature.finance.data.AccountEntity>> accounts;
     private List<FinanceCategoryEntity> knownCategories = Collections.emptyList();
     private boolean started;
     private boolean busy;
     @Nullable private FinanceTransactionEntity original;
 
-    public TransactionEditorViewModel(@NonNull FinanceRepository repository, @NonNull Clock clock) {
+    public TransactionEditorViewModel(@NonNull FinanceRepository repository,
+                                      @NonNull com.nexora.app.feature.finance.data.FinancePlusRepository plus,
+                                      @NonNull Clock clock) {
         this.repository = repository;
+        this.accounts = plus.observeAccounts();
         this.clock = clock;
         this.categories = repository.observeCategories();
         TransactionForm initial = new TransactionForm();
@@ -78,6 +82,16 @@ public class TransactionEditorViewModel extends ViewModel {
                 closeEvents.setValue(new Event<>(true));
             }
         });
+    }
+
+    @NonNull public LiveData<List<com.nexora.app.feature.finance.data.AccountEntity>> getAccounts() { return accounts; }
+
+    public void setAccount(long accountId) {
+        TransactionForm f = copyForm();
+        if (f.accountId != accountId) {
+            f.accountId = accountId;
+            form.setValue(f);
+        }
     }
 
     @NonNull public LiveData<TransactionForm> getForm() { return form; }
@@ -174,6 +188,7 @@ public class TransactionEditorViewModel extends ViewModel {
         entity.amountMinor = validation.amountMinor;
         entity.currency = CurrencyCode.DEFAULT.code();
         entity.categoryId = f.categoryId;
+        entity.accountId = f.accountId;
         entity.date = f.date;
         entity.note = f.note.trim();
 
@@ -216,6 +231,7 @@ public class TransactionEditorViewModel extends ViewModel {
         f.amountText = com.nexora.app.core.money.Money.ofMinor(t.amountMinor, CurrencyCode.DEFAULT)
                 .toBigDecimal().toPlainString();
         f.categoryId = t.categoryId;
+        f.accountId = t.accountId;
         f.date = t.date;
         f.note = t.note;
         return f;

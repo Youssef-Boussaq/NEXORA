@@ -43,7 +43,7 @@ public class FinanceViewModelTest {
     public void setUp() {
         repository = new FakeFinanceRepository();
         today = new MutableLiveData<>(TODAY);
-        viewModel = new FinanceViewModel(repository, today);
+        viewModel = new FinanceViewModel(repository, new com.nexora.app.feature.finance.FakeFinancePlusRepository(), today);
         viewModel.getState().observeForever(s -> { });
         viewModel.getMessages().observeForever((androidx.lifecycle.Observer<Event<Integer>>) e -> message = e.getContentIfNotHandled());
     }
@@ -144,5 +144,27 @@ public class FinanceViewModelTest {
         repository.failNextWrite = true;
         viewModel.deleteBudget(6);
         assertEquals(Integer.valueOf(R.string.error_generic), message);
+    }
+
+    @Test
+    public void search_showsMatchesFromEveryMonth_andClearingGoesBack() {
+        com.nexora.app.feature.finance.data.FinanceTransactionEntity old = com.nexora.app.feature.finance.TestFinance.expense(1, 4_000, com.nexora.app.feature.finance.TestFinance.FOOD, -70);
+        old.note = "Pizza night";
+        com.nexora.app.feature.finance.data.FinanceTransactionEntity recent = com.nexora.app.feature.finance.TestFinance.expense(2, 900, com.nexora.app.feature.finance.TestFinance.FOOD, -1);
+        recent.note = "Bread";
+        repository.setTransactions(old, recent);
+        assertEquals(1, state().transactions.stream().filter(i -> i.type == com.nexora.app.feature.finance.domain.TransactionListItem.Type.TRANSACTION).count());
+
+        viewModel.setFilter(new com.nexora.app.feature.finance.domain.TransactionFilter("pizza", null, null, null, null, 0));
+        assertEquals(1, state().filterCount);
+        assertEquals(true, state().filter.isActive());
+        assertEquals(2, state().transactions.size()); // a day header and the match
+
+        viewModel.setFilter(new com.nexora.app.feature.finance.domain.TransactionFilter("", 1_000L, null, null, null, 0));
+        assertEquals(1, state().filterCount); // only the 40.00 one is at least 10.00
+
+        viewModel.setFilter(com.nexora.app.feature.finance.domain.TransactionFilter.none());
+        assertEquals(false, state().filter.isActive());
+        assertEquals(0, state().filterCount);
     }
 }

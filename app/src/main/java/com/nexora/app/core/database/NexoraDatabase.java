@@ -11,7 +11,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import com.nexora.app.feature.finance.data.BudgetEntity;
 import com.nexora.app.feature.finance.data.FinanceCategoryEntity;
+import com.nexora.app.feature.finance.data.AccountEntity;
+import com.nexora.app.feature.finance.data.AccountSeed;
 import com.nexora.app.feature.finance.data.FinanceCategorySeed;
+import com.nexora.app.feature.finance.data.FinancePlusDao;
+import com.nexora.app.feature.finance.data.RecurringEntity;
+import com.nexora.app.feature.finance.data.SavingsGoalEntity;
+import com.nexora.app.feature.finance.data.TransferEntity;
 import com.nexora.app.feature.finance.data.FinanceConverters;
 import com.nexora.app.feature.finance.data.FinanceDao;
 import com.nexora.app.feature.finance.data.FinanceTransactionEntity;
@@ -42,6 +48,7 @@ import com.nexora.app.feature.tasks.data.TaskEntity;
  *   <li>v4 — finance_category, transactions, budget (Phase 5)</li>
  *   <li>v5 — subtask, and repeat/tag columns on task (Phase 12)</li>
  *   <li>v6 — habit reminder time, note on a habit check-in (Phase 13)</li>
+ *   <li>v7 — account, transfer, savings_goal, recurring_transaction, account on transactions (Phase 14)</li>
  * </ul>
  */
 @Database(
@@ -54,7 +61,11 @@ import com.nexora.app.feature.tasks.data.TaskEntity;
                 FinanceCategoryEntity.class,
                 FinanceTransactionEntity.class,
                 BudgetEntity.class,
-                SubtaskEntity.class
+                SubtaskEntity.class,
+                AccountEntity.class,
+                TransferEntity.class,
+                SavingsGoalEntity.class,
+                RecurringEntity.class
         },
         version = NexoraDatabase.VERSION,
         exportSchema = true
@@ -63,7 +74,7 @@ import com.nexora.app.feature.tasks.data.TaskEntity;
 public abstract class NexoraDatabase extends RoomDatabase {
 
     /** The schema version. Bump it here with a Migration; backups record it and refuse a newer one. */
-    public static final int VERSION = 6;
+    public static final int VERSION = 7;
 
     public static final String FILE_NAME = "nexora.db";
 
@@ -74,6 +85,8 @@ public abstract class NexoraDatabase extends RoomDatabase {
     public abstract TaskCategoryDao taskCategoryDao();
 
     public abstract SubtaskDao subtaskDao();
+
+    public abstract FinancePlusDao financePlusDao();
 
     public abstract HabitDao habitDao();
 
@@ -87,6 +100,7 @@ public abstract class NexoraDatabase extends RoomDatabase {
             public void onCreate(@NonNull SupportSQLiteDatabase db) {
                 TaskCategorySeed.insertDefaults(db);
                 FinanceCategorySeed.insertDefaults(db);
+                AccountSeed.insertDefault(db);
             }
         };
     }

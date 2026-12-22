@@ -2,8 +2,17 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_search"
+        android:icon="@drawable/ic_search"
+        android:title="@string/finance_menu_search"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/action_opening_balance"
         android:icon="@drawable/ic_wallet"
         android:title="@string/finance_set_opening_balance"
         app:showAsAction="ifRoom" />
+    <item android:id="@+id/action_accounts" android:title="@string/finance_menu_accounts" app:showAsAction="never" />
+    <item android:id="@+id/action_goals" android:title="@string/finance_menu_goals" app:showAsAction="never" />
+    <item android:id="@+id/action_recurring" android:title="@string/finance_menu_recurring" app:showAsAction="never" />
+    <item android:id="@+id/action_categories" android:title="@string/finance_menu_categories" app:showAsAction="never" />
 </menu>

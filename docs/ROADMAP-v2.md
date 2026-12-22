@@ -43,11 +43,13 @@ The "login" that fits an offline app: only the owner of the phone can open NEXOR
 
 > Built as planned. "Measurable habits" with a target already existed from Phase 4, so this phase added the missing piece: press and hold to add several at once. Notes are limited to 200 characters; the habits widget adds one per tap and never undoes.
 
-## Phase 14 — Finance+
+## Phase 14 — Finance+ — DONE
 - **Several accounts** (cash, bank, card) with transfers between them; balance per account and total.
 - **Recurring transactions & bills** (salary, rent, subscriptions) with a reminder before the due date.
 - **Savings goals** with a progress ring and target date.
 - Custom categories (icon + colour); search and filter by amount/date.
+
+> Built as planned. Transfers move money between accounts but are never income or expenses (so budgets and reports are unchanged). Savings goals are a separate pot of "money put aside": they do not move any account balance. Repeating transactions are checked at every app start and twice a day; a long absence catches up (up to 60 missed dates); the reminder is sent once per due date.
 
 ## Phase 15 — Learning Tracker (module already listed as "future")
 - Courses / books / skills with progress, study sessions and notes.

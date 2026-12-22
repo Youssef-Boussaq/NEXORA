@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.nexora.app.feature.dashboard.ui.DashboardViewModel;
 import com.nexora.app.feature.finance.ui.BudgetEditorViewModel;
+import com.nexora.app.feature.finance.ui.FinancePlusViewModel;
 import com.nexora.app.feature.finance.ui.FinanceViewModel;
 import com.nexora.app.feature.finance.ui.TransactionEditorViewModel;
 import com.nexora.app.feature.habits.ui.HabitDetailViewModel;
@@ -52,10 +53,16 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
             return (T) new HabitDetailViewModel(container.habitRepository(), container.today());
         }
         if (modelClass.isAssignableFrom(FinanceViewModel.class)) {
-            return (T) new FinanceViewModel(container.financeRepository(), container.today());
+            return (T) new FinanceViewModel(container.financeRepository(), container.financePlusRepository(),
+                    container.today());
+        }
+        if (modelClass.isAssignableFrom(FinancePlusViewModel.class)) {
+            return (T) new FinancePlusViewModel(container.financeRepository(), container.financePlusRepository(),
+                    container.clock());
         }
         if (modelClass.isAssignableFrom(TransactionEditorViewModel.class)) {
-            return (T) new TransactionEditorViewModel(container.financeRepository(), container.clock());
+            return (T) new TransactionEditorViewModel(container.financeRepository(),
+                    container.financePlusRepository(), container.clock());
         }
         if (modelClass.isAssignableFrom(BudgetEditorViewModel.class)) {
             return (T) new BudgetEditorViewModel(container.financeRepository());

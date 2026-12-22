@@ -11,8 +11,8 @@ public final class BackupSnapshot {
 
     /** Tables in the order they can be filled (parents before the rows that point to them). */
     public static final List<String> TABLES = java.util.Arrays.asList(
-            "user_profile", "task_category", "finance_category", "habit", "task", "subtask",
-            "habit_completion", "transactions", "budget");
+            "user_profile", "task_category", "finance_category", "account", "habit", "task", "subtask",
+            "habit_completion", "transactions", "transfer", "budget", "savings_goal", "recurring_transaction");
 
     public final int dbVersion;
     @NonNull public final String appVersion;

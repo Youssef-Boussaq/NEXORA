@@ -59,6 +59,13 @@ public final class FakeFinanceRepository implements FinanceRepository {
     }
 
     @Override
+    public long saveTransactionBlocking(@NonNull FinanceTransactionEntity transaction) {
+        long[] id = new long[1];
+        saveTransaction(transaction, r -> id[0] = r.isSuccess() ? r.getValue() : 0L);
+        return id[0];
+    }
+
+    @Override
     public void saveTransaction(@NonNull FinanceTransactionEntity transaction, @NonNull ResultCallback<Long> callback) {
         if (consumeFailure(callback)) return;
         FinanceTransactionEntity copy = transaction.copy();

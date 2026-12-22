@@ -42,6 +42,8 @@ public class TransactionEditorFragment extends Fragment {
     private TransactionEditorViewModel viewModel;
     private boolean rendering;
     private TransactionForm lastForm;
+    private List<com.nexora.app.feature.finance.data.AccountEntity> shownAccounts;
+    private List<Long> shownAccountIds;
     private List<FinanceCategoryEntity> shownCategories;
     private TransactionType shownCategoryType;
 
@@ -92,6 +94,16 @@ public class TransactionEditorFragment extends Fragment {
             Object tag = ChipUtils.checkedTag(group);
             if (!rendering && tag instanceof TransactionType) viewModel.setType((TransactionType) tag);
         });
+        binding.groupAccount.setOnCheckedStateChangeListener((group, ids) -> {
+            Object tag = ChipUtils.checkedTag(group);
+            if (!rendering && tag instanceof Long) viewModel.setAccount((Long) tag);
+        });
+        viewModel.getAccounts().observe(getViewLifecycleOwner(), list -> {
+            shownAccountIds = null;
+            shownAccounts = list;
+            TransactionForm current = viewModel.getForm().getValue();
+            if (current != null) rebuildAccountChips(current);
+        });
         binding.groupCategory.setOnCheckedStateChangeListener((group, ids) -> {
             Object tag = ChipUtils.checkedTag(group);
             if (!rendering && tag instanceof Long) viewModel.setCategory((Long) tag);
@@ -137,9 +149,31 @@ public class TransactionEditorFragment extends Fragment {
         setTextIfChanged(binding.inputAmount, form.amountText);
         setTextIfChanged(binding.inputNote, form.note);
         rebuildCategoryChips(form);
+        rebuildAccountChips(form);
         ChipUtils.check(binding.groupCategory, form.categoryId);
         renderDate(form);
         rendering = false;
+    }
+
+    private void rebuildAccountChips(@NonNull TransactionForm form) {
+        if (shownAccounts == null) return;
+        boolean several = shownAccounts.size() > 1;
+        binding.labelAccount.setVisibility(several ? View.VISIBLE : View.GONE);
+        binding.groupAccount.setVisibility(several ? View.VISIBLE : View.GONE);
+        List<Long> ids = new java.util.ArrayList<>();
+        for (com.nexora.app.feature.finance.data.AccountEntity a : shownAccounts) ids.add(a.id);
+        if (!ids.equals(shownAccountIds)) {
+            shownAccountIds = ids;
+            binding.groupAccount.removeAllViews();
+            LayoutInflater inflater = getLayoutInflater();
+            for (com.nexora.app.feature.finance.data.AccountEntity a : shownAccounts) {
+                ChipUtils.add(binding.groupAccount, inflater, a.name, a.id);
+            }
+        }
+        boolean before = rendering;
+        rendering = true;
+        ChipUtils.check(binding.groupAccount, form.accountId);
+        rendering = before;
     }
 
     private void rebuildCategoryChips(@NonNull TransactionForm form) {

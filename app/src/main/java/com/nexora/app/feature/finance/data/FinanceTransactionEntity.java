@@ -46,6 +46,10 @@ public class FinanceTransactionEntity {
 
     public long categoryId;
 
+    /** The account the money went in or out of. Account 1, the main account, unless the user chose another. */
+    @androidx.room.ColumnInfo(defaultValue = "1")
+    public long accountId = AccountEntity.DEFAULT_ID;
+
     /** The day of the transaction, as {@code LocalDate.toEpochDay()}. */
     public int date;
 
@@ -65,6 +69,7 @@ public class FinanceTransactionEntity {
         c.amountMinor = amountMinor;
         c.currency = currency;
         c.categoryId = categoryId;
+        c.accountId = accountId;
         c.date = date;
         c.note = note;
         c.createdAt = createdAt;
@@ -77,6 +82,7 @@ public class FinanceTransactionEntity {
         return id == o.id
                 && amountMinor == o.amountMinor
                 && categoryId == o.categoryId
+                && accountId == o.accountId
                 && date == o.date
                 && createdAt == o.createdAt
                 && updatedAt == o.updatedAt

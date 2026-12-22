@@ -26,6 +26,7 @@ import com.nexora.app.feature.finance.data.FinanceCategoryEntity;
 import com.nexora.app.feature.finance.domain.AmountError;
 import com.nexora.app.feature.finance.domain.FinanceCalculator;
 import com.nexora.app.feature.finance.domain.MonthKey;
+import com.nexora.app.feature.finance.domain.TransactionFilter;
 import com.nexora.app.feature.finance.domain.TransactionType;
 
 import java.time.format.TextStyle;
@@ -75,11 +76,23 @@ public class FinanceFragment extends Fragment
 
         binding.toolbar.inflateMenu(R.menu.finance_toolbar);
         binding.toolbar.setOnMenuItemClickListener(item -> {
-            if (item.getItemId() == R.id.action_opening_balance) {
+            int id = item.getItemId();
+            if (id == R.id.action_opening_balance) {
                 showOpeningBalanceDialog();
-                return true;
+            } else if (id == R.id.action_search) {
+                showFilterDialog();
+            } else if (id == R.id.action_accounts) {
+                NavHostFragment.findNavController(this).navigate(R.id.accountsFragment);
+            } else if (id == R.id.action_goals) {
+                NavHostFragment.findNavController(this).navigate(R.id.goalsFragment);
+            } else if (id == R.id.action_recurring) {
+                NavHostFragment.findNavController(this).navigate(R.id.recurringFragment);
+            } else if (id == R.id.action_categories) {
+                NavHostFragment.findNavController(this).navigate(R.id.categoriesFragment);
+            } else {
+                return false;
             }
-            return false;
+            return true;
         });
         binding.tileIncome.setCompact();
         binding.tileExpenses.setCompact();
@@ -138,7 +151,82 @@ public class FinanceFragment extends Fragment
         binding.todayWeek.setText(getString(R.string.finance_today_week,
                 FinanceUi.money(state.todaySummary.expensesMinor), FinanceUi.money(state.weekSummary.expensesMinor)));
 
+        boolean searching = state.filter.isActive();
+        binding.filterBanner.setVisibility(searching && tab == R.id.tab_transactions ? View.VISIBLE : View.GONE);
+        binding.filterBannerText.setText(getResources().getQuantityString(R.plurals.filter_banner,
+                state.filterCount, state.filterCount));
         showPane(state);
+    }
+
+    private Integer filterFrom;
+    private Integer filterTo;
+
+    private void showFilterDialog() {
+        com.nexora.app.databinding.DialogFilterBinding d = com.nexora.app.databinding.DialogFilterBinding.inflate(getLayoutInflater());
+        TransactionFilter current = viewModel.currentFilter();
+        filterFrom = current.fromDay;
+        filterTo = current.toDay;
+        d.inputFilterText.setText(current.text);
+        if (current.minMinor != null) d.inputFilterMin.setText(Money.ofMinor(current.minMinor, CurrencyCode.DEFAULT).toBigDecimal().toPlainString());
+        if (current.maxMinor != null) d.inputFilterMax.setText(Money.ofMinor(current.maxMinor, CurrencyCode.DEFAULT).toBigDecimal().toPlainString());
+        Runnable refresh = () -> {
+            d.buttonFilterFrom.setText(filterFrom == null ? getString(R.string.filter_any_date)
+                    : com.nexora.app.core.time.DateFormats.longDate(java.time.LocalDate.ofEpochDay(filterFrom)));
+            d.buttonFilterTo.setText(filterTo == null ? getString(R.string.filter_any_date)
+                    : com.nexora.app.core.time.DateFormats.longDate(java.time.LocalDate.ofEpochDay(filterTo)));
+        };
+        refresh.run();
+        d.buttonFilterFrom.setOnClickListener(v -> pickFilterDate(filterFrom, day -> { filterFrom = day; refresh.run(); }));
+        d.buttonFilterTo.setOnClickListener(v -> pickFilterDate(filterTo, day -> { filterTo = day; refresh.run(); }));
+        List<com.nexora.app.feature.finance.data.AccountEntity> accounts =
+                lastState == null ? new ArrayList<>() : lastState.accounts;
+        boolean several = accounts.size() > 1;
+        d.labelFilterAccount.setVisibility(several ? View.VISIBLE : View.GONE);
+        d.groupFilterAccount.setVisibility(several ? View.VISIBLE : View.GONE);
+        com.nexora.app.core.ui.ChipUtils.add(d.groupFilterAccount, getLayoutInflater(), getString(R.string.filter_any_account), TransactionFilter.ANY_ACCOUNT);
+        for (com.nexora.app.feature.finance.data.AccountEntity a : accounts) {
+            com.nexora.app.core.ui.ChipUtils.add(d.groupFilterAccount, getLayoutInflater(), a.name, a.id);
+        }
+        com.nexora.app.core.ui.ChipUtils.check(d.groupFilterAccount, current.accountId);
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.finance_menu_search)
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .setNeutralButton(R.string.filter_clear, (x, w) -> viewModel.setFilter(TransactionFilter.none()))
+                .setPositiveButton(R.string.filter_apply, null)
+                .create();
+        dialog.setOnShowListener(x -> dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    Long min = parseOptional(d.inputFilterMin.getText());
+                    Long max = parseOptional(d.inputFilterMax.getText());
+                    boolean bad = false;
+                    if (min != null && min < 0) { d.layoutFilterMin.setError(getString(R.string.filter_invalid_amount)); bad = true; }
+                    if (max != null && max < 0) { d.layoutFilterMax.setError(getString(R.string.filter_invalid_amount)); bad = true; }
+                    if (bad) return;
+                    Object account = com.nexora.app.core.ui.ChipUtils.checkedTag(d.groupFilterAccount);
+                    viewModel.setFilter(new TransactionFilter(String.valueOf(d.inputFilterText.getText()), min, max,
+                            filterFrom, filterTo, account instanceof Long ? (Long) account : TransactionFilter.ANY_ACCOUNT));
+                    dialog.dismiss();
+                }));
+        dialog.show();
+    }
+
+    /** Blank = null (no limit); an unreadable amount = -1, which the dialog reports. */
+    @Nullable
+    private static Long parseOptional(@Nullable CharSequence text) {
+        String t = text == null ? "" : text.toString().trim();
+        if (t.isEmpty()) return null;
+        com.nexora.app.feature.finance.domain.AmountInput.Result parsed =
+                com.nexora.app.feature.finance.domain.AmountInput.parse(t, true);
+        return parsed.isValid() ? parsed.minor : Long.valueOf(-1L);
+    }
+
+    private void pickFilterDate(@Nullable Integer current, @NonNull java.util.function.IntConsumer onPicked) {
+        long selection = (current == null ? lastState.today.toEpochDay() : current) * 86_400_000L;
+        com.google.android.material.datepicker.MaterialDatePicker<Long> picker =
+                com.google.android.material.datepicker.MaterialDatePicker.Builder.datePicker().setSelection(selection).build();
+        picker.addOnPositiveButtonClickListener(millis -> onPicked.accept((int) (millis / 86_400_000L)));
+        picker.show(getChildFragmentManager(), "filterDate");
     }
 
     private void showPane(@NonNull FinanceViewModel.State state) {
@@ -161,7 +249,11 @@ public class FinanceFragment extends Fragment
         binding.reportsPane.setVisibility(reports ? View.VISIBLE : View.GONE);
 
         if (emptyTransactions) {
-            if (state.hasAnyTransactions) {
+            if (state.filter.isActive()) {
+                binding.emptyState.show(R.drawable.ic_search, R.string.filter_empty_title,
+                        R.string.filter_empty_message, R.string.filter_clear,
+                        v -> viewModel.setFilter(TransactionFilter.none()));
+            } else if (state.hasAnyTransactions) {
                 binding.emptyState.show(R.drawable.ic_wallet, R.string.finance_month_empty_title,
                         R.string.finance_month_empty_message, 0, null);
             } else {
@@ -219,7 +311,7 @@ public class FinanceFragment extends Fragment
 
     private void showOpeningBalanceDialog() {
         DialogOpeningBalanceBinding dialogBinding = DialogOpeningBalanceBinding.inflate(getLayoutInflater());
-        long current = lastState == null ? 0L : lastState.openingBalanceMinor;
+        long current = lastState == null ? 0L : lastState.mainOpeningMinor;
         if (current != 0L) {
             dialogBinding.inputOpening.setText(Money.ofMinor(current, CurrencyCode.DEFAULT).toBigDecimal().toPlainString());
         }

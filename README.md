@@ -35,6 +35,12 @@
   <img src="docs/screenshots/31-home-screen-widget.png" width="23%" alt="Home-screen widget">
 </p>
 <p align="center">
+  <img src="docs/screenshots/36-finance-accounts.png" width="23%" alt="Accounts and transfers">
+  <img src="docs/screenshots/37-finance-goals.png" width="23%" alt="Savings goals">
+  <img src="docs/screenshots/38-finance-recurring.png" width="23%" alt="Repeating transactions and bills">
+  <img src="docs/screenshots/39-finance-categories.png" width="23%" alt="Custom categories">
+</p>
+<p align="center">
   <img src="docs/screenshots/35-habits-list-plus.png" width="23%" alt="Habits">
   <img src="docs/screenshots/32-habit-year-notes.png" width="23%" alt="Habit year view and notes">
   <img src="docs/screenshots/33-habit-reminder.png" width="23%" alt="Habit reminder">
@@ -50,6 +56,7 @@
 | **Tasks & Daily Planner** | Create, edit, complete, reopen and delete (with confirmation) tasks with priority (Low → Urgent), category, status, due date, start time and optional reminder. **Today / Upcoming / Overdue / All** views grouped by date, a week strip to look at any day, filters by category and status, sorting by deadline or priority, and an Insights screen (totals, completion rate, last 7 days). | ✅ Done |
 | **Tasks+** | **Repeating tasks** (every day, weekdays, every week, every month, every N days: completing one creates the next, and unticking it takes that copy away), a **checklist** inside each task with "2/5" progress in the list, **tags** (`#work`), and **search** across all tasks by words or tag (accents and capitals ignored). | ✅ Done |
 | **Habits+** | A **daily reminder** per habit (rings only on due days and not once the habit is done), a **note** on any check-in, a **year view** of the past 53 weeks, **press and hold** to add several at once for habits with a number goal, and a **habits widget** whose check box adds one. | ✅ Done |
+| **Finance+** | **Several accounts** (cash, bank, card, savings) with a balance each and a total; **transfers** between them that never count as income or expenses; **repeating transactions and bills** (salary, rent, subscriptions) that are added on their date and can remind you 1, 3 or 7 days before; **savings goals** with a progress ring, target date and the monthly amount needed; **your own categories** with an icon and a colour; **search** by words, amount, date and account across every month. | ✅ Done |
 | **Home-screen widgets** | "Today's tasks": open tasks due today or overdue, each with a check box that completes it. While the app lock is on it shows only a lock message. | ✅ Done |
 | **Dashboard** | Greets you by name and shows today's productivity score (half tasks, half habits), task summary, habit progress, balance with the month's income and expenses, the next three tasks and quick actions. | ✅ Done |
 | **Onboarding & Settings** | Optional name and starting balance on first launch; later change the name, theme (system, light, dark) and opening balance, and open notification settings. | ✅ Done |
@@ -110,7 +117,7 @@ app/src/main/java/com/nexora/app/
 └── feature/
     ├── tasks/                data (Room) · domain (rules, repeats, tags, search) · ui · widget
     ├── habits/               data · domain (schedules, streaks, reminders, year grid) · ui · widget
-    ├── finance/              data · domain (balance, budgets, reports) · ui
+    ├── finance/              data · domain (balances, budgets, goals, repeats, search) · ui
     ├── dashboard/            domain (productivity score) · ui
     ├── backup/               data (generic table backup/restore) · domain (format, encryption, CSV) · ui
     ├── security/             data · domain (PIN rules, lock state) · ui (lock screen, settings)
@@ -155,9 +162,9 @@ docs/                         UML, screenshots, release guide, privacy policy
 On Windows use `gradlew.bat` instead of `./gradlew`.
 
 ### Current test status
-- **516 unit tests** — money arithmetic and parsing, clock and midnight rollover, task rules, habit schedules and streaks (including edge cases), finance maths (balance, periods, budgets, alert levels, reports), validators, list building, statistics, reminder planning, ViewModels and repositories with fakes (including repeating tasks and their undo, tags, search, habit reminder planning, the year grid, budget-alert de-duplication, PIN rules, the wrong-PIN pauses, the auto-lock, the JSON reader, the backup format, encryption and CSV)
-- **133 instrumented tests** on an API 37 emulator — Room DAOs and constraints, every migration (1→2, 2→3, 3→4, 4→5, 5→6 and the full chain) on real databases, the reminder chain (alarm → notification → restore after reboot), the budget-alert chain (80% warning replaced by a 100% alert) and UI flows for onboarding, settings, the app lock (PIN pad, wrong PINs, pauses, setting it up, turning it off, Forgot PIN), backup and restore on the real database (plain, password-protected, damaged files that must change nothing, CSV), repeating tasks, checklist, tags, search and the home-screen widget, habit reminders, notes, the year view and the habits widget, Tasks, Habits and Finance (add, edit, complete/undo, delete with confirmation, validation, budgets, reports, month navigation)
-- Lint: 0 errors; the release build (R8 on all code, about 2.6 MB) was smoke-tested on the emulator, including reminders restored after a reboot
+- **533 unit tests** — money arithmetic and parsing, clock and midnight rollover, task rules, habit schedules and streaks (including edge cases), finance maths (balance, periods, budgets, alert levels, reports, balance per account, goal progress, repeat planning and catch-up, search filter), validators, list building, statistics, reminder planning, ViewModels and repositories with fakes (including repeating tasks and their undo, tags, search, habit reminder planning, the year grid, budget-alert de-duplication, PIN rules, the wrong-PIN pauses, the auto-lock, the JSON reader, the backup format, encryption and CSV)
+- **150 instrumented tests** on an API 37 emulator — Room DAOs and constraints, every migration (1→2, 2→3, 3→4, 4→5, 5→6, 6→7 and the full chain) on real databases, the reminder chain (alarm → notification → restore after reboot), the budget-alert chain (80% warning replaced by a 100% alert) and UI flows for onboarding, settings, the app lock (PIN pad, wrong PINs, pauses, setting it up, turning it off, Forgot PIN), backup and restore on the real database (plain, password-protected, damaged files that must change nothing, CSV), repeating tasks, checklist, tags, search and the home-screen widget, habit reminders, notes, the year view and the habits widget, Tasks, Habits and Finance (add, edit, complete/undo, delete with confirmation, validation, budgets, reports, month navigation), and Finance+ (accounts and transfers, goals, categories, repeating bills posted and reminded exactly once, search)
+- Lint: 0 errors; the release build (R8 on all code, about 2.7 MB) was smoke-tested on the emulator, including reminders restored after a reboot
 
 ## Roadmap
 
@@ -177,6 +184,7 @@ On Windows use `gradlew.bat` instead of `./gradlew`.
 | 11 | Backup, restore and CSV export | ✅ Done |
 | 12 | Tasks+: repeating tasks, checklist, tags, search, home-screen widget | ✅ Done |
 | 13 | Habits+: reminders, notes, year view, amounts, habits widget | ✅ Done |
+| 14 | Finance+: accounts and transfers, repeating bills, savings goals, custom categories, search | ✅ Done |
 
 Fingerprint unlock needs Android 10 or newer; Android 8 and 9 use the PIN only.
 

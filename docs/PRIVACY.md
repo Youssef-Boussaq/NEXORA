@@ -14,7 +14,7 @@ Nothing is sent by the app. It has no internet permission, no account, no advert
 You can protect NEXORA with a PIN (4 to 6 digits). The PIN is never stored: only a salted hash of it stays on the phone. If you also turn on fingerprint unlock, Android checks your finger itself; NEXORA never receives or stores fingerprint data. There is no way to recover a forgotten PIN: the only way back in is to erase all NEXORA data on the phone.
 
 ## Reminders and widgets
-Habit and task reminders are local notifications; they show the habit or task name. If you add the optional "Today's tasks" or "Today's habits" widget, the names of today's open tasks and habits appear on your home screen. When the app lock is on, the widget shows only a locked message.
+Habit and task reminders are local notifications; they show the habit or task name. A bill reminder shows the name and amount of the repeating bill (for example "Rent, 3,500.00 MAD"). If you add the optional "Today's tasks" or "Today's habits" widget, the names of today's open tasks and habits appear on your home screen. When the app lock is on, the widget shows only a locked message.
 
 ## Backups and exports
 You can save a backup file or a spreadsheet (CSV) of your transactions and tasks. You choose where the file goes with Android's own file picker; NEXORA never uploads it anywhere. A backup contains all your data and is readable by anyone who has the file, unless you protect it with a password (a lost password cannot be recovered). Backups never contain your app lock PIN.
@@ -22,7 +22,7 @@ You can save a backup file or a spreadsheet (CSV) of your transactions and tasks
 ## Permissions
 | Permission | Why |
 |---|---|
-| Notifications | Task reminders and budget alerts |
+| Notifications | Task reminders, habit reminders, budget alerts and bill reminders |
 | Alarms and reminders (exact alarms) | Remind you at the chosen minute |
 | Run at startup | Restore reminders after a restart |
 | Use biometric | Fingerprint unlock for the app lock (Android 10 and newer) |

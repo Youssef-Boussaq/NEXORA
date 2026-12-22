@@ -32,6 +32,10 @@ public interface FinanceDao {
     @Query("SELECT COUNT(*) FROM transactions")
     int countTransactions();
 
+    /** Opening balances of every account except the main one (whose opening balance lives in the profile). */
+    @Query("SELECT COALESCE(SUM(openingBalanceMinor), 0) FROM account WHERE isDefault = 0")
+    LiveData<Long> observeOtherAccountsOpening();
+
     // ---- categories
 
     @Query("SELECT * FROM finance_category ORDER BY type, id")

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Finance menu -->
+    <string name="finance_menu_search">Search and filter</string>
+    <string name="finance_menu_accounts">Accounts</string>
+    <string name="finance_menu_goals">Savings goals</string>
+    <string name="finance_menu_recurring">Repeating and bills</string>
+    <string name="finance_menu_categories">Categories</string>
+
+    <!-- Accounts -->
+    <string name="accounts_title">Accounts</string>
+    <string name="accounts_total">Total</string>
+    <string name="accounts_add">Add account</string>
+    <string name="account_type_cash">Cash</string>
+    <string name="account_type_bank">Bank</string>
+    <string name="account_type_card">Card</string>
+    <string name="account_type_savings">Savings</string>
+    <string name="account_main_badge">Main</string>
+    <string name="account_editor_new">New account</string>
+    <string name="account_editor_edit">Edit account</string>
+    <string name="account_name">Account name</string>
+    <string name="account_opening">Opening balance (MAD)</string>
+    <string name="account_opening_main_help">The opening balance of the main account is set in Settings.</string>
+    <string name="account_delete">Delete</string>
+    <string name="account_saved">Account saved</string>
+    <string name="account_deleted">Account deleted</string>
+    <string name="account_in_use">This account has transactions, transfers or repeats, so it cannot be deleted.</string>
+    <string name="account_protected">The main account cannot be deleted.</string>
+    <string name="account_invalid">Give the account a name of up to 40 characters.</string>
+    <string name="field_account">Account</string>
+
+    <!-- Transfers -->
+    <string name="transfer_action">Transfer</string>
+    <string name="transfer_title">Transfer money</string>
+    <string name="transfer_from">From</string>
+    <string name="transfer_to">To</string>
+    <string name="transfer_amount">Amount (MAD)</string>
+    <string name="transfer_note">Note (optional)</string>
+    <string name="transfer_needs_two">You need two accounts to move money. Add an account first.</string>
+    <string name="transfer_same">Choose two different accounts.</string>
+    <string name="transfer_saved">Transfer saved</string>
+    <string name="transfer_deleted">Transfer deleted</string>
+    <string name="transfers_recent">Recent transfers</string>
+    <string name="transfers_empty">No transfers yet.</string>
+    <string name="transfer_row">%1$s to %2$s</string>
+    <string name="transfer_delete_title">Delete this transfer?</string>
+    <string name="transfer_delete_message">The two balances go back to what they were.</string>
+
+    <!-- Savings goals -->
+    <string name="goals_title">Savings goals</string>
+    <string name="goals_add">Add goal</string>
+    <string name="goals_empty_title">No savings goals yet</string>
+    <string name="goals_empty_message">Set a goal and put money aside for it, little by little.</string>
+    <string name="goal_editor_new">New goal</string>
+    <string name="goal_editor_edit">Edit goal</string>
+    <string name="goal_name">What are you saving for?</string>
+    <string name="goal_target">Target amount (MAD)</string>
+    <string name="goal_date_none">No date</string>
+    <string name="goal_date_pick">Pick a target date</string>
+    <string name="goal_saved_of">%1$s of %2$s</string>
+    <string name="goal_remaining">%1$s to go</string>
+    <string name="goal_reached">Goal reached</string>
+    <string name="goal_monthly">Save %1$s a month to arrive on time</string>
+    <plurals name="goal_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <string name="goal_date_passed">The date has passed</string>
+    <string name="goal_add_money">Add money</string>
+    <string name="goal_take_money">Take back</string>
+    <string name="goal_amount">Amount (MAD)</string>
+    <string name="goal_adjust_message">Saved so far: %1$s</string>
+    <string name="goal_saved">Goal saved</string>
+    <string name="goal_deleted">Goal deleted</string>
+    <string name="goal_delete_title">Delete this goal?</string>
+    <string name="goal_delete_message">The money you put aside is not an account balance, so nothing else changes.</string>
+    <string name="goal_invalid">Give the goal a name and a target above zero.</string>
+    <string name="goal_ring_description">%1$s: %2$d percent saved</string>
+
+    <!-- Repeating transactions and bills -->
+    <string name="recurring_title">Repeating and bills</string>
+    <string name="recurring_add">Add</string>
+    <string name="recurring_empty_title">Nothing repeats yet</string>
+    <string name="recurring_empty_message">Add your salary, rent or subscriptions: NEXORA adds them on their date and can remind you before.</string>
+    <string name="recurring_editor_new">New repeating transaction</string>
+    <string name="recurring_editor_edit">Edit repeating transaction</string>
+    <string name="recurring_note">Name (for example Rent)</string>
+    <string name="recurring_first_date">Next date</string>
+    <string name="recurring_repeat">Repeats</string>
+    <string name="recurring_remind">Remind me</string>
+    <string name="remind_none">No reminder</string>
+    <string name="remind_1">1 day before</string>
+    <string name="remind_3">3 days before</string>
+    <string name="remind_7">7 days before</string>
+    <string name="recurring_next">Next: %1$s</string>
+    <string name="recurring_paused">Paused</string>
+    <string name="recurring_pause">Pause</string>
+    <string name="recurring_resume">Resume</string>
+    <string name="recurring_delete_title">Delete this repeat?</string>
+    <string name="recurring_delete_message">It stops. Transactions it already added stay.</string>
+    <string name="recurring_saved">Saved</string>
+    <string name="recurring_deleted">Deleted</string>
+    <string name="recurring_invalid">Check the amount, the category and the repeat.</string>
+    <string name="recurring_help">NEXORA adds the transaction on its date, even if you open the app later.</string>
+
+    <!-- Categories -->
+    <string name="categories_title">Categories</string>
+    <string name="categories_add">Add category</string>
+    <string name="category_editor_new">New category</string>
+    <string name="category_editor_edit">Edit category</string>
+    <string name="category_name">Category name</string>
+    <string name="category_icon">Icon</string>
+    <string name="category_color">Colour</string>
+    <string name="category_builtin">Built in</string>
+    <string name="category_saved">Category saved</string>
+    <string name="category_deleted">Category deleted</string>
+    <string name="category_in_use">A transaction, budget or repeat uses this category, so it cannot be deleted.</string>
+    <string name="category_protected">Built-in categories cannot be deleted.</string>
+    <string name="category_duplicate">You already have a category with this name.</string>
+    <string name="category_invalid">Give the category a name of up to 30 characters.</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_amber">Amber</string>
+    <string name="color_red">Red</string>
+    <string name="color_green">Green</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_slate">Slate</string>
+
+    <!-- Search and filter -->
+    <string name="filter_text">Words (note, category or account)</string>
+    <string name="filter_min">Smallest amount</string>
+    <string name="filter_max">Largest amount</string>
+    <string name="filter_from">From</string>
+    <string name="filter_to">To</string>
+    <string name="filter_any_date">Any date</string>
+    <string name="filter_any_account">All accounts</string>
+    <string name="filter_apply">Search</string>
+    <string name="filter_clear">Clear</string>
+    <string name="filter_invalid_amount">Use numbers such as 12 or 12.50.</string>
+    <plurals name="filter_banner">
+        <item quantity="one">%d transaction found, from all months</item>
+        <item quantity="other">%d transactions found, from all months</item>
+    </plurals>
+    <string name="filter_empty_title">Nothing matches</string>
+    <string name="filter_empty_message">Try fewer words or a wider range.</string>
+
+    <!-- Bill reminders -->
+    <string name="channel_bill_reminders_name">Bill reminders</string>
+    <string name="channel_bill_reminders_description">A reminder before a repeating bill is due</string>
+    <string name="notification_bill_title">Due soon: %1$s</string>
+    <string name="notification_bill_text">%1$s, %2$s</string>
+    <string name="bill_due_today">due today</string>
+    <plurals name="bill_due_in_days">
+        <item quantity="one">due in %d day</item>
+        <item quantity="other">due in %d days</item>
+    </plurals>
+    <string name="field_type">Type</string>
+</resources>

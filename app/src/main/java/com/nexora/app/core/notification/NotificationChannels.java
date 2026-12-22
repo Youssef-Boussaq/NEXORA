@@ -14,6 +14,7 @@ public final class NotificationChannels {
     public static final String TASK_REMINDERS = "task_reminders";
     public static final String BUDGET_ALERTS = "budget_alerts";
     public static final String HABIT_REMINDERS = "habit_reminders";
+    public static final String BILL_REMINDERS = "bill_reminders";
 
     private NotificationChannels() {
     }
@@ -43,5 +44,12 @@ public final class NotificationChannels {
                 NotificationManager.IMPORTANCE_DEFAULT);
         habitReminders.setDescription(context.getString(R.string.channel_habit_reminders_description));
         manager.createNotificationChannel(habitReminders);
+
+        NotificationChannel billReminders = new NotificationChannel(
+                BILL_REMINDERS,
+                context.getString(R.string.channel_bill_reminders_name),
+                NotificationManager.IMPORTANCE_DEFAULT);
+        billReminders.setDescription(context.getString(R.string.channel_bill_reminders_description));
+        manager.createNotificationChannel(billReminders);
     }
 }

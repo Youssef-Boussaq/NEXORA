@@ -45,6 +45,12 @@
         android:name="com.nexora.app.feature.settings.ui.SettingsFragment"
         android:label="@string/settings_title" />
 
+    <!-- Finance+ screens -->
+    <fragment android:id="@+id/accountsFragment" android:name="com.nexora.app.feature.finance.ui.AccountsFragment" android:label="@string/accounts_title" />
+    <fragment android:id="@+id/goalsFragment" android:name="com.nexora.app.feature.finance.ui.GoalsFragment" android:label="@string/goals_title" />
+    <fragment android:id="@+id/recurringFragment" android:name="com.nexora.app.feature.finance.ui.RecurringFragment" android:label="@string/recurring_title" />
+    <fragment android:id="@+id/categoriesFragment" android:name="com.nexora.app.feature.finance.ui.CategoriesFragment" android:label="@string/categories_title" />
+
     <!-- Finance screens -->
     <fragment
         android:id="@+id/transactionEditorFragment"

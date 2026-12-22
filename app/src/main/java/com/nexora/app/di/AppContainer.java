@@ -27,7 +27,10 @@ import com.nexora.app.feature.security.domain.AppLock;
 import com.nexora.app.feature.security.domain.PinHasher;
 import com.nexora.app.feature.settings.data.DefaultProfileRepository;
 import com.nexora.app.feature.settings.data.ProfileRepository;
+import com.nexora.app.core.notification.BillNotifications;
+import com.nexora.app.feature.finance.data.DefaultFinancePlusRepository;
 import com.nexora.app.feature.finance.data.DefaultFinanceRepository;
+import com.nexora.app.feature.finance.data.FinancePlusRepository;
 import com.nexora.app.feature.finance.data.FinanceRepository;
 import com.nexora.app.feature.habits.data.DefaultHabitRepository;
 import com.nexora.app.feature.habits.data.HabitRepository;
@@ -49,6 +52,7 @@ public final class AppContainer {
     private final TaskRepository taskRepository;
     private final HabitRepository habitRepository;
     private final FinanceRepository financeRepository;
+    private final FinancePlusRepository financePlusRepository;
     private final ProfileRepository profileRepository;
     private final ThemeStore themeStore;
     private final AppLock appLock;
@@ -69,6 +73,8 @@ public final class AppContainer {
         this.habitRepository = new DefaultHabitRepository(database.habitDao(), executors, clock, habitReminderScheduler);
         this.financeRepository = new DefaultFinanceRepository(database.financeDao(), database.userProfileDao(),
                 executors, clock, new BudgetNotifications(app));
+        this.financePlusRepository = new DefaultFinancePlusRepository(database.financePlusDao(), database.userProfileDao(),
+                financeRepository, executors, clock, new BillNotifications(app));
         this.themeStore = new ThemeStore(app);
         this.profileRepository = new DefaultProfileRepository(database.userProfileDao(), executors, clock,
                 themeStore::apply);
@@ -143,6 +149,11 @@ public final class AppContainer {
     @NonNull
     public ThemeStore themeStore() {
         return themeStore;
+    }
+
+    @NonNull
+    public FinancePlusRepository financePlusRepository() {
+        return financePlusRepository;
     }
 
     @NonNull

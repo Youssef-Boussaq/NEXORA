@@ -9,17 +9,21 @@ import androidx.lifecycle.ViewModel;
 
 import com.nexora.app.R;
 import com.nexora.app.core.common.Event;
+import com.nexora.app.feature.finance.data.AccountEntity;
 import com.nexora.app.feature.finance.data.BudgetEntity;
+import com.nexora.app.feature.finance.data.FinancePlusRepository;
 import com.nexora.app.feature.finance.data.FinanceCategoryEntity;
 import com.nexora.app.feature.finance.data.FinanceRepository;
 import com.nexora.app.feature.finance.data.FinanceTransactionEntity;
 import com.nexora.app.feature.finance.domain.AmountError;
 import com.nexora.app.feature.finance.domain.AmountInput;
 import com.nexora.app.feature.finance.domain.FinanceCalculator;
+import com.nexora.app.feature.finance.domain.TransactionFilter;
 import com.nexora.app.feature.finance.domain.TransactionListItem;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +51,12 @@ public class FinanceViewModel extends ViewModel {
         @NonNull public final Map<Long, FinanceCategoryEntity> categories;
         /** False when no transaction exists at all (shows the "first transaction" empty state). */
         public final boolean hasAnyTransactions;
+        /** What the user is searching for; "active" means the list shows matches from every month. */
+        @NonNull public final TransactionFilter filter;
+        public final int filterCount;
+        @NonNull public final List<AccountEntity> accounts;
+        /** Opening balance of the main account alone (the one the "opening balance" dialog edits). */
+        public final long mainOpeningMinor;
 
         State(@NonNull LocalDate today, @NonNull YearMonth month, boolean canGoNext, long openingBalanceMinor,
               long balanceMinor, @NonNull FinanceCalculator.PeriodSummary monthSummary,
@@ -54,7 +64,13 @@ public class FinanceViewModel extends ViewModel {
               @NonNull List<TransactionListItem> transactions, @NonNull List<FinanceCalculator.BudgetRow> budgets,
               @NonNull List<FinanceCalculator.MonthStat> trend,
               @NonNull List<FinanceCalculator.CategoryTotal> expensesByCategory,
-              @NonNull Map<Long, FinanceCategoryEntity> categories, boolean hasAnyTransactions) {
+              @NonNull Map<Long, FinanceCategoryEntity> categories, boolean hasAnyTransactions,
+              @NonNull TransactionFilter filter, int filterCount, @NonNull List<AccountEntity> accounts,
+              long mainOpeningMinor) {
+            this.filter = filter;
+            this.filterCount = filterCount;
+            this.accounts = accounts;
+            this.mainOpeningMinor = mainOpeningMinor;
             this.today = today;
             this.month = month;
             this.canGoNext = canGoNext;
@@ -81,12 +97,16 @@ public class FinanceViewModel extends ViewModel {
     private final LiveData<List<BudgetEntity>> budgets;
     private final LiveData<Long> openingBalance;
     private final LiveData<LocalDate> today;
+    private final LiveData<List<AccountEntity>> accounts;
+    private final MutableLiveData<TransactionFilter> filter = new MutableLiveData<>(TransactionFilter.none());
     private final MutableLiveData<YearMonth> month = new MutableLiveData<>();
     private final MediatorLiveData<State> state = new MediatorLiveData<>();
     private final MutableLiveData<Event<Integer>> messages = new MutableLiveData<>();
 
-    public FinanceViewModel(@NonNull FinanceRepository repository, @NonNull LiveData<LocalDate> today) {
+    public FinanceViewModel(@NonNull FinanceRepository repository, @NonNull FinancePlusRepository plus,
+                            @NonNull LiveData<LocalDate> today) {
         this.repository = repository;
+        this.accounts = plus.observeAccounts();
         this.transactions = repository.observeTransactions();
         this.categories = repository.observeCategories();
         this.budgets = repository.observeBudgets();
@@ -98,6 +118,8 @@ public class FinanceViewModel extends ViewModel {
         state.addSource(openingBalance, ignored -> rebuild());
         state.addSource(today, ignored -> rebuild());
         state.addSource(month, ignored -> rebuild());
+        state.addSource(accounts, ignored -> rebuild());
+        state.addSource(filter, ignored -> rebuild());
     }
 
     @NonNull
@@ -143,6 +165,16 @@ public class FinanceViewModel extends ViewModel {
         return null;
     }
 
+    public void setFilter(@NonNull TransactionFilter value) {
+        filter.setValue(value);
+    }
+
+    @NonNull
+    public TransactionFilter currentFilter() {
+        TransactionFilter value = filter.getValue();
+        return value == null ? TransactionFilter.none() : value;
+    }
+
     public void deleteBudget(long budgetId) {
         repository.deleteBudget(budgetId, result ->
                 messages.setValue(new Event<>(result.isSuccess() ? R.string.budget_deleted : R.string.error_generic)));
@@ -163,8 +195,9 @@ public class FinanceViewModel extends ViewModel {
         List<FinanceCategoryEntity> allCategories = categories.getValue();
         List<BudgetEntity> allBudgets = budgets.getValue();
         Long opening = openingBalance.getValue();
+        List<AccountEntity> allAccounts = accounts.getValue();
         LocalDate day = today.getValue();
-        if (all == null || allCategories == null || allBudgets == null || day == null) {
+        if (all == null || allCategories == null || allBudgets == null || allAccounts == null || day == null) {
             return; // wait until every source has delivered its first value
         }
         long openingMinor = opening == null ? 0L : opening;
@@ -172,6 +205,28 @@ public class FinanceViewModel extends ViewModel {
         Map<Long, FinanceCategoryEntity> byId = new HashMap<>();
         for (FinanceCategoryEntity category : allCategories) {
             byId.put(category.id, category);
+        }
+        TransactionFilter active = currentFilter();
+        long mainOpening = 0L;
+        Map<Long, String> accountNames = new HashMap<>();
+        for (AccountEntity account : allAccounts) {
+            accountNames.put(account.id, account.name);
+            if (account.isDefault) mainOpening = account.openingBalanceMinor;
+        }
+        List<TransactionListItem> list;
+        int found = 0;
+        if (active.isActive()) {
+            List<FinanceTransactionEntity> matches = new ArrayList<>();
+            for (FinanceTransactionEntity t : all) {
+                FinanceCategoryEntity category = byId.get(t.categoryId);
+                if (active.matches(t, category == null ? null : category.name, accountNames.get(t.accountId))) {
+                    matches.add(t);
+                }
+            }
+            found = matches.size();
+            list = FinanceCalculator.dayList(matches);
+        } else {
+            list = FinanceCalculator.monthList(all, shown);
         }
         state.setValue(new State(
                 day,
@@ -182,11 +237,11 @@ public class FinanceViewModel extends ViewModel {
                 FinanceCalculator.month(all, shown),
                 FinanceCalculator.day(all, day),
                 FinanceCalculator.week(all, day),
-                FinanceCalculator.monthList(all, shown),
+                list,
                 FinanceCalculator.budgetRows(allBudgets, all, shown),
                 FinanceCalculator.trend(all, shown, TREND_MONTHS),
                 FinanceCalculator.expensesByCategory(all, shown),
                 byId,
-                !all.isEmpty()));
+                !all.isEmpty(), active, found, allAccounts, mainOpening));
     }
 }

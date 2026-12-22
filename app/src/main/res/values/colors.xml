@@ -48,4 +48,14 @@
     <color name="nx_widget_background">#FFFBFE</color>
     <color name="nx_widget_text">#1C1B1F</color>
     <color name="nx_widget_text_secondary">#49454F</color>
+
+    <!-- Category colours -->
+    <color name="nx_cat_indigo">#6366F1</color>
+    <color name="nx_cat_teal">#14B8A6</color>
+    <color name="nx_cat_amber">#F59E0B</color>
+    <color name="nx_cat_red">#EF4444</color>
+    <color name="nx_cat_green">#22C55E</color>
+    <color name="nx_cat_blue">#3B82F6</color>
+    <color name="nx_cat_pink">#EC4899</color>
+    <color name="nx_cat_slate">#64748B</color>
 </resources>

@@ -94,6 +94,13 @@ public final class TransactionAdapter extends ListAdapter<TransactionListItem, R
         FinanceCategoryEntity category = categories.get(t.categoryId);
         String name = category == null ? "" : category.name;
         h.category.setText(name);
+        // The category's own icon and colour (built-in categories use the default icon in the normal text colour).
+        int colour = FinanceUi.categoryColor(context, category == null ? null : category.colorKey);
+        h.category.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                FinanceUi.categoryIcon(category == null ? null : category.iconKey), 0, 0, 0);
+        h.category.setCompoundDrawablePadding(context.getResources().getDimensionPixelSize(R.dimen.space_xs));
+        h.category.setCompoundDrawableTintList(colour == 0 ? h.category.getTextColors()
+                : android.content.res.ColorStateList.valueOf(colour));
         h.note.setText(t.note);
         h.note.setVisibility(t.note.isEmpty() ? View.GONE : View.VISIBLE);
         String amount = FinanceUi.transactionAmount(t.type, t.amountMinor);

@@ -22,6 +22,7 @@ import com.nexora.app.feature.backup.domain.BackupCrypto;
 import com.nexora.app.feature.backup.domain.BackupException;
 import com.nexora.app.feature.backup.domain.BackupSnapshot;
 import com.nexora.app.feature.backup.domain.CsvExports;
+import com.nexora.app.feature.finance.data.AccountSeed;
 import com.nexora.app.feature.finance.data.FinanceCategorySeed;
 import com.nexora.app.feature.settings.data.UserProfileEntity;
 import com.nexora.app.feature.tasks.data.TaskCategorySeed;
@@ -213,6 +214,7 @@ public final class DefaultBackupRepository implements BackupRepository {
                     }
                     if (rowCount(db, "task_category") == 0) TaskCategorySeed.insertDefaults(db);
                     if (rowCount(db, "finance_category") == 0) FinanceCategorySeed.insertDefaults(db);
+                    if (rowCount(db, "account") == 0) AccountSeed.insertDefault(db); // an older backup has no accounts
                     try (Cursor broken = db.query("PRAGMA foreign_key_check")) {
                         if (broken.moveToFirst()) {
                             throw new BackupException(BackupException.Reason.CORRUPT,

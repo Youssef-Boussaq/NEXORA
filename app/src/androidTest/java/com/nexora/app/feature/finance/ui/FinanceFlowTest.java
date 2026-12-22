@@ -56,7 +56,11 @@ public class FinanceFlowTest {
         TestProfile.markOnboarded(container);
         androidx.sqlite.db.SupportSQLiteDatabase sql = container.database().getOpenHelper().getWritableDatabase();
         sql.execSQL("DELETE FROM budget");
+        sql.execSQL("DELETE FROM transfer");
+        sql.execSQL("DELETE FROM savings_goal");
+        sql.execSQL("DELETE FROM recurring_transaction");
         sql.execSQL("DELETE FROM transactions");
+        sql.execSQL("DELETE FROM account WHERE isDefault = 0");
         sql.execSQL("UPDATE user_profile SET openingBalanceMinor = 0");
     }
 

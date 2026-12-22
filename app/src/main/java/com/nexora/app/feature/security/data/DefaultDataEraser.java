@@ -12,6 +12,7 @@ import com.nexora.app.core.concurrency.AppExecutors;
 import com.nexora.app.core.database.NexoraDatabase;
 import com.nexora.app.core.notification.ReminderScheduler;
 import com.nexora.app.core.ui.ThemeStore;
+import com.nexora.app.feature.finance.data.AccountSeed;
 import com.nexora.app.feature.finance.data.FinanceCategorySeed;
 import com.nexora.app.feature.security.domain.AppLock;
 import com.nexora.app.feature.tasks.data.TaskCategorySeed;
@@ -53,6 +54,7 @@ public final class DefaultDataEraser implements DataEraser {
                 SupportSQLiteDatabase db = database.getOpenHelper().getWritableDatabase();
                 TaskCategorySeed.insertDefaults(db); // like a fresh install, the default categories exist
                 FinanceCategorySeed.insertDefaults(db);
+                AccountSeed.insertDefault(db);
                 result = Result.success(null);
             } catch (RuntimeException e) {
                 result = Result.failure(e);

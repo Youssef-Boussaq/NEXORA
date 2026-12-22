@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" style="@style/Widget.Material3.CardView.Filled" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="@dimen/space_md" android:layout_marginTop="@dimen/space_xs" android:layout_marginEnd="@dimen/space_md" android:clickable="true" android:focusable="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:padding="@dimen/space_md">
+        <com.nexora.app.core.ui.components.ProgressRingView android:id="@+id/row_ring" android:layout_width="88dp" android:layout_height="88dp" android:layout_marginEnd="@dimen/space_md" android:visibility="gone" />
+        <ImageView android:id="@+id/row_icon" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginEnd="@dimen/space_md" android:importantForAccessibility="no" android:padding="8dp" android:visibility="gone" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/row_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Material3.TitleMedium" android:textColor="?attr/colorOnSurface" tools:text="Main account" />
+            <TextView android:id="@+id/row_subtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Material3.BodySmall" android:textColor="?attr/colorOnSurfaceVariant" tools:text="Cash" />
+        </LinearLayout>
+        <TextView android:id="@+id/row_trailing" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/space_sm" android:fontFeatureSettings="tnum" android:textAppearance="@style/TextAppearance.Material3.TitleSmall" android:textColor="?attr/colorOnSurface" tools:text="1 200,00 MAD" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -33,6 +33,9 @@ public interface FinanceRepository {
     /** Inserts when {@code transaction.id == 0}, otherwise updates. Delivers the id. */
     void saveTransaction(@NonNull FinanceTransactionEntity transaction, @NonNull ResultCallback<Long> callback);
 
+    /** Like {@link #saveTransaction} for background jobs: runs on the calling thread. Never call on the main thread. */
+    long saveTransactionBlocking(@NonNull FinanceTransactionEntity transaction);
+
     void deleteTransaction(long id, @NonNull ResultCallback<Void> callback);
 
     void loadBudget(long id, @NonNull ResultCallback<BudgetEntity> callback);

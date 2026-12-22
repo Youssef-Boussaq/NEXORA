@@ -26,6 +26,8 @@ public final class DefaultFinanceRepository implements FinanceRepository {
     private final Clock clock;
     private final BudgetAlertNotifier notifier;
     private final MediatorLiveData<Long> openingBalance = new MediatorLiveData<>();
+    private long mainOpening;
+    private long otherOpening;
 
     public DefaultFinanceRepository(@NonNull FinanceDao dao, @NonNull UserProfileDao profileDao,
                                     @NonNull AppExecutors executors, @NonNull Clock clock,
@@ -35,8 +37,15 @@ public final class DefaultFinanceRepository implements FinanceRepository {
         this.executors = executors;
         this.clock = clock;
         this.notifier = notifier;
-        openingBalance.addSource(profileDao.observe(), profile ->
-                openingBalance.setValue(profile == null ? 0L : profile.openingBalanceMinor));
+        // The total opening balance: the main account's (kept in the profile) plus every other account's.
+        openingBalance.addSource(profileDao.observe(), profile -> {
+            mainOpening = profile == null ? 0L : profile.openingBalanceMinor;
+            openingBalance.setValue(mainOpening + otherOpening);
+        });
+        openingBalance.addSource(dao.observeOtherAccountsOpening(), others -> {
+            otherOpening = others == null ? 0L : others;
+            openingBalance.setValue(mainOpening + otherOpening);
+        });
     }
 
     @NonNull @Override public LiveData<List<FinanceTransactionEntity>> observeTransactions() { return dao.observeTransactions(); }
@@ -59,28 +68,35 @@ public final class DefaultFinanceRepository implements FinanceRepository {
     @Override
     public void saveTransaction(@NonNull FinanceTransactionEntity transaction, @NonNull ResultCallback<Long> callback) {
         FinanceTransactionEntity copy = transaction.copy(); // the caller may keep editing its instance
-        run(() -> {
-            if (copy.amountMinor <= 0) {
-                throw new IllegalArgumentException("The amount must be greater than zero");
-            }
-            long now = clock.nowMillis();
-            copy.updatedAt = now;
-            FinanceTransactionEntity previous = copy.id == 0 ? null : dao.getTransaction(copy.id);
-            if (copy.id == 0) {
-                if (copy.uuid.isEmpty()) copy.uuid = UUID.randomUUID().toString();
-                copy.createdAt = now;
-                copy.id = dao.insertTransaction(copy);
-            } else {
-                if (previous == null) throw new IllegalStateException("Transaction " + copy.id + " not found");
-                copy.createdAt = previous.createdAt;
-                dao.updateTransaction(copy);
-            }
-            checkBudgets(MonthKey.ofEpochDay(copy.date));
-            if (previous != null && MonthKey.ofEpochDay(previous.date) != MonthKey.ofEpochDay(copy.date)) {
-                checkBudgets(MonthKey.ofEpochDay(previous.date)); // moved out of its old month
-            }
-            return copy.id;
-        }, callback);
+        run(() -> persist(copy), callback);
+    }
+
+    @Override
+    public long saveTransactionBlocking(@NonNull FinanceTransactionEntity transaction) {
+        return persist(transaction.copy());
+    }
+
+    private long persist(FinanceTransactionEntity copy) {
+        if (copy.amountMinor <= 0) {
+            throw new IllegalArgumentException("The amount must be greater than zero");
+        }
+        long now = clock.nowMillis();
+        copy.updatedAt = now;
+        FinanceTransactionEntity previous = copy.id == 0 ? null : dao.getTransaction(copy.id);
+        if (copy.id == 0) {
+            if (copy.uuid.isEmpty()) copy.uuid = UUID.randomUUID().toString();
+            copy.createdAt = now;
+            copy.id = dao.insertTransaction(copy);
+        } else {
+            if (previous == null) throw new IllegalStateException("Transaction " + copy.id + " not found");
+            copy.createdAt = previous.createdAt;
+            dao.updateTransaction(copy);
+        }
+        checkBudgets(MonthKey.ofEpochDay(copy.date));
+        if (previous != null && MonthKey.ofEpochDay(previous.date) != MonthKey.ofEpochDay(copy.date)) {
+            checkBudgets(MonthKey.ofEpochDay(previous.date)); // moved out of its old month
+        }
+        return copy.id;
     }
 
     @Override
